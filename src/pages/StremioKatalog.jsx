@@ -1,7 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
-import { manifestAdresi, stremioAnahtariniIptalEt, stremioAnahtariOlustur, stremioAnahtarimiGetir, stremioUygulamaAdresi } from '../utils/stremio.js'
+import {
+  RAF_GRUPLARI,
+  VARSAYILAN_RAFLAR,
+  manifestAdresi,
+  stremioAnahtariniIptalEt,
+  stremioAnahtariOlustur,
+  stremioAnahtarimiGetir,
+  stremioRaflariniKaydet,
+  stremioUygulamaAdresi,
+} from '../utils/stremio.js'
 
 // 📺 Seyirdefteri kataloğunu Stremio / Nuvio'ya ekleme sayfası (/katalog-eklentisi).
 export default function StremioKatalog() {
@@ -10,11 +19,16 @@ export default function StremioKatalog() {
   const [mesgul, setMesgul] = useState(false)
   const [kopyalandi, setKopyalandi] = useState(false)
   const [hata, setHata] = useState('')
+  const [raflar, setRaflar] = useState(VARSAYILAN_RAFLAR)
+  const [rafDurum, setRafDurum] = useState('')
 
   useEffect(() => {
     if (!kullanici) return
     stremioAnahtarimiGetir(kullanici.uid)
-      .then(setAnahtar)
+      .then((k) => {
+        setAnahtar(k?.anahtar || null)
+        if (k) setRaflar(k.raflar)
+      })
       .catch((e) => {
         setAnahtar(null)
         setHata(e.message)
@@ -26,7 +40,7 @@ export default function StremioKatalog() {
     setMesgul(true)
     setHata('')
     try {
-      setAnahtar(await stremioAnahtariOlustur(kullanici.uid))
+      setAnahtar(await stremioAnahtariOlustur(kullanici.uid, raflar))
     } catch (e) {
       setHata(`Adres oluşturulamadı: ${e.message}`)
     } finally {
@@ -43,6 +57,21 @@ export default function StremioKatalog() {
       setMesgul(false)
     }
   }
+  function rafDegistir(key) {
+    setRaflar((r) => (r.includes(key) ? r.filter((x) => x !== key) : [...r, key]))
+    setRafDurum('degisti')
+  }
+  async function raflariKaydet() {
+    setRafDurum('kaydediliyor')
+    try {
+      await stremioRaflariniKaydet(anahtar, raflar)
+      setRafDurum('kaydedildi')
+    } catch (e) {
+      setRafDurum('')
+      setHata(`Raf seçimi kaydedilemedi: ${e.message}`)
+    }
+  }
+
   async function kopyala() {
     await navigator.clipboard.writeText(manifestAdresi(anahtar))
     setKopyalandi(true)
@@ -60,15 +89,36 @@ export default function StremioKatalog() {
       </p>
 
       <div className="mt-4 rounded-sm bg-kagitKoyu p-4 ring-1 ring-cizgi">
-        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-murekkep">Katalogda neler var?</p>
-        <ul className="space-y-1 text-sm text-murekkep">
-          <li>🆕 <b>Dijitalde Yeni Çıkanlar</b>: sitedeki bölümle aynı, en yeni başta</li>
-          <li>📡 <b>Platformlarda Yeni</b>: son 30 günde Netflix, MUBI, HBO Max… her platforma eklenenler ayrı rafta</li>
-          <li>📌 <b>İzleyeceklerim</b>: film ve dizi ayrı raflarda</li>
-          <li>📋 <b>Listelerim</b>: her listen ayrı bir raf (film/dizi öğeleri)</li>
-          <li>🏅 <b>Dış listeler</b>: Letterboxd 500, IMDb 250 vb.</li>
-          <li>🏆 <b>Oscar adayları</b>: Oscar bölümündeki son sezonun filmleri (en çok adaylık alan başta)</li>
+        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-murekkep">Hangi raflar görünsün?</p>
+        <ul className="space-y-1.5">
+          {RAF_GRUPLARI.map((g) => (
+            <li key={g.key}>
+              <label className="flex cursor-pointer items-start gap-2 text-sm text-murekkep">
+                <input type="checkbox" className="mt-1" checked={raflar.includes(g.key)} onChange={() => rafDegistir(g.key)} />
+                <span>
+                  <b>{g.ad}</b>
+                  <span className="block text-[11px] text-kraft">{g.aciklama}</span>
+                </span>
+              </label>
+            </li>
+          ))}
         </ul>
+        {anahtar && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={raflariKaydet}
+              disabled={rafDurum !== 'degisti' || raflar.length === 0}
+              className="rounded-sm bg-gise px-3 py-1.5 font-govde text-xs text-kagit disabled:opacity-40"
+            >
+              {rafDurum === 'kaydediliyor' ? 'Kaydediliyor…' : 'Raf seçimini kaydet'}
+            </button>
+            {rafDurum === 'kaydedildi' && (
+              <span className="text-[11px] text-deniz">✓ Kaydedildi. Uygulamada eklentiyi yenile (kaldırıp aynı adresle tekrar yükle).</span>
+            )}
+            {raflar.length === 0 && <span className="text-[11px] text-muhur">En az bir raf seç.</span>}
+          </div>
+        )}
         <p className="mt-2 text-[11px] text-kraft">
           Eklenti yalnızca katalog verir (ad, afiş, yıl). Film yayını ya da bağlantısı içermez. Kitaplar ve IMDb kaydı olmayan yapımlar katalogda görünmez.
         </p>

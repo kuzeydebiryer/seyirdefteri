@@ -1141,133 +1141,160 @@ exports.toplantiGirisi = onCall({ secrets: [DAILY_API_KEY] }, async (request) =>
 })
 
 // ---------------------------------------------------------------------------
-// 📺 Stremio / Nuvio katalog eklentisi
+// 📺 Stremio / Nuvio katalog eklentisi (v2 — okuma maliyeti düşürülmüş)
 // ---------------------------------------------------------------------------
 // Adres: https://seyirdefteri.net/stremio/<anahtar>/manifest.json  (Vercel → bu fonksiyon)
-// <anahtar>: üyenin profilinden aldığı, tahmin edilemeyen kişisel anahtar
-// (stremioAnahtarlari/{anahtar} → { kullaniciId }). Kataloglar:
-//   • İzleyeceklerim (film + dizi)          • Listelerim (her kişisel liste ayrı raf)
-//   • Dış listeler (Letterboxd 500, IMDb 250…) • Oscar adayları (son Oscar sezonu)
-//   • Dijitalde Yeni Çıkanlar (sitedeki bölümle aynı, en yeni başta)
-//   • Platformlarda Yeni: son 30 günde her platforma eklenenler (Netflix · Yeni, MUBI · Yeni…)
-// YALNIZCA KATALOG verir (ad, afiş, yıl). Hiçbir yayın/bağlantı içermez; filme tıklanınca
-// künyeyi Stremio'nun kendi meta servisi (Cinemeta) gösterir. Stremio IMDb kimliği (tt…)
-// istediği için TMDB→IMDb eşlemesi bir kez yapılıp tmdbImdbEslesme koleksiyonunda saklanır.
+// Kataloglar: Dijitalde Yeni Çıkanlar · Platformlarda Yeni (son 30 gün, platform başına raf) ·
+// İzleyeceklerim · Listelerim · Dış listeler · Oscar adayları. YALNIZCA KATALOG (ad, afiş, yıl).
+//
+// MALİYET NOTU: Stremio/Nuvio ana ekranı her raf için ayrı istek atar ve bunu sık tekrarlar.
+// v1 her istekte tüm katalog listesini ve rafın tüm öğelerini Firestore'dan yeniden okuyordu
+// (ana ekran başına binlerce okuma). v2'de:
+//   • Raf isteği katalog listesini KURMAZ; raf kimliğinden kaynağı doğrudan çözer.
+//   • Rafların hazır içerikleri (IMDb kimlikleriyle) önbelleğe alınır: önce fonksiyon belleği,
+//     sonra tek bir Firestore belgesi (stremioOnbellek/…). Ortak raflar herkes için ortaktır.
+//       ortak raflar 6 saat (dijital/platform 3 saat), kişisel raflar 15 dk, manifest 30 dk–3 saat.
+//   • Yanıtlara uzun HTTP önbellek başlıkları eklenir (uygulama ve Vercel CDN tekrar sormasın).
+// Böylece bir raf isteği çoğunlukla 0–2 okumaya iner.
 const { onRequest } = require('firebase-functions/v2/https')
 const STREMIO_SAYFA = 100
+const DK = 60 * 1000
 
 function stremioTipi(tur) {
   return tur === 'dizi' ? 'series' : tur === 'sinema' || tur === 'film' || !tur ? 'movie' : null
 }
 
+// --- İki katmanlı önbellek: bellek (aynı fonksiyon örneği) + Firestore belgesi ---
+const bellek = new Map()
+async function onbellekli(anahtar, sureMs, uret) {
+  const simdi = Date.now()
+  const b = bellek.get(anahtar)
+  if (b && b.bitis > simdi) return b.veri
+  const ref = db.collection('stremioOnbellek').doc(anahtar.replace(/\//g, '_').slice(0, 1400))
+  let eski = null
+  try {
+    const s = await ref.get()
+    if (s.exists) {
+      const d = s.data()
+      eski = d.veri
+      if (d.bitis > simdi) {
+        bellek.set(anahtar, { veri: d.veri, bitis: Math.min(d.bitis, simdi + sureMs) })
+        return d.veri
+      }
+    }
+  } catch (e) {
+    console.warn('stremio önbellek okunamadı', anahtar, e.message)
+  }
+  try {
+    const veri = await uret()
+    bellek.set(anahtar, { veri, bitis: simdi + sureMs })
+    ref.set({ veri, bitis: simdi + sureMs, guncelleme: FieldValue.serverTimestamp() }).catch(() => {})
+    return veri
+  } catch (e) {
+    if (eski) return eski // hata olursa eski (bayat) içeriği ver
+    throw e
+  }
+}
+
+// TMDB → IMDb eşlemesi (tmdbImdbEslesme'de kalıcı; yalnızca raf yeniden kurulurken okunur).
 async function imdbKimlikleri(apiKey, ogeler) {
-  // ogeler: [{ tur:'sinema'|'dizi', tmdbId }] → Map("tur_tmdbId" → "tt…" | null)
   const sonuc = new Map()
   const anahtarlar = [...new Set(ogeler.map((o) => `${o.tur === 'dizi' ? 'dizi' : 'sinema'}_${o.tmdbId}`))]
-  const refs = anahtarlar.map((a) => db.collection('tmdbImdbEslesme').doc(a))
-  const mevcut = refs.length ? await db.getAll(...refs) : []
+  const mevcut = []
+  for (let i = 0; i < anahtarlar.length; i += 300) {
+    const parca = anahtarlar.slice(i, i + 300).map((a) => db.collection('tmdbImdbEslesme').doc(a))
+    mevcut.push(...(await db.getAll(...parca)))
+  }
   const eksik = []
   mevcut.forEach((s, i) => (s.exists ? sonuc.set(anahtarlar[i], s.data().imdb || null) : eksik.push(anahtarlar[i])))
-  // Eksikleri TMDB'den çöz (aynı anda 8 istek).
   let sira = 0
   async function isci() {
     while (sira < eksik.length) {
       const a = eksik[sira++]
       const [tur, id] = a.split('_')
-      let imdb = null
       try {
         const r = await fetch(`https://api.themoviedb.org/3/${tur === 'dizi' ? 'tv' : 'movie'}/${id}/external_ids?api_key=${apiKey}`)
-        if (r.ok) imdb = (await r.json()).imdb_id || null
+        if (!r.ok) continue
+        const imdb = (await r.json()).imdb_id || null
+        sonuc.set(a, imdb)
+        await db.collection('tmdbImdbEslesme').doc(a).set({ imdb, tarih: FieldValue.serverTimestamp() })
       } catch {
-        /* geçici hata: kaydetmeden geç */
-        continue
+        /* geçici hata: bir sonraki kurulumda tekrar denenir */
       }
-      sonuc.set(a, imdb)
-      await db.collection('tmdbImdbEslesme').doc(a).set({ imdb, tarih: FieldValue.serverTimestamp() })
     }
   }
   await Promise.all(Array.from({ length: 8 }, isci))
   return sonuc
 }
 
-// Katalog tanımlarını ve öğe kaynaklarını kur.
-async function stremioKataloglari(uid) {
-  const kataloglar = []
-  // Dijitalde Yeni Çıkanlar (sitedeki bölüm) — en üst raf. Dizi kaydı varsa ayrı raf.
-  kataloglar.push({ id: 'sd-dijital-film', type: 'movie', name: 'Dijitalde Yeni Çıkanlar', kaynak: { tip: 'dijital', tur: 'sinema' } })
-  const dijitalDizi = await db.collection('dijitalYeniCikanlar').where('tur', '==', 'dizi').limit(1).get()
-  if (!dijitalDizi.empty) kataloglar.push({ id: 'sd-dijital-dizi', type: 'series', name: 'Dijitalde Yeni Çıkanlar', kaynak: { tip: 'dijital', tur: 'dizi' } })
-  // Platformlarda Yeni: son 30 günde kaydı olan her platform+tür ayrı raf (en çok yenisi olan önce).
-  const platformSinir = new Date(Date.now() - 30 * 86400e3)
-  const platformYeni = await db.collection('platformYeniEklenenler').where('tespitTarihi', '>=', platformSinir).select('platformId', 'platformAdi', 'tur').get()
-  const platformSayac = new Map()
-  platformYeni.docs.forEach((d) => {
-    const v = d.data()
-    const tip = stremioTipi(v.tur)
-    if (!tip || !v.platformId) return
-    const k = `${v.platformId}|${v.tur}`
-    const o = platformSayac.get(k) || { platformId: String(v.platformId), ad: v.platformAdi || 'Platform', tur: v.tur, tip, sayi: 0 }
-    o.sayi++
-    platformSayac.set(k, o)
-  })
-  ;[...platformSayac.values()]
-    .sort((a, b) => b.sayi - a.sayi)
-    .forEach((p) =>
-      kataloglar.push({
-        id: `sd-platform-${p.platformId}-${p.tur === 'dizi' ? 'dizi' : 'film'}`,
-        type: p.tip,
-        name: `${p.ad} · Yeni`,
-        kaynak: { tip: 'platform', platformId: p.platformId, tur: p.tur },
-      })
-    )
-
-  // İzleyeceklerim (film ve dizi ayrı raf)
-  kataloglar.push({ id: 'sd-izleyeceklerim-film', type: 'movie', name: 'İzleyeceklerim', kaynak: { tip: 'izlenecek', tur: 'sinema' } })
-  kataloglar.push({ id: 'sd-izleyeceklerim-dizi', type: 'series', name: 'İzleyeceklerim', kaynak: { tip: 'izlenecek', tur: 'dizi' } })
-
-  const [listeler, dislar, sezonlar] = await Promise.all([
-    db.collection('kisiselListeler').where('kullaniciId', '==', uid).get(),
-    db.collection('disariListeler').orderBy('sira', 'asc').get(),
-    db.collection('oscarSezonlari').get(),
-  ])
-  // Listelerim: içinde film/dizi olan her liste. Karışık listeler iki rafa ayrılır.
-  for (const l of listeler.docs) {
-    const ogeler = await db.collection('kisiselListeOgeleri').where('listeId', '==', l.id).select('tur').get()
-    const turler = new Set(ogeler.docs.map((d) => d.data().tur))
-    const ad = `${l.data().baslik || 'Liste'}`
-    if (turler.has('sinema')) kataloglar.push({ id: `sd-liste-${l.id}-film`, type: 'movie', name: ad, kaynak: { tip: 'liste', listeId: l.id, tur: 'sinema' } })
-    if (turler.has('dizi')) kataloglar.push({ id: `sd-liste-${l.id}-dizi`, type: 'series', name: ad, kaynak: { tip: 'liste', listeId: l.id, tur: 'dizi' } })
-  }
-  // Dış listeler
-  dislar.docs.forEach((d) => {
-    const v = d.data()
-    const tur = v.tur === 'dizi' ? 'dizi' : 'sinema'
-    kataloglar.push({ id: `sd-dis-${d.id}`, type: stremioTipi(tur), name: v.ad || v.kisaAd || 'Liste', kaynak: { tip: 'dis', listeId: d.id, tur } })
-  })
-  // Oscar: en yeni Oscar sezonu (oluşturulma ya da tören tarihine göre)
-  const oscarlar = sezonlar.docs
-    .map((d) => ({ id: d.id, ...d.data() }))
-    .filter((s) => (s.torenTuru || 'oscar') === 'oscar')
-    .sort((a, b) => String(b.torenTarihi || b.olusturma?.toMillis?.() || '').localeCompare(String(a.torenTarihi || a.olusturma?.toMillis?.() || '')))
-  if (oscarlar[0]) {
-    kataloglar.push({ id: `sd-oscar-${oscarlar[0].id}`, type: 'movie', name: `${oscarlar[0].ad || 'Oscar'} · Adaylar`, kaynak: { tip: 'oscar', sezonId: oscarlar[0].id } })
-  }
-  return kataloglar
+// --- Raf kimliğinden kaynağı çöz (manifesti kurmadan) ---
+function kaynakCoz(id) {
+  let m
+  if ((m = id.match(/^sd-dijital-(film|dizi)$/))) return { tip: 'dijital', tur: m[1] === 'dizi' ? 'dizi' : 'sinema', ortak: true, sure: 180 * DK }
+  if ((m = id.match(/^sd-platform-([\w-]+)-(film|dizi)$/))) return { tip: 'platform', platformId: m[1], tur: m[2] === 'dizi' ? 'dizi' : 'sinema', ortak: true, sure: 180 * DK }
+  if ((m = id.match(/^sd-dis-([\w-]+)$/))) return { tip: 'dis', listeId: m[1], ortak: true, sure: 360 * DK }
+  if ((m = id.match(/^sd-oscar-([\w-]+)$/))) return { tip: 'oscar', sezonId: m[1], ortak: true, sure: 360 * DK }
+  if ((m = id.match(/^sd-izleyeceklerim-(film|dizi)$/))) return { tip: 'izlenecek', tur: m[1] === 'dizi' ? 'dizi' : 'sinema', ortak: false, sure: 15 * DK }
+  if ((m = id.match(/^sd-liste-([\w-]+)-(film|dizi)$/))) return { tip: 'liste', listeId: m[1], tur: m[2] === 'dizi' ? 'dizi' : 'sinema', ortak: false, sure: 15 * DK }
+  return null
 }
 
-// Bir kataloğun sıralı öğeleri: [{ tur, tmdbId, ad, yil, poster }]
-async function stremioOgeleri(uid, kaynak) {
-  if (kaynak.tip === 'platform') {
+// Bir rafın sıralı öğeleri: [{ tur, tmdbId, ad, yil, poster }]
+async function stremioOgeleri(uid, k) {
+  if (k.tip === 'izlenecek') {
+    const s = await db.collection('izlenecekler').where('kullaniciId', '==', uid).where('tur', '==', k.tur).get()
+    return s.docs
+      .map((d) => d.data())
+      .filter((o) => o.durum !== 'tamamlandi')
+      .sort((a, b) => (b.eklemeTarihi?.toMillis?.() || 0) - (a.eklemeTarihi?.toMillis?.() || 0))
+      .map((o) => ({ tur: o.tur, tmdbId: o.disId, ad: o.baslik, yil: o.alt, poster: o.posterUrl }))
+  }
+  if (k.tip === 'liste') {
+    const l = await db.collection('kisiselListeler').doc(k.listeId).get()
+    if (!l.exists || l.data().kullaniciId !== uid) return []
+    const s = await db.collection('kisiselListeOgeleri').where('listeId', '==', k.listeId).get()
+    return s.docs
+      .map((d) => d.data())
+      .filter((o) => o.tur === k.tur)
+      .sort((a, b) => (a.sira ?? 0) - (b.sira ?? 0))
+      .map((o) => ({ tur: o.tur, tmdbId: o.disId, ad: o.baslik, yil: o.alt, poster: o.posterUrl }))
+  }
+  if (k.tip === 'dis') {
+    const l = await db.collection('disariListeler').doc(k.listeId).get()
+    const tur = l.exists && l.data().tur === 'dizi' ? 'dizi' : 'sinema'
+    const s = await db.collection('disariListeler').doc(k.listeId).collection('filmler').orderBy('siraNo', 'asc').get()
+    return s.docs.map((d) => ({ tur, tmdbId: d.id, ad: d.data().baslik, yil: d.data().yil, poster: d.data().posterUrl }))
+  }
+  if (k.tip === 'oscar') {
+    const s = await db.collection('oscarAdaylari').where('sezonId', '==', k.sezonId).get()
+    const sayac = new Map()
+    s.docs.forEach((d) => {
+      const a = d.data()
+      if ((a.tur || 'film') !== 'film' || !a.tmdbId) return
+      const key = String(a.tmdbId)
+      const v = sayac.get(key) || { tur: 'sinema', tmdbId: key, ad: a.filmBasligi, yil: a.filmYili, poster: a.posterUrl, adaylik: 0 }
+      v.adaylik++
+      sayac.set(key, v)
+    })
+    return [...sayac.values()].sort((a, b) => b.adaylik - a.adaylik)
+  }
+  if (k.tip === 'platform') {
     const sinir = new Date(Date.now() - 30 * 86400e3)
-    const s = await db.collection('platformYeniEklenenler').where('platformId', '==', kaynak.platformId).where('tur', '==', kaynak.tur).where('tespitTarihi', '>=', sinir).orderBy('tespitTarihi', 'desc').get()
+    const s = await db
+      .collection('platformYeniEklenenler')
+      .where('platformId', '==', k.platformId)
+      .where('tur', '==', k.tur)
+      .where('tespitTarihi', '>=', sinir)
+      .orderBy('tespitTarihi', 'desc')
+      .get()
     const gorulen = new Set()
     return s.docs
       .map((d) => d.data())
       .filter((o) => o.disId && !gorulen.has(String(o.disId)) && gorulen.add(String(o.disId)))
       .map((o) => ({ tur: o.tur, tmdbId: o.disId, ad: o.baslik, poster: o.posterUrl }))
   }
-  if (kaynak.tip === 'dijital') {
-    const s = await db.collection('dijitalYeniCikanlar').where('tur', '==', kaynak.tur).get()
+  if (k.tip === 'dijital') {
+    const s = await db.collection('dijitalYeniCikanlar').where('tur', '==', k.tur).get()
     const gorulen = new Set()
     return s.docs
       .map((d) => d.data())
@@ -1275,102 +1302,166 @@ async function stremioOgeleri(uid, kaynak) {
       .filter((o) => o.disId && !gorulen.has(String(o.disId)) && gorulen.add(String(o.disId)))
       .map((o) => ({ tur: o.tur, tmdbId: o.disId, ad: o.baslik, yil: o.alt, poster: o.posterUrl }))
   }
-  if (kaynak.tip === 'izlenecek') {
-    const s = await db.collection('izlenecekler').where('kullaniciId', '==', uid).where('tur', '==', kaynak.tur).get()
-    return s.docs
-      .map((d) => d.data())
-      .filter((o) => o.durum !== 'tamamlandi')
-      .sort((a, b) => (b.eklemeTarihi?.toMillis?.() || 0) - (a.eklemeTarihi?.toMillis?.() || 0))
-      .map((o) => ({ tur: o.tur, tmdbId: o.disId, ad: o.baslik, yil: o.alt, poster: o.posterUrl }))
-  }
-  if (kaynak.tip === 'liste') {
-    const l = await db.collection('kisiselListeler').doc(kaynak.listeId).get()
-    if (!l.exists || l.data().kullaniciId !== uid) return []
-    const s = await db.collection('kisiselListeOgeleri').where('listeId', '==', kaynak.listeId).get()
-    return s.docs
-      .map((d) => d.data())
-      .filter((o) => o.tur === kaynak.tur)
-      .sort((a, b) => (a.sira ?? 0) - (b.sira ?? 0))
-      .map((o) => ({ tur: o.tur, tmdbId: o.disId, ad: o.baslik, yil: o.alt, poster: o.posterUrl }))
-  }
-  if (kaynak.tip === 'dis') {
-    const s = await db.collection('disariListeler').doc(kaynak.listeId).collection('filmler').orderBy('siraNo', 'asc').get()
-    return s.docs.map((d) => ({ tur: kaynak.tur, tmdbId: d.id, ad: d.data().baslik, yil: d.data().yil, poster: d.data().posterUrl }))
-  }
-  if (kaynak.tip === 'oscar') {
-    const s = await db.collection('oscarAdaylari').where('sezonId', '==', kaynak.sezonId).get()
-    const sayac = new Map()
-    s.docs.forEach((d) => {
-      const a = d.data()
-      if ((a.tur || 'film') !== 'film' || !a.tmdbId) return
-      const k = String(a.tmdbId)
-      const v = sayac.get(k) || { tur: 'sinema', tmdbId: k, ad: a.filmBasligi, yil: a.filmYili, poster: a.posterUrl, adaylik: 0 }
-      v.adaylik++
-      sayac.set(k, v)
-    })
-    // En çok adaylık alan film başta.
-    return [...sayac.values()].sort((a, b) => b.adaylik - a.adaylik)
-  }
   return []
 }
 
-exports.stremio = onRequest({ secrets: [TMDB_API_KEY], timeoutSeconds: 120, memory: '512MiB', cors: true }, async (req, res) => {
-  res.set('Access-Control-Allow-Origin', '*')
-  res.set('Access-Control-Allow-Headers', '*')
-  if (req.method === 'OPTIONS') return res.status(204).send('')
-  // Yol: /<anahtar>/manifest.json  |  /<anahtar>/catalog/<tip>/<id>.json  |  /<anahtar>/catalog/<tip>/<id>/skip=100.json
-  const parcalar = req.path.replace(/^\/+/, '').replace(/^stremio\//, '').split('/').map(decodeURIComponent)
-  const anahtar = parcalar[0] || ''
-  if (!/^[A-Za-z0-9]{20,64}$/.test(anahtar)) return res.status(404).json({ err: 'Geçersiz adres' })
-  const aSnap = await db.collection('stremioAnahtarlari').doc(anahtar).get()
-  if (!aSnap.exists) return res.status(404).json({ err: 'Bu adres iptal edilmiş ya da hiç oluşturulmamış.' })
-  const uid = aSnap.data().kullaniciId
-
-  try {
-    const kataloglar = await stremioKataloglari(uid)
-    if (parcalar[1] === 'manifest.json') {
-      res.set('Cache-Control', 'public, max-age=900')
-      return res.json({
-        id: 'net.seyirdefteri.katalog',
-        version: '1.2.0',
-        name: 'Seyirdefteri',
-        description: 'Seyirdefteri: Dijitalde Yeni Çıkanlar, platformlarda yeni, izleyeceklerin, listelerin ve Oscar adayları — yalnızca katalog.',
-        logo: 'https://seyirdefteri.net/icons/icon-512.png',
-        resources: ['catalog'],
-        types: ['movie', 'series'],
-        idPrefixes: ['tt'],
-        catalogs: kataloglar.map((k) => ({ id: k.id, type: k.type, name: k.name, extra: [{ name: 'skip', isRequired: false }] })),
-        behaviorHints: { configurable: false },
+// Rafın tamamı (en çok 500 öğe), IMDb kimlikleriyle hazır "metas" listesi.
+async function rafMetalari(uid, id, tip) {
+  const k = kaynakCoz(id)
+  if (!k) return []
+  const anahtar = k.ortak ? `ortak_raf_${id}` : `kisi_${uid}_raf_${id}`
+  return onbellekli(anahtar, k.sure, async () => {
+    const ogeler = (await stremioOgeleri(uid, k)).slice(0, 500)
+    const imdb = await imdbKimlikleri(TMDB_API_KEY.value(), ogeler)
+    return ogeler
+      .map((o) => {
+        const tt = imdb.get(`${o.tur === 'dizi' ? 'dizi' : 'sinema'}_${o.tmdbId}`)
+        if (!tt) return null
+        const m = { id: tt, type: tip, name: o.ad || '', posterShape: 'poster' }
+        if (o.poster) m.poster = o.poster
+        if (o.yil) m.releaseInfo = String(o.yil).slice(0, 4)
+        return m
       })
+      .filter(Boolean)
+  })
+}
+
+// Ortak raflar (herkes için aynı): 3 saatte bir kurulur.
+function ortakKataloglar() {
+  return onbellekli('ortak_katalog_listesi', 180 * DK, async () => {
+    const kataloglar = [{ id: 'sd-dijital-film', type: 'movie', name: 'Dijitalde Yeni Çıkanlar' }]
+    const [dijitalDizi, platformYeni, dislar, sezonlar] = await Promise.all([
+      db.collection('dijitalYeniCikanlar').where('tur', '==', 'dizi').limit(1).get(),
+      db.collection('platformYeniEklenenler').where('tespitTarihi', '>=', new Date(Date.now() - 30 * 86400e3)).select('platformId', 'platformAdi', 'tur').get(),
+      db.collection('disariListeler').orderBy('sira', 'asc').get(),
+      db.collection('oscarSezonlari').get(),
+    ])
+    if (!dijitalDizi.empty) kataloglar.push({ id: 'sd-dijital-dizi', type: 'series', name: 'Dijitalde Yeni Çıkanlar' })
+    const sayac = new Map()
+    platformYeni.docs.forEach((d) => {
+      const v = d.data()
+      const tip = stremioTipi(v.tur)
+      if (!tip || !v.platformId) return
+      const k = `${v.platformId}|${v.tur}`
+      const o = sayac.get(k) || { id: `sd-platform-${v.platformId}-${v.tur === 'dizi' ? 'dizi' : 'film'}`, type: tip, name: `${v.platformAdi || 'Platform'} · Yeni`, sayi: 0 }
+      o.sayi++
+      sayac.set(k, o)
+    })
+    ;[...sayac.values()].sort((a, b) => b.sayi - a.sayi).forEach(({ id, type, name }) => kataloglar.push({ id, type, name }))
+    dislar.docs.forEach((d) => kataloglar.push({ id: `sd-dis-${d.id}`, type: stremioTipi(d.data().tur === 'dizi' ? 'dizi' : 'sinema'), name: d.data().ad || d.data().kisaAd || 'Liste' }))
+    const oscar = sezonlar.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .filter((s) => (s.torenTuru || 'oscar') === 'oscar')
+      .sort((a, b) => String(b.torenTarihi || '').localeCompare(String(a.torenTarihi || '')))[0]
+    if (oscar) kataloglar.push({ id: `sd-oscar-${oscar.id}`, type: 'movie', name: `${oscar.ad || 'Oscar'} · Adaylar` })
+    return kataloglar
+  })
+}
+
+// Kişisel raflar: İzleyeceklerim + Listelerim (30 dakikada bir kurulur).
+function kisiselKataloglar(uid, listeDahil = true) {
+  return onbellekli(`kisi_${uid}_katalog_listesi${listeDahil ? '' : '_listesiz'}`, 30 * DK, async () => {
+    const kataloglar = [
+      { id: 'sd-izleyeceklerim-film', type: 'movie', name: 'İzleyeceklerim' },
+      { id: 'sd-izleyeceklerim-dizi', type: 'series', name: 'İzleyeceklerim' },
+    ]
+    if (!listeDahil) return kataloglar
+    const listeler = await db.collection('kisiselListeler').where('kullaniciId', '==', uid).get()
+    for (const l of listeler.docs) {
+      const ogeler = await db.collection('kisiselListeOgeleri').where('listeId', '==', l.id).select('tur').get()
+      const turler = new Set(ogeler.docs.map((d) => d.data().tur))
+      const ad = l.data().baslik || 'Liste'
+      if (turler.has('sinema')) kataloglar.push({ id: `sd-liste-${l.id}-film`, type: 'movie', name: ad })
+      if (turler.has('dizi')) kataloglar.push({ id: `sd-liste-${l.id}-dizi`, type: 'series', name: ad })
     }
-    if (parcalar[1] === 'catalog') {
-      const id = (parcalar[3] || '').replace(/\.json$/, '')
-      const skip = Number(((parcalar[4] || '').match(/skip=(\d+)/) || [])[1] || 0)
-      const k = kataloglar.find((x) => x.id === id && x.type === parcalar[2])
-      if (!k) return res.json({ metas: [] })
-      const tum = await stremioOgeleri(uid, k.kaynak)
-      const sayfa = tum.slice(skip, skip + STREMIO_SAYFA)
-      const imdb = await imdbKimlikleri(TMDB_API_KEY.value(), sayfa)
-      const metas = sayfa
-        .map((o) => {
-          const tt = imdb.get(`${o.tur === 'dizi' ? 'dizi' : 'sinema'}_${o.tmdbId}`)
-          if (!tt) return null
-          return {
-            id: tt,
-            type: k.type,
-            name: o.ad || '',
-            poster: o.poster || undefined,
-            posterShape: 'poster',
-            releaseInfo: o.yil ? String(o.yil).slice(0, 4) : undefined,
-          }
+    return kataloglar
+  })
+}
+
+// Kişisel anahtar → { uid, raflar } (2 dk bellekte; iptal ya da raf seçimi en geç 2 dk sonra yansır).
+const TUM_RAFLAR = ['dijital', 'platform', 'izlenecek', 'liste', 'dis', 'oscar']
+async function anahtardanKullanici(anahtar) {
+  return onbellekliBellek(`anahtar_${anahtar}`, 2 * DK, async () => {
+    const s = await db.collection('stremioAnahtarlari').doc(anahtar).get()
+    if (!s.exists) return null
+    const r = s.data().raflar
+    return { uid: s.data().kullaniciId, raflar: Array.isArray(r) ? r : TUM_RAFLAR }
+  })
+}
+// Raf kimliği → grup (üyenin raf seçimiyle eşleşir)
+function rafGrubu(id) {
+  if (id.startsWith('sd-dijital-')) return 'dijital'
+  if (id.startsWith('sd-platform-')) return 'platform'
+  if (id.startsWith('sd-izleyeceklerim-')) return 'izlenecek'
+  if (id.startsWith('sd-liste-')) return 'liste'
+  if (id.startsWith('sd-dis-')) return 'dis'
+  if (id.startsWith('sd-oscar-')) return 'oscar'
+  return null
+}
+async function onbellekliBellek(anahtar, sureMs, uret) {
+  const b = bellek.get(anahtar)
+  if (b && b.bitis > Date.now()) return b.veri
+  const veri = await uret()
+  bellek.set(anahtar, { veri, bitis: Date.now() + sureMs })
+  return veri
+}
+
+exports.stremio = onRequest(
+  { secrets: [TMDB_API_KEY], timeoutSeconds: 120, memory: '512MiB', cors: true, maxInstances: 3, concurrency: 40 },
+  async (req, res) => {
+    res.set('Access-Control-Allow-Origin', '*')
+    res.set('Access-Control-Allow-Headers', '*')
+    if (req.method === 'OPTIONS') return res.status(204).send('')
+    const parcalar = req.path.replace(/^\/+/, '').replace(/^stremio\//, '').split('/').map(decodeURIComponent)
+    const anahtar = parcalar[0] || ''
+    if (!/^[A-Za-z0-9]{20,64}$/.test(anahtar)) return res.status(404).json({ err: 'Geçersiz adres' })
+    try {
+      const sahip = await anahtardanKullanici(anahtar)
+      if (!sahip) return res.status(404).json({ err: 'Bu adres iptal edilmiş ya da hiç oluşturulmamış.' })
+      const { uid, raflar } = sahip
+      const secili = (k) => raflar.includes(rafGrubu(k.id))
+
+      if (parcalar[1] === 'manifest.json') {
+        // Seçilmeyen gruplar hiç kurulmaz (ör. Listelerim kapalıysa listeler okunmaz).
+        const [ortak, kisisel] = await Promise.all([
+          ['dijital', 'platform', 'dis', 'oscar'].some((g) => raflar.includes(g)) ? ortakKataloglar() : [],
+          raflar.includes('izlenecek') || raflar.includes('liste') ? kisiselKataloglar(uid, raflar.includes('liste')) : [],
+        ])
+        // Sıra: Dijitalde Yeni + platform rafları, sonra kişisel raflar, sonra dış listeler ve Oscar.
+        const ust = ortak.filter((k) => k.id.startsWith('sd-dijital-') || k.id.startsWith('sd-platform-'))
+        const alt = ortak.filter((k) => !ust.includes(k))
+        // Manifest ucuz (önbellekten); raf seçimi değişince çabuk yansısın diye kısa tutulur.
+        res.set('Cache-Control', 'public, max-age=3600')
+        res.set('CDN-Cache-Control', 'public, max-age=300')
+        return res.json({
+          id: 'net.seyirdefteri.katalog',
+          version: '2.0.0',
+          name: 'Seyirdefteri',
+          description: 'Seyirdefteri: Dijitalde Yeni Çıkanlar, platformlarda yeni, izleyeceklerin, listelerin ve Oscar adayları — yalnızca katalog.',
+          logo: 'https://seyirdefteri.net/icons/icon-512.png',
+          resources: ['catalog'],
+          types: ['movie', 'series'],
+          idPrefixes: ['tt'],
+          catalogs: [...ust, ...kisisel, ...alt].filter(secili).map((k) => ({ id: k.id, type: k.type, name: k.name, extra: [{ name: 'skip', isRequired: false }] })),
+          behaviorHints: { configurable: false },
         })
-        .filter(Boolean)
-      res.set('Cache-Control', 'public, max-age=600')
-      return res.json({ metas })
+      }
+
+      if (parcalar[1] === 'catalog') {
+        const tip = parcalar[2]
+        const id = (parcalar[3] || '').replace(/\.json$/, '')
+        const skip = Number(((parcalar[4] || '').match(/skip=(\d+)/) || [])[1] || 0)
+        if (!['movie', 'series'].includes(tip) || !kaynakCoz(id) || !raflar.includes(rafGrubu(id))) return res.json({ metas: [] })
+        const metas = await rafMetalari(uid, id, tip)
+        const kisisel = !kaynakCoz(id).ortak
+        res.set('Cache-Control', `public, max-age=${kisisel ? 900 : 3600}`)
+        res.set('CDN-Cache-Control', `public, max-age=${kisisel ? 600 : 3600}`)
+        return res.json({ metas: metas.slice(skip, skip + STREMIO_SAYFA) })
+      }
+      return res.status(404).json({ err: 'Bilinmeyen istek' })
+    } catch (e) {
+      console.error('stremio hata', e)
+      return res.status(500).json({ err: 'Katalog hazırlanamadı' })
     }
-    return res.status(404).json({ err: 'Bilinmeyen istek' })
-  } catch (e) {
-    console.error('stremio hata', e)
-    return res.status(500).json({ err: 'Katalog hazırlanamadı' })
   }
-})
+)
