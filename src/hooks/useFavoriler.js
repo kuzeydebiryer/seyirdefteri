@@ -2,10 +2,21 @@ import { useEffect, useState } from 'react'
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
 import { db } from '../firebase.js'
 import { favoriDokIdOlustur } from '../utils/favori.js'
+import { onbellekli, onbellegiTemizle, DAKIKA } from '../utils/sureliOnbellek.js'
 
 // Bir kullanıcının tüm favorilerini getirir (tur filtresi opsiyonel).
-// Tek eşitlik filtresi kullanıldığı için özel bir indeks gerekmiyor;
-// sıralama (en yeni eklenen üstte) istemci tarafında yapılıyor.
+// Okuma maliyeti: profil sayfası bu hook'u 4 kez (tümü + film + kitap + sekme) çağırıyordu,
+// her biri ayrı sorgu → artık kullanıcının tüm favorileri TEK sorguyla okunur, 15 dk
+// önbellekte tutulur ve tür filtresi istemcide uygulanır. favori.js yazınca temizler.
+export function kullaniciFavorileriniGetir(uid) {
+  return onbellekli('favoriler', uid, 15 * DAKIKA, async () => {
+    const snap = await getDocs(query(collection(db, 'favoriler'), where('kullaniciId', '==', uid)))
+    const liste = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+    liste.sort((a, b) => (b.eklemeTarihi?.toMillis?.() || 0) - (a.eklemeTarihi?.toMillis?.() || 0))
+    return liste
+  })
+}
+
 export function useFavoriler(uid, tur) {
   const [favoriler, setFavoriler] = useState([])
   const [yukleniyor, setYukleniyor] = useState(true)
@@ -17,25 +28,24 @@ export function useFavoriler(uid, tur) {
       return
     }
     let iptal = false
-    async function getir() {
-      setYukleniyor(true)
-      const kisitlar = [where('kullaniciId', '==', uid)]
-      if (tur) kisitlar.push(where('tur', '==', tur))
-      const q = query(collection(db, 'favoriler'), ...kisitlar)
-      const snap = await getDocs(q)
-      if (iptal) return
-      const liste = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-      liste.sort((a, b) => (b.eklemeTarihi?.toMillis?.() || 0) - (a.eklemeTarihi?.toMillis?.() || 0))
-      setFavoriler(liste)
-      setYukleniyor(false)
-    }
-    getir()
+    setYukleniyor(true)
+    kullaniciFavorileriniGetir(uid)
+      .then((liste) => !iptal && setFavoriler(tur ? liste.filter((f) => f.tur === tur) : liste))
+      .catch((e) => console.error('useFavoriler hata:', e))
+      .finally(() => !iptal && setYukleniyor(false))
     return () => {
       iptal = true
     }
   }, [uid, tur, yenile])
 
-  return { favoriler, yukleniyor, yenidenYukle: () => setYenile((n) => n + 1) }
+  return {
+    favoriler,
+    yukleniyor,
+    yenidenYukle: () => {
+      onbellegiTemizle('favoriler')
+      setYenile((n) => n + 1)
+    },
+  }
 }
 
 // Belirli bir eserin/kişinin favorilerde olup olmadığını kontrol eder.

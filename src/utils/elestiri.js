@@ -1,5 +1,6 @@
 import { collection, deleteDoc, doc, getDocs, serverTimestamp, setDoc } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellegiTemizle } from './sureliOnbellek.js'
 import { gorunenAdGetir } from './gorunenAd.js'
 
 // Film inceleme etkinliklerindeki "Eleştirmenler" bölümü: etkinliği izleyen her
@@ -21,6 +22,7 @@ export async function elestirileriGetir(etkinlikId) {
 }
 
 export async function elestiriKaydet(etkinlikId, { kullanici, profil, puan, cumle }) {
+  onbellegiTemizle('kulupPuanlari')
   const temizCumle = cumle.trim()
   if (kelimeSay(temizCumle) > ELESTIRI_KELIME_SINIRI) {
     throw new Error(`Cümle en fazla ${ELESTIRI_KELIME_SINIRI} kelime olabilir.`)
@@ -37,5 +39,6 @@ export async function elestiriKaydet(etkinlikId, { kullanici, profil, puan, cuml
 }
 
 export async function elestiriSil(etkinlikId, uid) {
+  onbellegiTemizle('kulupPuanlari')
   await deleteDoc(doc(db, 'gelecekEtkinlikler', etkinlikId, 'elestiriler', uid))
 }

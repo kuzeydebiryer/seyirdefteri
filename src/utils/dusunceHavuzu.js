@@ -1,5 +1,6 @@
 import { addDoc, collection, deleteDoc, doc, getCountFromServer, getDocs, limit, orderBy, query, serverTimestamp, updateDoc, where } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellekli, onbellegiTemizle, DAKIKA, SAAT } from './sureliOnbellek.js'
 
 // Başlangıç havuzu — ~200 konu. 500'e tamamlamak gerçek bir içerik üretim
 // işi; havuz Firestore'da tutulduğundan (sabit kod değil), zamanla hem siz
@@ -327,6 +328,7 @@ export const IKINCI_DALGA_KONULARI = [
 // önce eklenip eklenmediğini kontrol eder (tekrar tekrar tıklanırsa
 // mükerrer eklemeyi önlemek için).
 export async function havuzuGenislet(yeniKonular, dalgaEtiketi) {
+  onbellegiTemizle('dusunceHavuzu')
   const mevcutDalga = await getDocs(query(collection(db, 'dusunceHavuzu'), where('kaynak', '==', dalgaEtiketi)))
   if (!mevcutDalga.empty) return { yazildi: 0, zatenVarMi: true }
   await Promise.all(
@@ -337,6 +339,7 @@ export async function havuzuGenislet(yeniKonular, dalgaEtiketi) {
 }
 
 export async function havuzuDoldur() {
+  onbellegiTemizle('dusunceHavuzu')
   const mevcut = await getDocs(collection(db, 'dusunceHavuzu'))
   if (!mevcut.empty) return { yazildi: 0, zatenVarMi: true }
   await Promise.all(
@@ -349,6 +352,7 @@ export async function havuzuDoldur() {
 // ötesine) büyümesi için asıl sürdürülebilir yol bu, tek seferlik bir içerik
 // dökümünden çok.
 export async function konuOner(konu, kullanici) {
+  onbellegiTemizle('dusunceHavuzu')
   await addDoc(collection(db, 'dusunceHavuzu'), {
     konu: konu.trim(),
     eklemeTarihi: serverTimestamp(),
@@ -361,15 +365,19 @@ export async function konuOner(konu, kullanici) {
 // eder — widget'taki "+ ... dalgasını ekle" butonunun, dalga zaten
 // eklendiyse kalıcı olarak kaybolması için.
 export async function dalgaVarMi(dalgaEtiketi) {
-  const snap = await getDocs(query(collection(db, 'dusunceHavuzu'), where('kaynak', '==', dalgaEtiketi), limit(1)))
-  return !snap.empty
+  return onbellekli('dusunceHavuzu', `dalga_${dalgaEtiketi}`, 12 * SAAT, async () => {
+    const snap = await getDocs(query(collection(db, 'dusunceHavuzu'), where('kaynak', '==', dalgaEtiketi), limit(1)))
+    return !snap.empty
+  })
 }
 
 // Havuzdaki toplam konu sayısı — tüm dokümanları okumadan (ucuz bir sayım
 // sorgusu), widget'ta "toplam X konu" göstermek için.
 export async function havuzBuyuklugu() {
-  const sonuc = await getCountFromServer(collection(db, 'dusunceHavuzu'))
-  return sonuc.data().count
+  return onbellekli('dusunceHavuzu', 'sayi', 12 * SAAT, async () => {
+    const sonuc = await getCountFromServer(collection(db, 'dusunceHavuzu'))
+    return sonuc.data().count
+  })
 }
 
 // YÖNETİM — sadece kendi hesabında "yonetici: true" alanı olan kişiler
@@ -385,6 +393,7 @@ export async function tumHavuzuGetir() {
 
 export async function konuSil(konuId) {
   await deleteDoc(doc(db, 'dusunceHavuzu', konuId))
+  onbellegiTemizle('dusunceHavuzu')
 }
 
 let onbellekliHavuz = null
@@ -414,6 +423,7 @@ export const GUN_SECENEKLERI = [3, 4, 5, 6, 7]
 // gununKonusuGetir). Firestore kuralı bu koleksiyona create/delete'i sadece
 // yoneticiMi() olanlara açıyor.
 export async function konuSecVeYayinla({ konu, konuId = null, gunSayisi }, kullanici) {
+  onbellegiTemizle('gununKonusu')
   const bugun = new Date()
   const baslangicTarihi = bugun.toISOString().slice(0, 10)
   const bitisTarihi = new Date(bugun.getTime() + gunSayisi * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
@@ -437,6 +447,7 @@ export async function konuSecVeYayinla({ konu, konuId = null, gunSayisi }, kulla
 // çağırıyor: bitiş tarihini, konunun ASIL başlangıç tarihine göre yeniden
 // hesaplayıp aynı kayıt üzerinde günceller.
 export async function aktifKonununSuresiniGuncelle(kayitId, baslangicTarihi, yeniGunSayisi) {
+  onbellegiTemizle('gununKonusu')
   const bitisTarihi = new Date(new Date(`${baslangicTarihi}T00:00:00Z`).getTime() + yeniGunSayisi * 24 * 60 * 60 * 1000)
     .toISOString()
     .slice(0, 10)
@@ -447,7 +458,10 @@ export async function aktifKonununSuresiniGuncelle(kayitId, baslangicTarihi, yen
 // en yeni). Hiç konu yayınlanmadıysa null döner (widget bu durumda
 // yöneticiye "bir konu seç" bağlantısı gösteriyor). suresiDoldu, sadece
 // bilgilendirme amaçlı — otomatik bir değişikliğe yol açmıyor.
-export async function gununKonusuGetir() {
+export function gununKonusuGetir() {
+  return onbellekli('gununKonusu', 'aktif', 30 * DAKIKA, gununKonusuOku)
+}
+async function gununKonusuOku() {
   const q = query(collection(db, 'gununKonulari'), orderBy('damgaTarihi', 'desc'), limit(1))
   const snap = await getDocs(q)
   if (snap.empty) return null
@@ -484,6 +498,7 @@ export async function gecmisKonulariGetir(limitSayisi = 30) {
 // kayıtlar dahil). Geri alınamaz; sadece yönetici çağırabilir (Firestore
 // kuralı da bunu zorunlu kılıyor).
 export async function gecmisiSifirla() {
+  onbellegiTemizle('gununKonusu')
   const snap = await getDocs(collection(db, 'gununKonulari'))
   await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)))
   return { silinen: snap.size }
@@ -492,6 +507,16 @@ export async function gecmisiSifirla() {
 // Bugünün konusuna yazılmış günceleri getirir — "kaç kişi bugün bu konu
 // hakkında yazdı" listesi. bilincAkisiKonusu alanı GonderiEkle.jsx'te
 // yazı gönderilirken damgalanıyor.
+// Ana sayfa widget'ı yalnızca "kaç kişi yazdı" sayısını gösterir → belgeleri değil sayımı oku
+// (1000 belgeye kadar 1 okuma), 10 dk önbellek.
+export async function gununYaziSayisiGetir(konuMetni) {
+  if (!konuMetni) return 0
+  return onbellekli('gununYazilari', konuMetni, 10 * DAKIKA, async () => {
+    const s = await getCountFromServer(query(collection(db, 'gonderiler'), where('bilincAkisiKonusu', '==', konuMetni)))
+    return s.data().count
+  })
+}
+
 export async function gununYazilariniGetir(konuMetni) {
   if (!konuMetni) return []
   const q = query(collection(db, 'gonderiler'), where('bilincAkisiKonusu', '==', konuMetni))

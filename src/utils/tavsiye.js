@@ -1,7 +1,9 @@
 import { addDoc, collection, deleteDoc, doc, getDocs, query, serverTimestamp, updateDoc, where } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellegiTemizle } from './sureliOnbellek.js'
 
 export async function tavsiyeEkle({ tur, disId, baslik, alt, posterUrl, not: notMetni, kullanici, koleksiyon = 'tavsiyeler', platformEtiketi }) {
+  onbellegiTemizle(`tavsiye_${koleksiyon}`)
   await addDoc(collection(db, koleksiyon), {
     tur, // 'sinema' | 'dizi' | 'kitap'
     disId: tur === 'kitap' ? disId : Number(disId),
@@ -17,10 +19,12 @@ export async function tavsiyeEkle({ tur, disId, baslik, alt, posterUrl, not: not
 }
 
 export async function tavsiyeGuncelle(tavsiyeId, { posterUrl }, koleksiyon = 'tavsiyeler') {
+  onbellegiTemizle(`tavsiye_${koleksiyon}`)
   await updateDoc(doc(db, koleksiyon, tavsiyeId), { posterUrl })
 }
 
 export async function tavsiyeSil(tavsiyeId, koleksiyon = 'tavsiyeler') {
+  onbellegiTemizle(`tavsiye_${koleksiyon}`)
   await deleteDoc(doc(db, koleksiyon, tavsiyeId))
 }
 
@@ -32,6 +36,7 @@ export async function tavsiyeSil(tavsiyeId, koleksiyon = 'tavsiyeler') {
 // (Sadece kaydı ekleyen kişi güncelleyebildiği için — Firestore kuralı — bazı
 // eski kayıtlar başka bir üyeye ait olduğunda sessizce atlanır.)
 export async function tavsiyePosterleriniSenkronizeEt(tur, disId, posterUrl, koleksiyon = 'tavsiyeler') {
+  onbellegiTemizle(`tavsiye_${koleksiyon}`)
   if (!posterUrl) return
   const q = query(collection(db, koleksiyon), where('tur', '==', tur), where('disId', '==', disId))
   const snap = await getDocs(q)

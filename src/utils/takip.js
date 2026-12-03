@@ -1,5 +1,6 @@
 import { deleteDoc, doc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellegiTemizle } from './sureliOnbellek.js'
 
 // Veri modeli:
 // kullanicilar/{uid}/takipEdilenler/{hedefUid} = { tarih }
@@ -8,6 +9,8 @@ import { db } from '../firebase.js'
 // sorguları tek koleksiyon okumasıyla cevaplanabilsin.
 
 export async function takipEt(benUid, hedefUid) {
+  onbellegiTemizle('takipEdilenler')
+  onbellegiTemizle('takipAkisi')
   const batch = writeBatch(db)
   batch.set(doc(db, 'kullanicilar', benUid, 'takipEdilenler', hedefUid), { tarih: serverTimestamp() })
   batch.set(doc(db, 'kullanicilar', hedefUid, 'takipciler', benUid), { tarih: serverTimestamp() })
@@ -15,6 +18,8 @@ export async function takipEt(benUid, hedefUid) {
 }
 
 export async function takipBirak(benUid, hedefUid) {
+  onbellegiTemizle('takipEdilenler')
+  onbellegiTemizle('takipAkisi')
   const batch = writeBatch(db)
   batch.delete(doc(db, 'kullanicilar', benUid, 'takipEdilenler', hedefUid))
   batch.delete(doc(db, 'kullanicilar', hedefUid, 'takipciler', benUid))

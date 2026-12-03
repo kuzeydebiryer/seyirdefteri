@@ -24,7 +24,7 @@ export default function OdulSecimi() {
   useEffect(() => {
     Promise.all(
       ODUL_TORENLERI.map(async (o) => {
-        const sezon = await aktifSezonuGetir(o.torenTuru)
+        const sezon = await aktifSezonuGetir(o.torenTuru, { taze: true })
         if (!sezon) return [o.torenTuru, null]
         const kategoriler = await kategorilerGetir(sezon.id)
         return [o.torenTuru, { torenTarihi: sezon.torenTarihi, kategoriSayisi: kategoriler.length }]

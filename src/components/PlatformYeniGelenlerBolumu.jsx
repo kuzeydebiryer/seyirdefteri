@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore'
+import { onbellekli, SAAT } from '../utils/sureliOnbellek.js'
 import { db } from '../firebase.js'
 import YatayKaydirma from './YatayKaydirma.jsx'
 
@@ -27,8 +28,15 @@ export default function PlatformYeniGelenlerBolumu({ siki = false }) {
     const filmElleSorgu = query(collection(db, 'platformYeniEklenenler'), where('tur', '==', 'sinema'), where('elleEklendiMi', '==', true), limit(20))
     const diziElleSorgu = query(collection(db, 'platformYeniEklenenler'), where('tur', '==', 'dizi'), where('elleEklendiMi', '==', true), limit(20))
     const dijitalSorgu = query(collection(db, 'dijitalYeniCikanlar'), orderBy('tarih', 'desc'), limit(15))
-    Promise.all([getDocs(filmSorgu), getDocs(diziSorgu), getDocs(filmElleSorgu), getDocs(diziElleSorgu), getDocs(dijitalSorgu)]).then(
+    // Okuma maliyeti: veriler günde bir (zamanlanmış fonksiyon / elle ekleme) değişir →
+    // 1 saat önbellek. Belgeler { docs: [{ id, data() }] } biçimine geri sarılır.
+    const sar = (snap) => snap.docs.map((d) => ({ id: d.id, v: d.data() }))
+    const ac = (liste) => ({ docs: liste.map((x) => ({ id: x.id, data: () => x.v })) })
+    onbellekli('platformYeniGelenler', 'tum', SAAT, () =>
+      Promise.all([getDocs(filmSorgu), getDocs(diziSorgu), getDocs(filmElleSorgu), getDocs(diziElleSorgu), getDocs(dijitalSorgu)]).then((s) => s.map(sar))
+    ).then(
       ([filmSnap, diziSnap, filmElleSnap, diziElleSnap, dijitalSnap]) => {
+        ;[filmSnap, diziSnap, filmElleSnap, diziElleSnap, dijitalSnap] = [filmSnap, diziSnap, filmElleSnap, diziElleSnap, dijitalSnap].map(ac)
         const belgeyeCevir = (d) => ({ id: d.id, ...d.data(), siralamaTarihi: d.data().tespitTarihi?.toMillis?.() || 0 })
         // Aynı kayıt hem "son 15" hem "elle eklenen" sorgusundan gelebilir —
         // Map ile doküman ID'sine göre tekilleştiriliyor.

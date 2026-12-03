@@ -13,9 +13,11 @@
 
 import { arrayRemove, arrayUnion, collection, deleteDoc, doc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellekli, onbellegiTemizle, DAKIKA } from './sureliOnbellek.js'
 import { gorunenAdGetir } from './gorunenAd.js'
 
 export async function habercEkle(kullanici, profil, { baslik, sehir, mekan, gorselUrl, tur, tarihler, biletSatisTarihi, satisLinki, bilgi, instagramUrl }) {
+  onbellegiTemizle('etkinlikHabercileri')
   const siraliTarihler = [...tarihler].filter(Boolean).sort()
   const ref = doc(collection(db, 'etkinlikHabercileri'))
   await setDoc(ref, {
@@ -49,12 +51,14 @@ export async function habercileriGetir() {
 }
 
 export async function katilimDegistir(habercId, uid, katiliyorMu) {
+  onbellegiTemizle('etkinlikHabercileri')
   await updateDoc(doc(db, 'etkinlikHabercileri', habercId), {
     katilacaklar: katiliyorMu ? arrayRemove(uid) : arrayUnion(uid),
   })
 }
 
 export async function habercSil(habercId) {
+  onbellegiTemizle('etkinlikHabercileri')
   await deleteDoc(doc(db, 'etkinlikHabercileri', habercId))
 }
 
@@ -62,7 +66,9 @@ export async function habercSil(habercId) {
 // "yaklaşan etkinlik" filtresi yok, sadece EN SON PAYLAŞILAN duyurular (akışın
 // mantığı zaten "en yeni ne oldu" olduğu için, eklenme tarihine göre sıralanır).
 export async function sonHabercileriGetir(limitSayisi = 10) {
-  const q = query(collection(db, 'etkinlikHabercileri'), orderBy('eklemeTarihi', 'desc'), limit(limitSayisi))
-  const snap = await getDocs(q)
-  return snap.docs.map((d) => ({ id: d.id, ...d.data(), _tur: 'haberci' }))
+  return onbellekli('etkinlikHabercileri', `sonHabercileriGetir_${JSON.stringify([limitSayisi])}`, 10 * DAKIKA, async () => {
+    const q = query(collection(db, 'etkinlikHabercileri'), orderBy('eklemeTarihi', 'desc'), limit(limitSayisi))
+    const snap = await getDocs(q)
+    return snap.docs.map((d) => ({ id: d.id, ...d.data(), _tur: 'haberci' }))
+  })
 }

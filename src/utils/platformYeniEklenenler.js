@@ -1,5 +1,6 @@
 import { addDoc, collection, deleteDoc, doc, getDocs, orderBy, query, serverTimestamp, Timestamp, where } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellegiTemizle } from './sureliOnbellek.js'
 
 // Cloud Function (platformYeniEklenenleriTespitEt) tarafından günlük
 // dolduruluyor — burası sadece okuyor. İlk kurulumdan sonraki gün itibarıyla
@@ -43,6 +44,8 @@ export async function platformdaYeniEklenenleriGetir(platformId, tur, limitGun =
 // doldurmaya gerek yok. Dizi için bu yapılmıyor çünkü "Dijitalde Yeni
 // Çıkanlar" şu an sadece film gösteriyor (bkz. Platformlar.jsx).
 export async function platformYeniEklentiEkle({ platformId, platformAdi, tur, disId, baslik, posterUrl, tarih, kullanici }) {
+  onbellegiTemizle('platformYeniGelenler')
+  onbellegiTemizle('tavsiye_dijitalYeniCikanlar')
   const mevcutSorgu = query(
     collection(db, 'platformYeniEklenenler'),
     where('platformId', '==', String(platformId)),
@@ -87,5 +90,7 @@ export async function platformYeniEklentiEkle({ platformId, platformAdi, tur, di
 }
 
 export async function platformYeniEklentiSil(id) {
+  onbellegiTemizle('platformYeniGelenler')
+  onbellegiTemizle('tavsiye_dijitalYeniCikanlar')
   await deleteDoc(doc(db, 'platformYeniEklenenler', id))
 }

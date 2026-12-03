@@ -1,5 +1,6 @@
 import { addDoc, arrayRemove, arrayUnion, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellegiTemizle } from './sureliOnbellek.js'
 
 // NOT: Gelecek etkinlikler artık üst seviye (top-level) bir koleksiyonda tutuluyor
 // (topluluklar/{id}/gelecekEtkinlikler altında DEĞİL). Sebep: hem topluluk sayfasında
@@ -11,6 +12,7 @@ import { db } from '../firebase.js'
 // bu, hiçbir özel indeks gerektirmez.
 
 export async function gelecekEtkinlikOlustur(topluluklId, { baslik, aciklama, tarih, eser, topluluk, kullanici, tekrarSeriId, zoomLinki }) {
+  onbellegiTemizle('gelecekEtkinlikler')
   await addDoc(collection(db, 'gelecekEtkinlikler'), {
     baslik,
     aciklama,
@@ -29,6 +31,7 @@ export async function gelecekEtkinlikOlustur(topluluklId, { baslik, aciklama, ta
 }
 
 export async function gelecekEtkinlikGuncelle(etkinlikId, { baslik, aciklama, tarih, eser, zoomLinki }) {
+  onbellegiTemizle('gelecekEtkinlikler')
   await updateDoc(doc(db, 'gelecekEtkinlikler', etkinlikId), {
     baslik,
     aciklama,
@@ -39,6 +42,7 @@ export async function gelecekEtkinlikGuncelle(etkinlikId, { baslik, aciklama, ta
 }
 
 export async function katilacagimDegistir(etkinlikId, uid, suAnKatiliyorMu) {
+  onbellegiTemizle('gelecekEtkinlikler')
   await updateDoc(doc(db, 'gelecekEtkinlikler', etkinlikId), {
     katilacaklar: suAnKatiliyorMu ? arrayRemove(uid) : arrayUnion(uid),
   })

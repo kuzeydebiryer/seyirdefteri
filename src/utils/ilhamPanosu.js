@@ -1,5 +1,6 @@
 import { addDoc, collection, deleteDoc, doc, getDocs, limit, orderBy, query, serverTimestamp, startAfter, where } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellekli, onbellegiTemizle, DAKIKA } from './sureliOnbellek.js'
 import { gorunenAdGetir } from './gorunenAd.js'
 
 export const ILHAM_KATEGORILERI = ['Film', 'Dizi', 'Kitap', 'Oyuncu', 'Gezi', 'Etkinlik', 'Sanat', 'Felsefe', 'Psikoloji']
@@ -26,6 +27,7 @@ export async function ilhamEkle(
     geziKampanya,
   }
 ) {
+  onbellegiTemizle('ilhamPanosu')
   await addDoc(collection(db, 'ilhamPanosu'), {
     url,
     kategori: kategori || 'Film',
@@ -117,6 +119,16 @@ export async function ilhamlariSayfalanmisGetir(kategori, limitSayisi = 20, sonr
 }
 
 export async function ilhamlariGetir(kategori, limitSayisi) {
+  // Önizlemeler (ana sayfa: 1–2 kayıt) tüm koleksiyonu okumasın: sıralı + limitli sorgu
+  // (kategori + eklemeTarihi indeksi sayfalı akış için zaten var), 15 dk önbellek.
+  if (limitSayisi) {
+    return onbellekli('ilhamPanosu', `${kategori || 'tum'}_${limitSayisi}`, 15 * DAKIKA, async () => {
+      const kosullar = [orderBy('eklemeTarihi', 'desc'), limit(limitSayisi)]
+      if (kategori) kosullar.unshift(where('kategori', '==', kategori))
+      const snap = await getDocs(query(collection(db, 'ilhamPanosu'), ...kosullar))
+      return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+    })
+  }
   const q = kategori
     ? query(collection(db, 'ilhamPanosu'), where('kategori', '==', kategori))
     : query(collection(db, 'ilhamPanosu'))
@@ -128,4 +140,5 @@ export async function ilhamlariGetir(kategori, limitSayisi) {
 
 export async function ilhamSil(id) {
   await deleteDoc(doc(db, 'ilhamPanosu', id))
+  onbellegiTemizle('ilhamPanosu')
 }

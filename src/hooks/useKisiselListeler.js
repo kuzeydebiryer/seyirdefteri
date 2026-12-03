@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { kullaniciListeleriGetir } from '../utils/kisiselListe.js'
+import { onbellegiTemizle } from '../utils/sureliOnbellek.js'
 
 export function useKisiselListeler(uid) {
   const [listeler, setListeler] = useState([])
@@ -15,7 +16,7 @@ export function useKisiselListeler(uid) {
     let iptal = false
     async function getir() {
       setYukleniyor(true)
-      const liste = await kullaniciListeleriGetir(uid)
+      const liste = await kullaniciListeleriGetir(uid).catch(() => [])
       if (!iptal) {
         setListeler(liste)
         setYukleniyor(false)
@@ -27,5 +28,12 @@ export function useKisiselListeler(uid) {
     }
   }, [uid, yenile])
 
-  return { listeler, yukleniyor, yenidenYukle: () => setYenile((n) => n + 1) }
+  return {
+    listeler,
+    yukleniyor,
+    yenidenYukle: () => {
+      onbellegiTemizle('kisiselListeler')
+      setYenile((n) => n + 1)
+    },
+  }
 }

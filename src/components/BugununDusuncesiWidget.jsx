@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import {
   gununKonusuGetir,
-  gununYazilariniGetir,
+  gununYaziSayisiGetir,
   konuOner,
   havuzuDoldur,
   havuzuGenislet,
@@ -20,7 +20,7 @@ import {
 export default function BugununDusuncesiWidget() {
   const { kullanici, profil } = useAuth()
   const [konu, setKonu] = useState(undefined) // undefined = yükleniyor, null = havuz boş
-  const [yazilar, setYazilar] = useState([])
+  const [yaziSayisi, setYaziSayisi] = useState(0)
   const [oneriAcik, setOneriAcik] = useState(false)
   const [oneriMetni, setOneriMetni] = useState('')
   const [oneriGonderiliyor, setOneriGonderiliyor] = useState(false)
@@ -38,7 +38,7 @@ export default function BugununDusuncesiWidget() {
 
   useEffect(() => {
     if (!konu) return
-    gununYazilariniGetir(konu.konu).then(setYazilar)
+    gununYaziSayisiGetir(konu.konu).then(setYaziSayisi)
   }, [konu])
 
   async function oneriGonder(e) {
@@ -172,9 +172,9 @@ export default function BugununDusuncesiWidget() {
                 ✍️ Yaz
               </Link>
             )}
-            {yazilar.length > 0 ? (
+            {yaziSayisi > 0 ? (
               <Link to={`/dusunce/${encodeURIComponent(konu.konu)}`} className="text-xs text-kraft hover:text-deniz">
-                {yazilar.length} kişi yazdı →
+                {yaziSayisi} kişi yazdı →
               </Link>
             ) : (
               <span className="text-xs text-kraft">Henüz kimse yazmadı</span>

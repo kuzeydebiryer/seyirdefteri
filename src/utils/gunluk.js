@@ -1,5 +1,6 @@
 import { addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDocs, limit, orderBy, query, serverTimestamp, Timestamp, updateDoc, where } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellekli, onbellegiTemizle, DAKIKA } from './sureliOnbellek.js'
 import { takipEdilenlerinYorumlariniGetir } from './yorum.js'
 import { gorunenAdGetir } from './gorunenAd.js'
 
@@ -17,6 +18,7 @@ export async function gunlukKaydiEkle(
   kullanici,
   { tur, disId, baslik, alt, posterUrl, yil, izlemeTarihiISO, puan, tekrarMi, not: notMetni, olayTuru, profil }
 ) {
+  onbellegiTemizle('takipAkisi')
   await addDoc(collection(db, 'gunlukKayitlari'), {
     kullaniciId: kullanici.uid,
     kullaniciAdi: gorunenAdGetir(profil, kullanici.displayName),
@@ -39,6 +41,7 @@ export async function gunlukKaydiEkle(
 }
 
 export async function gunlukKaydiGuncelle(kayitId, { izlemeTarihiISO, puan, tekrarMi, not: notMetni }) {
+  onbellegiTemizle('takipAkisi')
   await updateDoc(doc(db, 'gunlukKayitlari', kayitId), {
     ...(izlemeTarihiISO ? { izlemeTarihi: Timestamp.fromDate(new Date(izlemeTarihiISO)) } : {}),
     ...(puan !== undefined ? { puan } : {}),
@@ -48,6 +51,7 @@ export async function gunlukKaydiGuncelle(kayitId, { izlemeTarihiISO, puan, tekr
 }
 
 export async function gunlukKaydiSil(kayitId) {
+  onbellegiTemizle('takipAkisi')
   await deleteDoc(doc(db, 'gunlukKayitlari', kayitId))
 }
 
@@ -63,6 +67,7 @@ export async function gunlukKaydiSil(kayitId) {
 // yeni kayıt" hatasının kalıntısı, artık düzeltildi ama geçmiş veride var
 // olabilir) mükerrer sayılmalı, sadece aynı puanlı tam kopyalar değil.
 export async function mukerrerGunlukKayitlariniTemizle(uid) {
+  onbellegiTemizle('takipAkisi')
   const q = query(collection(db, 'gunlukKayitlari'), where('kullaniciId', '==', uid))
   const snap = await getDocs(q)
   const hepsi = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
@@ -184,6 +189,7 @@ export async function kullanicininSonKaydiGetir(uid, tur, disId) {
 // Bir günlük kaydını beğenme/beğeniyi geri alma — mevcut gönderi beğeni
 // sistemiyle (bkz. utils/begeni.js) aynı desen, sadece hedef koleksiyon farklı.
 export async function gunlukBegenDegistir(kayitId, uid, suAnBegeniyorMu) {
+  onbellegiTemizle('takipAkisi')
   await updateDoc(doc(db, 'gunlukKayitlari', kayitId), {
     begenenler: suAnBegeniyorMu ? arrayRemove(uid) : arrayUnion(uid),
   })
@@ -290,14 +296,16 @@ export async function takipEdilenlerinGonderileriniGetir(uidListesi, limitSayisi
 // kullanırsa gönderiler ÇİFT görünür) — o yüzden Akis.jsx sadece puanlama+
 // yorum kısmını (gunlukKayitlari + yorumlar) ayrı ayrı çekmeye devam ediyor.
 export async function takipAktiviteleriGetir(uidListesi, limitSayisi = 15) {
-  const [gunlukler, yorumlar, gonderiler] = await Promise.all([
-    takipEdilenlerinGunlukKayitlariniGetir(uidListesi, limitSayisi),
-    takipEdilenlerinYorumlariniGetir(uidListesi, limitSayisi),
-    takipEdilenlerinGonderileriniGetir(uidListesi, limitSayisi),
-  ])
-  const birlesik = [...gunlukler, ...yorumlar, ...gonderiler]
-  birlesik.sort((a, b) => (b.eklemeTarihi?.toMillis?.() || 0) - (a.eklemeTarihi?.toMillis?.() || 0))
-  return birlesik.slice(0, limitSayisi)
+  return onbellekli('takipAkisi', `takipAktiviteleriGetir_${JSON.stringify([uidListesi, limitSayisi])}`, 5 * DAKIKA, async () => {
+    const [gunlukler, yorumlar, gonderiler] = await Promise.all([
+      takipEdilenlerinGunlukKayitlariniGetir(uidListesi, limitSayisi),
+      takipEdilenlerinYorumlariniGetir(uidListesi, limitSayisi),
+      takipEdilenlerinGonderileriniGetir(uidListesi, limitSayisi),
+    ])
+    const birlesik = [...gunlukler, ...yorumlar, ...gonderiler]
+    birlesik.sort((a, b) => (b.eklemeTarihi?.toMillis?.() || 0) - (a.eklemeTarihi?.toMillis?.() || 0))
+    return birlesik.slice(0, limitSayisi)
+  })
 }
 
 // Takip ettiklerinin en son günlük kayıtları — Letterboxd'daki "Friends"

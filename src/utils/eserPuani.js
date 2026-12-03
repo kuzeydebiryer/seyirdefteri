@@ -1,5 +1,6 @@
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellegiTemizle } from './sureliOnbellek.js'
 import { eserIstatistikGuncelle, eserIstatistiktenPuanCikar } from './eserIstatistik.js'
 
 // Bir esere (günce yazmadan) doğrudan verilen puan. Doküman ID'si
@@ -7,6 +8,8 @@ import { eserIstatistikGuncelle, eserIstatistiktenPuanCikar } from './eserIstati
 // tekrar puanladığında üzerine yazılıyor. Başlık/poster de kaydediliyor ki profildeki
 // "İzlediklerim/Okuduklarım" bunları ekstra bir TMDB/Google Books isteği yapmadan gösterebilsin.
 export async function eserPuanla(tur, disId, puan, kullanici, { baslik, alt, posterUrl, yil, turler } = {}) {
+  onbellegiTemizle('kulupPuanlari')
+  onbellegiTemizle('eserPuanlarim')
   const disIdNormal = tur === 'kitap' ? disId : Number(disId)
   const id = `${tur}_${disIdNormal}_${kullanici.uid}`
   const ref = doc(db, 'eserPuanlari', id)
@@ -70,6 +73,8 @@ export async function eserPuanindaGunlukVarIsaretle(tur, disId, uid) {
 // Özet istatistikten de eski puan ve sayaç düşülür.
 // Dönüş: true = kaldırıldı, false = doğrudan puan yoktu (puan bir günceden/listeden geliyor olabilir).
 export async function eserPuaniniKaldir(tur, disId, uid) {
+  onbellegiTemizle('kulupPuanlari')
+  onbellegiTemizle('eserPuanlarim')
   const disIdNormal = tur === 'kitap' ? disId : Number(disId)
   const ref = doc(db, 'eserPuanlari', `${tur}_${disIdNormal}_${uid}`)
   const snap = await getDoc(ref)
@@ -84,6 +89,8 @@ export async function eserPuaniniKaldir(tur, disId, uid) {
 // spoiler işareti eklenir. Genel puan (puan) ayrı kalır — ikisinin farkı ayrıca saklanır.
 // Belge yoksa (yıldız verilmeden ölçüt puanlandıysa) puansız olarak oluşturulur.
 export async function eserOlcutPuanla(tur, disId, uid, { olcutler, yorum = '', spoiler = false, meta = {} }) {
+  onbellegiTemizle('kulupPuanlari')
+  onbellegiTemizle('eserPuanlarim')
   const disIdNormal = tur === 'kitap' ? disId : Number(disId)
   const ref = doc(db, 'eserPuanlari', `${tur}_${disIdNormal}_${uid}`)
   const temiz = {}

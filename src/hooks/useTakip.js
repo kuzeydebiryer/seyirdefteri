@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { collection, doc, getDoc, getDocs } from 'firebase/firestore'
+import { collection, doc, getCountFromServer, getDoc, getDocs } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellekli, DAKIKA } from '../utils/sureliOnbellek.js'
 
 // Bir hedef kullanıcı için takip durumu + takipçi/takip edilen sayıları
 export function useTakip(hedefUid, benUid) {
@@ -14,13 +15,14 @@ export function useTakip(hedefUid, benUid) {
     async function getir() {
       if (!hedefUid) return
       setYukleniyor(true)
+      // Yalnızca sayı gerekiyor → belgeleri değil sayımı oku (1000 belgeye kadar 1 okuma).
       const [takipciSnap, takipEdilenSnap] = await Promise.all([
-        getDocs(collection(db, 'kullanicilar', hedefUid, 'takipciler')),
-        getDocs(collection(db, 'kullanicilar', hedefUid, 'takipEdilenler')),
+        getCountFromServer(collection(db, 'kullanicilar', hedefUid, 'takipciler')),
+        getCountFromServer(collection(db, 'kullanicilar', hedefUid, 'takipEdilenler')),
       ])
       if (iptal) return
-      setTakipciSayisi(takipciSnap.size)
-      setTakipEdilenSayisi(takipEdilenSnap.size)
+      setTakipciSayisi(takipciSnap.data().count)
+      setTakipEdilenSayisi(takipEdilenSnap.data().count)
 
       if (benUid) {
         const benSnap = await getDoc(doc(db, 'kullanicilar', hedefUid, 'takipciler', benUid))
@@ -38,9 +40,12 @@ export function useTakip(hedefUid, benUid) {
 }
 
 // Bir kullanıcının takip ettiği kişilerin uid listesi (kişiselleştirilmiş akış için)
-export async function takipEdilenUidleriGetir(uid) {
-  const snap = await getDocs(collection(db, 'kullanicilar', uid, 'takipEdilenler'))
-  return snap.docs.map((d) => d.id)
+// Ana sayfa + akış her açılışta tüm listeyi okumasın → 30 dk önbellek; takip et/bırak temizler.
+export function takipEdilenUidleriGetir(uid) {
+  return onbellekli('takipEdilenler', uid, 30 * DAKIKA, async () => {
+    const snap = await getDocs(collection(db, 'kullanicilar', uid, 'takipEdilenler'))
+    return snap.docs.map((d) => d.id)
+  })
 }
 
 // Bir kullanıcının takip ettiği kişilerin profil bilgilerini (avatar/isim) getirir —

@@ -1,5 +1,6 @@
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellekli, onbellegiTemizle, SAAT } from './sureliOnbellek.js'
 import { uzunSureliOnbellektenOku, uzunSureliOnbellegeYaz, uzunSureliOnbellegiTemizle } from './uzunSureliOnbellek.js'
 
 // Önceden "Letterboxd 500" tek başına, sabit kodlanmış bir koleksiyondu
@@ -24,9 +25,12 @@ export function turuGetir(liste) {
   return liste?.tur === 'dizi' ? 'dizi' : 'sinema'
 }
 
-export async function listeleriGetir() {
-  const snap = await getDocs(query(collection(db, 'disariListeler'), orderBy('sira', 'asc')))
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+// Liste tanımları nadiren değişir; her film/dizi sayfası bunları okuyordu → 12 saat önbellek.
+export function listeleriGetir() {
+  return onbellekli('disariListeTanimlari', 'tum', 12 * SAAT, async () => {
+    const snap = await getDocs(query(collection(db, 'disariListeler'), orderBy('sira', 'asc')))
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  })
 }
 
 export async function listeGetir(listeId) {
@@ -43,6 +47,7 @@ export async function listeGetir(listeId) {
 // #567" gibi). false ise rozette/poster üzerinde sıra numarası hiç
 // gösterilmiyor.
 export async function listeEkle(kullanici, { ad, kisaAd, stil, siraliMi = true, tur = 'sinema' }) {
+  onbellegiTemizle('disariListeTanimlari')
   const mevcutSayisi = (await listeleriGetir()).length
   const belge = await addDoc(collection(db, 'disariListeler'), {
     ad,
@@ -61,11 +66,13 @@ export async function listeEkle(kullanici, { ad, kisaAd, stil, siraliMi = true, 
 // Mevcut bir listenin tanımını (ad/kısaAd/stil/siraliMi) düzenlemek için —
 // filmleri etkilemiyor, sadece liste TANIMINI günceller.
 export async function listeGuncelle(listeId, degisiklikler) {
+  onbellegiTemizle('disariListeTanimlari')
   await updateDoc(doc(db, 'disariListeler', listeId), degisiklikler)
   uzunSureliOnbellegiTemizle('disListe')
 }
 
 export async function listeSil(listeId) {
+  onbellegiTemizle('disariListeTanimlari')
   const filmler = await listeFilmleriGetir(listeId)
   for (let i = 0; i < filmler.length; i += 400) {
     const parca = filmler.slice(i, i + 400)

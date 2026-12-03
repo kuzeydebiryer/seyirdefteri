@@ -1,5 +1,6 @@
 import { deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellegiTemizle } from './sureliOnbellek.js'
 
 // Favoriler üst seviye bir koleksiyonda tutuluyor, doküman ID'si öngörülebilir
 // (`${uid}_${tur}_${disId}`) — bu sayede "zaten favorimde mi" kontrolü ve
@@ -10,6 +11,7 @@ function favoriDokId(uid, tur, disId) {
 }
 
 export async function favoriEkle(kullanici, { tur, disId, baslik, alt, posterUrl }) {
+  onbellegiTemizle('favoriler')
   const id = favoriDokId(kullanici.uid, tur, disId)
   await setDoc(doc(db, 'favoriler', id), {
     kullaniciId: kullanici.uid,
@@ -23,6 +25,7 @@ export async function favoriEkle(kullanici, { tur, disId, baslik, alt, posterUrl
 }
 
 export async function favoriKaldir(uid, tur, disId) {
+  onbellegiTemizle('favoriler')
   await deleteDoc(doc(db, 'favoriler', favoriDokId(uid, tur, disId)))
 }
 

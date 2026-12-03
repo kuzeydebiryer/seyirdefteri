@@ -1,11 +1,13 @@
 import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, Timestamp, updateDoc, where } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellekli, onbellegiTemizle, DAKIKA } from './sureliOnbellek.js'
 
 function izlenecekDokId(uid, tur, disId) {
   return `${uid}_${tur}_${disId}`
 }
 
 export async function izlenecekEkle(kullanici, { tur, disId, baslik, alt, posterUrl, toplamSayfa, durum }) {
+  onbellegiTemizle('izlenecekler')
   const id = izlenecekDokId(kullanici.uid, tur, disId)
   await setDoc(doc(db, 'izlenecekler', id), {
     kullaniciId: kullanici.uid,
@@ -22,6 +24,7 @@ export async function izlenecekEkle(kullanici, { tur, disId, baslik, alt, poster
 }
 
 export async function izlenecekKaldir(uid, tur, disId) {
+  onbellegiTemizle('izlenecekler')
   await deleteDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)))
 }
 
@@ -31,6 +34,7 @@ export async function izlenecekKaldir(uid, tur, disId) {
 // ettiğini gösterecek veri kalmıyordu). Artık kayıt duruyor, sadece durumu
 // değişiyor — ilerlemesini (mevcutSezon/mevcutBolum) de koruyoruz.
 export async function izlemeTamamlandiIsaretle(uid, tur, disId) {
+  onbellegiTemizle('izlenecekler')
   await updateDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)), {
     durum: 'tamamlandi',
     tamamlanmaTarihi: serverTimestamp(),
@@ -49,6 +53,7 @@ export function izlenecekDokIdOlustur(uid, tur, disId) {
 // senkronizasyonun (bkz. tavsiye.js) izlenecekler karşılığı. Herkesin
 // (tüm kullanıcıların) o esere ait kapaksız kayıtlarını bulup dolduruyor.
 export async function izlenecekPosterleriniSenkronizeEt(tur, disId, posterUrl) {
+  onbellegiTemizle('izlenecekler')
   if (!posterUrl) return
   const q = query(collection(db, 'izlenecekler'), where('tur', '==', tur), where('disId', '==', disId))
   const snap = await getDocs(q)
@@ -71,6 +76,7 @@ export async function izlenecekGetir(uid, tur, disId) {
 
 // "İzleyeceklerim"den "Şu An Okuyorum/İzliyorum"a geçiş
 export async function okumayaBasla(uid, tur, disId, toplamSayfa) {
+  onbellegiTemizle('izlenecekler')
   await updateDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)), {
     durum: 'okunuyor',
     toplamSayfa: toplamSayfa || null,
@@ -84,6 +90,7 @@ export async function okumayaBasla(uid, tur, disId, toplamSayfa) {
 }
 
 export async function ilerlemeGuncelle(uid, tur, disId, suankiSayfa) {
+  onbellegiTemizle('izlenecekler')
   await updateDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)), { suankiSayfa })
 }
 
@@ -96,6 +103,7 @@ export async function ilerlemeGuncelle(uid, tur, disId, suankiSayfa) {
 // konumunu senkronize etmemiz mümkün değil (API yok) — bu yüzden ilerleme
 // tamamen ELLE güncelleniyor, otomatik değil.
 export async function dinlemeyeBasla(kullanici, tur, disId, { baslik, alt, posterUrl, toplamDakika }) {
+  onbellegiTemizle('izlenecekler')
   const id = izlenecekDokId(kullanici.uid, tur, disId)
   await setDoc(
     doc(db, 'izlenecekler', id),
@@ -125,6 +133,7 @@ export async function dinlemeyeBasla(kullanici, tur, disId, { baslik, alt, poste
 // düzeltme notu) bir sonraki ilerleme güncellemesinde otomatik "onarıyor",
 // ayrı bir veri taşıma betiğine gerek kalmadan.
 export async function dinlemeIlerlemeGuncelle(uid, tur, disId, suankiDakika) {
+  onbellegiTemizle('izlenecekler')
   await setDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)), { suankiDakika, eklemeTarihi: serverTimestamp() }, { merge: true })
 }
 
@@ -132,6 +141,7 @@ export async function dinlemeIlerlemeGuncelle(uid, tur, disId, suankiDakika) {
 // tek bir sayı yerine ikisi birlikte, çünkü bir dizinin kaçıncı bölümde
 // olduğun sezon bilgisi olmadan anlamsız (her sezonun bölüm sayısı farklı).
 export async function dizideIlerlemeGuncelle(uid, disId, mevcutSezon, mevcutBolum) {
+  onbellegiTemizle('izlenecekler')
   await updateDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, 'dizi', disId)), { mevcutSezon, mevcutBolum })
 }
 
@@ -141,6 +151,7 @@ export async function dizideIlerlemeGuncelle(uid, disId, mevcutSezon, mevcutBolu
 // bir tempo hesabına yol açıyor. Kullanıcı gerçek başlangıç tarihini elle
 // düzeltebilsin diye ayrı bir fonksiyon.
 export async function baslangicTarihiniDuzelt(uid, tur, disId, yeniTarihISO) {
+  onbellegiTemizle('izlenecekler')
   await updateDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)), {
     baslangicTarihi: Timestamp.fromDate(new Date(yeniTarihISO)),
   })
@@ -151,6 +162,7 @@ export async function baslangicTarihiniDuzelt(uid, tur, disId, yeniTarihISO) {
 // en iyi tahmin olarak "şimdi" yazılıyor (günlük ortalama o andan itibaren
 // sayılmaya başlar — geçmişe dönük yanlış bir ortalama vermektense budur).
 export async function baslangicTarihiTamamla(uid, tur, disId) {
+  onbellegiTemizle('izlenecekler')
   await updateDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)), { baslangicTarihi: serverTimestamp() })
 }
 
@@ -160,6 +172,7 @@ export async function baslangicTarihiTamamla(uid, tur, disId) {
 // güncellenmiyor — iki ayrı belge. Bu fonksiyon o boşluğu kendiliğinden onarır:
 // kayıt hâlâ toplamSayfa'sızsa ve katalogda artık bir değer varsa, geriye dönük doldurur.
 export async function toplamSayfaTamamla(uid, tur, disId, toplamSayfa) {
+  onbellegiTemizle('izlenecekler')
   await updateDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)), { toplamSayfa })
 }
 
@@ -189,15 +202,17 @@ export async function suankiOkunanKitabiGetir(uid) {
 // ['okunuyor', 'dinleniyor']) — aynı bileşik indeks 'in' sorgusunu da
 // karşılıyor, yeni bir indekse gerek yok.
 export async function topluluktaSuankiOkunanlariGetir(tur, limitSayisi = 6, durumlar = ['okunuyor']) {
-  const q = query(
-    collection(db, 'izlenecekler'),
-    where('tur', '==', tur),
-    where('durum', 'in', durumlar),
-    orderBy('eklemeTarihi', 'desc'),
-    limit(limitSayisi)
-  )
-  const snap = await getDocs(q)
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  return onbellekli('izlenecekler', `topluluktaSuankiOkunanlariGetir_${JSON.stringify([tur, limitSayisi, durumlar])}`, 15 * DAKIKA, async () => {
+    const q = query(
+      collection(db, 'izlenecekler'),
+      where('tur', '==', tur),
+      where('durum', 'in', durumlar),
+      orderBy('eklemeTarihi', 'desc'),
+      limit(limitSayisi)
+    )
+    const snap = await getDocs(q)
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  })
 }
 
 // "Yaklaşan Bölümler" widget'ı için — kullanıcının durum:'okunuyor' olan TÜM

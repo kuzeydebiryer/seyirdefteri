@@ -1,5 +1,6 @@
 import { addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDocs, limit, orderBy, query, serverTimestamp, updateDoc, where } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellekli, onbellegiTemizle, DAKIKA } from './sureliOnbellek.js'
 
 // "yorumlar" koleksiyonu iki farklı bağlama hizmet ediyor: ya gonderiId
 // DOLU (günce/gönderi yorumu) ya da (eserTur + eserDisId) DOLU (film/dizi/
@@ -23,6 +24,7 @@ export async function eserYorumlariGetir(tur, disId) {
 }
 
 export async function eserYorumEkle(tur, disId, kullanici, yazarAdi, metin, { eserBaslik, eserPosterUrl, ustYorumId } = {}) {
+  onbellegiTemizle('yorumlar')
   const ref = await addDoc(collection(db, 'yorumlar'), {
     eserTur: tur,
     eserDisId: disId,
@@ -39,6 +41,7 @@ export async function eserYorumEkle(tur, disId, kullanici, yazarAdi, metin, { es
 }
 
 export async function yorumSil(yorumId) {
+  onbellegiTemizle('yorumlar')
   await deleteDoc(doc(db, 'yorumlar', yorumId))
 }
 
@@ -47,6 +50,7 @@ export async function yorumSil(yorumId) {
 // arayüzde "(düzenlendi)" etiketi göstermek için — bir yorumun sessizce
 // değişmiş gibi durmaması, okuyanın bunu bilmesi önemli.
 export async function yorumDuzenle(yorumId, yeniMetin) {
+  onbellegiTemizle('yorumlar')
   await updateDoc(doc(db, 'yorumlar', yorumId), {
     metin: yeniMetin,
     duzenlendiMi: true,
@@ -55,6 +59,7 @@ export async function yorumDuzenle(yorumId, yeniMetin) {
 }
 
 export async function yorumBegenDegistir(yorumId, uid, suAnBegeniyorMu) {
+  onbellegiTemizle('yorumlar')
   await updateDoc(doc(db, 'yorumlar', yorumId), {
     begenenler: suAnBegeniyorMu ? arrayRemove(uid) : arrayUnion(uid),
   })
@@ -67,9 +72,11 @@ export async function yorumBegenDegistir(yorumId, uid, suAnBegeniyorMu) {
 // tarihe göre sıralı çekiyoruz — bileşik indeks gerekiyor (bkz.
 // firestore.indexes.json: eserTur + tarih).
 export async function sonYorumlariGetir(turler, limitSayisi = 10) {
-  const q = query(collection(db, 'yorumlar'), where('eserTur', 'in', turler), orderBy('tarih', 'desc'), limit(limitSayisi))
-  const snap = await getDocs(q)
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  return onbellekli('yorumlar', `sonYorumlariGetir_${JSON.stringify([turler, limitSayisi])}`, 5 * DAKIKA, async () => {
+    const q = query(collection(db, 'yorumlar'), where('eserTur', 'in', turler), orderBy('tarih', 'desc'), limit(limitSayisi))
+    const snap = await getDocs(q)
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  })
 }
 // (puanlama) kayıtlarıyla AYNI KART tasarımıyla karışsın diye, doğrudan bir
 // günlük-kaydı-benzeri objeye dönüştürülerek dönüyor. "tur"/"disId" bilerek

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
-import { kitapIstekleriGetir, kitapIstegiOlustur } from '../utils/kitapIstek.js'
+import { aktifKitapIstekleriniGetir, kitapIstegiOlustur } from '../utils/kitapIstek.js'
 import EserSecici from './EserSecici.jsx'
 import YatayKaydirma from './YatayKaydirma.jsx'
 
@@ -21,7 +21,7 @@ export default function KitapAriyorumWidget() {
   const [gonderiliyor, setGonderiliyor] = useState(false)
 
   function yenidenYukle() {
-    kitapIstekleriGetir().then(setIstekler)
+    aktifKitapIstekleriniGetir().then(setIstekler)
   }
 
   useEffect(() => {

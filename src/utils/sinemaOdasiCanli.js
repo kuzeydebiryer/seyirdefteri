@@ -1,5 +1,6 @@
 import { collection, deleteDoc, doc, getDoc, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellegiTemizle } from './sureliOnbellek.js'
 import { eserPuanla } from './eserPuani.js'
 
 // 🎬 Sinema Odası — Faz 2 canlı katman (Firestore onSnapshot):
@@ -94,6 +95,7 @@ export const puanYaz = (n, basamak = 1) =>
 
 // Moderatör: kulüp ortalamasını etkinlik kaydına (Kulüp Hafızası / arşiv) işler.
 export function ortalamayiKaydet(eid, ortalama, oySayisi) {
+  onbellegiTemizle('gelecekEtkinlikler')
   return updateDoc(doc(db, 'gelecekEtkinlikler', eid), {
     kulupOrtalamasi: { puan: ortalama, oySayisi, kaydedilme: serverTimestamp() },
   })

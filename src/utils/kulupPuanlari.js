@@ -1,5 +1,6 @@
 import { collection, doc, getDoc, getDocs, query, updateDoc, where } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellekli, onbellegiTemizle, DAKIKA } from './sureliOnbellek.js'
 import { gorunenAdGetir } from './gorunenAd.js'
 import { eserPuaniGetir } from './eserPuani.js'
 import { elestirileriGetir } from './elestiri.js'
@@ -32,7 +33,14 @@ export async function kulupUyeleriniGetir(topluluklId) {
   return vaat
 }
 
-export async function kulupPuanlariniGetir(etkinlik) {
+// Ana sayfa vitrini birkaç etkinlik × üye sayısı kadar puan okuyor → 30 dk önbellek.
+// Puan/eleştiri yazılınca (eserPuani.js, elestiri.js) 'kulupPuanlari' temizlenir.
+export function kulupPuanlariniGetir(etkinlik) {
+  if (!etkinlik?.id) return kulupPuanlariniOku(etkinlik)
+  return onbellekli('kulupPuanlari', `${etkinlik.id}_${etkinlik.eserTmdbId}`, 30 * DAKIKA, () => kulupPuanlariniOku(etkinlik))
+}
+
+async function kulupPuanlariniOku(etkinlik) {
   const disId = etkinlik.eserTmdbId
   if (!etkinlik.topluluklId || !disId || !etkinlik.eserTur) return []
   const [uyeler, elestiriler] = await Promise.all([
@@ -72,6 +80,7 @@ export async function filmEtkinligiKaydet({ topluluk, eser, tarih, kullanici }) 
   if (!mevcutSnap.empty) {
     const ref = mevcutSnap.docs[0].ref
     await updateDoc(ref, { tarih })
+    onbellegiTemizle('gelecekEtkinlikler')
     return { id: ref.id, yeniMi: false }
   }
   await gelecekEtkinlikOlustur(topluluk.id, {

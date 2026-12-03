@@ -13,8 +13,10 @@
 
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, increment, orderBy, query, serverTimestamp, updateDoc, where } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellekli, onbellegiTemizle, DAKIKA } from './sureliOnbellek.js'
 
 export async function listeOlustur(kullanici, { baslik, aciklama, herkeseAcik }) {
+  onbellegiTemizle('kisiselListeler')
   const ref = await addDoc(collection(db, 'kisiselListeler'), {
     kullaniciId: kullanici.uid,
     baslik,
@@ -30,6 +32,7 @@ export async function listeOlustur(kullanici, { baslik, aciklama, herkeseAcik })
 }
 
 export async function listeSil(listeId) {
+  onbellegiTemizle('kisiselListeler')
   const ogelerSnap = await getDocs(query(collection(db, 'kisiselListeOgeleri'), where('listeId', '==', listeId)))
   await Promise.all(ogelerSnap.docs.map((d) => deleteDoc(d.ref)))
   await deleteDoc(doc(db, 'kisiselListeler', listeId))
@@ -41,9 +44,11 @@ export async function listeGetir(listeId) {
 }
 
 export async function kullaniciListeleriGetir(uid) {
-  const q = query(collection(db, 'kisiselListeler'), where('kullaniciId', '==', uid), orderBy('olusturmaTarihi', 'desc'))
-  const snap = await getDocs(q)
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  return onbellekli('kisiselListeler', `kullaniciListeleriGetir_${JSON.stringify([uid])}`, 30 * DAKIKA, async () => {
+    const q = query(collection(db, 'kisiselListeler'), where('kullaniciId', '==', uid), orderBy('olusturmaTarihi', 'desc'))
+    const snap = await getDocs(q)
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  })
 }
 
 export async function listeOgeleriGetir(listeId) {
@@ -57,6 +62,7 @@ export async function listeOgeleriGetir(listeId) {
 // Ayrıca turSayaclari'nı güncelleyip baskinTur'u yeniden hesaplar (Film/Dizi/Kitap
 // sayfalarındaki "Listeler" bölümü bu alana göre filtreleniyor).
 export async function ogeEkle(liste, oge) {
+  onbellegiTemizle('kisiselListeler')
   await addDoc(collection(db, 'kisiselListeOgeleri'), {
     listeId: liste.id,
     tur: oge.tur,
@@ -86,10 +92,12 @@ export async function ogeEkle(liste, oge) {
 // LetterboxdIceAktar.jsx — orada satır satır ilerleme çubuğuyla birlikte
 // bu ogeEkle fonksiyonu tek tek çağrılıyor).
 export async function ogeSil(ogeId) {
+  onbellegiTemizle('kisiselListeler')
   await deleteDoc(doc(db, 'kisiselListeOgeleri', ogeId))
 }
 
 export async function listeGuncelle(listeId, alanlar) {
+  onbellegiTemizle('kisiselListeler')
   await updateDoc(doc(db, 'kisiselListeler', listeId), alanlar)
 }
 

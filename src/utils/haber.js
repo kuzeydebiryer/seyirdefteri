@@ -17,6 +17,7 @@ import {
   where,
 } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { onbellekli, onbellegiTemizle, DAKIKA } from './sureliOnbellek.js'
 
 // Moderasyon: yönetici olmayan biri haber eklediğinde onayli:false ile
 // kaydediliyor — yönetici HaberOnayYonetim.jsx'ten onaylayana kadar hiçbir
@@ -38,6 +39,7 @@ export async function haberEkle({
   kullanici,
   yoneticiMi = false,
 }) {
+  onbellegiTemizle('haberler')
   await addDoc(collection(db, 'haberler'), {
     kategori, // 'sinema' | 'dizi' | 'kitap' | 'kisi' | 'kultur-sanat'
     baslik,
@@ -62,6 +64,7 @@ export async function haberEkle({
 }
 
 export async function haberSil(haberId) {
+  onbellegiTemizle('haberler')
   await deleteDoc(doc(db, 'haberler', haberId))
 }
 
@@ -83,6 +86,7 @@ export async function haberGoruntulendi(haberId) {
 }
 
 export async function haberBegenDegistir(haberId, uid, suAnBegeniyorMu) {
+  onbellegiTemizle('haberler')
   await updateDoc(doc(db, 'haberler', haberId), {
     begenenler: suAnBegeniyorMu ? arrayRemove(uid) : arrayUnion(uid),
   })
@@ -100,18 +104,21 @@ function gorunurMu(haber) {
 // en yenileri karıştırıp sınırlı sayıda getirir. Composite index gerekmesin
 // diye tek bir "en yeni N" sorgusu çekilip öncelik client'ta uygulanıyor.
 export async function sonHaberleriGetir(limitSayisi = 7) {
-  const q = query(collection(db, 'haberler'), orderBy('tarih', 'desc'), limit(limitSayisi * 3))
-  const snap = await getDocs(q)
-  const liste = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter(gorunurMu)
-  liste.sort((a, b) => {
-    const oneCikanFark = (b.oneCikan ? 1 : 0) - (a.oneCikan ? 1 : 0)
-    if (oneCikanFark !== 0) return oneCikanFark
-    return (b.tarih?.toMillis?.() || 0) - (a.tarih?.toMillis?.() || 0)
+  return onbellekli('haberler', `sonHaberleriGetir_${JSON.stringify([limitSayisi])}`, 15 * DAKIKA, async () => {
+    const q = query(collection(db, 'haberler'), orderBy('tarih', 'desc'), limit(limitSayisi * 3))
+    const snap = await getDocs(q)
+    const liste = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter(gorunurMu)
+    liste.sort((a, b) => {
+      const oneCikanFark = (b.oneCikan ? 1 : 0) - (a.oneCikan ? 1 : 0)
+      if (oneCikanFark !== 0) return oneCikanFark
+      return (b.tarih?.toMillis?.() || 0) - (a.tarih?.toMillis?.() || 0)
+    })
+    return liste.slice(0, limitSayisi)
   })
-  return liste.slice(0, limitSayisi)
 }
 
 export async function haberDuzenle(haberId, { baslik, icerik, gorselUrl, fragmanId, instagramUrl }) {
+  onbellegiTemizle('haberler')
   await updateDoc(doc(db, 'haberler', haberId), {
     baslik,
     icerik,
@@ -123,14 +130,17 @@ export async function haberDuzenle(haberId, { baslik, icerik, gorselUrl, fragman
 
 // Sadece yönetici — onayla (yayına al) / reddet (kalıcı sil) / öne çıkar.
 export async function haberOnayla(haberId) {
+  onbellegiTemizle('haberler')
   await updateDoc(doc(db, 'haberler', haberId), { onayli: true })
 }
 
 export async function haberReddet(haberId) {
+  onbellegiTemizle('haberler')
   await deleteDoc(doc(db, 'haberler', haberId))
 }
 
 export async function haberOneCikarDegistir(haberId, yeniDeger) {
+  onbellegiTemizle('haberler')
   await updateDoc(doc(db, 'haberler', haberId), { oneCikan: yeniDeger })
 }
 

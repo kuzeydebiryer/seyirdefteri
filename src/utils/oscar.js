@@ -9,6 +9,18 @@
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore'
 import { db } from '../firebase.js'
 import { gorunenAdGetir } from './gorunenAd.js'
+import { onbellekli, onbellegiTemizle, SAAT } from './sureliOnbellek.js'
+
+// Sezon listesi nadiren değişir; ana sayfadaki ödül vitrinleri her tören türü için ayrı ayrı
+// istiyordu (6 kez tüm koleksiyon). Artık tek okuma, 1 saat önbellek; yazınca temizlenir.
+const SEZON_ONB = 'oscarSezonlari'
+const sezonlariTemizle = () => onbellegiTemizle(SEZON_ONB)
+function sezonlariOku() {
+  return onbellekli(SEZON_ONB, 'tum', SAAT, async () => {
+    const snap = await getDocs(query(collection(db, 'oscarSezonlari'), orderBy('olusturmaTarihi', 'desc')))
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  })
+}
 
 export async function sezonOlustur(kullanici, { ad, torenTarihi, torenTuru }) {
   const ref = await addDoc(collection(db, 'oscarSezonlari'), {
@@ -19,6 +31,7 @@ export async function sezonOlustur(kullanici, { ad, torenTarihi, torenTuru }) {
     olusturanId: kullanici.uid,
     olusturmaTarihi: serverTimestamp(),
   })
+  sezonlariTemizle()
   return ref.id
 }
 
@@ -28,13 +41,11 @@ export async function sezonOlustur(kullanici, { ad, torenTarihi, torenTuru }) {
 // torenTuru'ye göre client-side filtreleniyor (Firestore where'e taşımak
 // yeni bir bileşik indeks gerektirirdi — sezon sayısı zaten çok az, tüm
 // koleksiyonu çekmek maliyetsiz).
-export async function aktifSezonuGetir(torenTuru = 'oscar') {
-  const q = query(collection(db, 'oscarSezonlari'), orderBy('olusturmaTarihi', 'desc'))
-  const snap = await getDocs(q)
-  const buTurdekiler = snap.docs.filter((d) => (d.data().torenTuru || 'oscar') === torenTuru)
-  if (buTurdekiler.length === 0) return null
-  const d = buTurdekiler[0]
-  return { id: d.id, ...d.data() }
+// taze: true → önbelleği atla (tahmin sayfası kilit durumunu güncel görsün).
+export async function aktifSezonuGetir(torenTuru = 'oscar', { taze = false } = {}) {
+  if (taze) sezonlariTemizle()
+  const tum = await sezonlariOku()
+  return tum.find((s) => (s.torenTuru || 'oscar') === torenTuru) || null
 }
 
 export async function kategoriEkle(sezonId, { ad, sira }) {
@@ -116,6 +127,7 @@ export async function adaylarGetir(sezonId) {
 
 export async function sezonuKilitle(sezonId, kilitli) {
   await updateDoc(doc(db, 'oscarSezonlari', sezonId), { kilitli })
+  sezonlariTemizle()
 }
 
 // Sezon oluşturulduktan SONRA ad/tarih düzeltmek için — önceden bu hiç
@@ -123,6 +135,7 @@ export async function sezonuKilitle(sezonId, kilitli) {
 // adayları kaybetmeden düzeltecek bir yol yoktu.
 export async function sezonDuzenle(sezonId, { ad, torenTarihi }) {
   await updateDoc(doc(db, 'oscarSezonlari', sezonId), { ad, torenTarihi })
+  sezonlariTemizle()
 }
 
 // Doküman ID'si kasıtlı olarak `${kategoriId}_${uid}` — bir kullanıcı bir
@@ -181,12 +194,12 @@ export function skorTablosuHesapla(kategoriler, tahminler) {
 
 export async function sezonuBitir(sezonId, kahinUid, kahinAdi) {
   await updateDoc(doc(db, 'oscarSezonlari', sezonId), { bittiMi: true, kahinUid, kahinAdi })
+  sezonlariTemizle()
 }
 
 export async function tumSezonlariGetir(torenTuru = 'oscar') {
-  const q = query(collection(db, 'oscarSezonlari'), orderBy('olusturmaTarihi', 'desc'))
-  const snap = await getDocs(q)
-  return snap.docs.filter((d) => (d.data().torenTuru || 'oscar') === torenTuru).map((d) => ({ id: d.id, ...d.data() }))
+  const tum = await sezonlariOku()
+  return tum.filter((s) => (s.torenTuru || 'oscar') === torenTuru)
 }
 
 // Profildeki rozet gösterimi için: bu kullanıcının Kahin ilan edildiği sezonlar.
