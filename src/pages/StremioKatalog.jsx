@@ -14,7 +14,7 @@ import {
 
 // 📺 Seyirdefteri kataloğunu Stremio / Nuvio'ya ekleme sayfası (/katalog-eklentisi).
 export default function StremioKatalog() {
-  const { kullanici } = useAuth()
+  const { kullanici, profil } = useAuth()
   const [anahtar, setAnahtar] = useState(undefined) // undefined = yükleniyor, null = yok
   const [mesgul, setMesgul] = useState(false)
   const [kopyalandi, setKopyalandi] = useState(false)
@@ -76,6 +76,15 @@ export default function StremioKatalog() {
     await navigator.clipboard.writeText(manifestAdresi(anahtar))
     setKopyalandi(true)
     setTimeout(() => setKopyalandi(false), 2500)
+  }
+
+  if (profil && profil.yonetici !== true) {
+    return (
+      <div className="max-w-2xl">
+        <h1 className="font-baslik text-2xl text-murekkep">📺 Stremio / Nuvio Kataloğu</h1>
+        <p className="mt-2 text-sm text-kraft">Bu özellik şu an yalnızca site yöneticisine açık.</p>
+      </div>
+    )
   }
 
   return (

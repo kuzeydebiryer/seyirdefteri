@@ -1384,6 +1384,9 @@ async function anahtardanKullanici(anahtar) {
   return onbellekliBellek(`anahtar_${anahtar}`, 2 * DK, async () => {
     const s = await db.collection('stremioAnahtarlari').doc(anahtar).get()
     if (!s.exists) return null
+    // Eklenti şimdilik yalnızca site yöneticilerine açık: yönetici olmayanın adresi çalışmaz.
+    const k = await db.collection('kullanicilar').doc(s.data().kullaniciId).get()
+    if (!k.exists || k.data().yonetici !== true) return null
     const r = s.data().raflar
     return { uid: s.data().kullaniciId, raflar: Array.isArray(r) ? r : TUM_RAFLAR }
   })

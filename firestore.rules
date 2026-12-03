@@ -442,14 +442,15 @@ service cloud.firestore {
     // listesinden ayrı) — sahibi dışında kimse düzenleyemez/silemez;
     // "herkeseAcik: false" olan listeler sadece sahibine görünür.
     // 📺 Stremio/Nuvio katalog eklentisi: kişisel adres anahtarı (yalnızca sahibi görür/siler).
+    // Şimdilik YALNIZCA SİTE YÖNETİCİSİNE açık (okuma maliyeti kontrolü).
     match /stremioAnahtarlari/{anahtar} {
       allow read, delete: if request.auth != null && resource.data.kullaniciId == request.auth.uid;
-      allow create: if request.auth != null && request.resource.data.kullaniciId == request.auth.uid
+      allow create: if yoneticiMi() && request.resource.data.kullaniciId == request.auth.uid
         && request.resource.data.keys().hasOnly(['kullaniciId', 'olusturma', 'raflar'])
         && (!('raflar' in request.resource.data) || (request.resource.data.raflar is list && request.resource.data.raflar.size() <= 10))
         && anahtar.matches('^[A-Za-z0-9]{32}$');
       // Raf seçimi (hangi raflar görünsün) sahibi tarafından değiştirilebilir.
-      allow update: if request.auth != null && resource.data.kullaniciId == request.auth.uid
+      allow update: if yoneticiMi() && resource.data.kullaniciId == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['raflar'])
         && request.resource.data.raflar is list && request.resource.data.raflar.size() <= 10;
     }
