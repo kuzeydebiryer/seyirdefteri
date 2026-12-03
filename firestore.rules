@@ -517,7 +517,10 @@ service cloud.firestore {
     // Doğrudan eser puanlaması (günce yazmadan). Doküman ID'si `${tur}_${disId}_${uid}`.
     match /eserPuanlari/{puanId} {
       allow read: if true;
-      allow write: if request.auth != null && request.resource.data.kullaniciId == request.auth.uid;
+      // Ölçütlü puan (olcutler haritası, en çok 20 ölçüt) ve kısa yorum (en çok 1000 karakter) sınırlı.
+      allow write: if request.auth != null && request.resource.data.kullaniciId == request.auth.uid
+        && (!('olcutler' in request.resource.data) || (request.resource.data.olcutler is map && request.resource.data.olcutler.size() <= 20))
+        && (!('olcutYorum' in request.resource.data) || (request.resource.data.olcutYorum is string && request.resource.data.olcutYorum.size() <= 1000));
     }
 
     // Seyirdefteri Tavsiyeleri: film/dizi hub sayfalarında üyelerin öne çıkardığı eserler.
@@ -858,6 +861,37 @@ service cloud.firestore {
       function adayOylamasiAcikMi() {
         return get(/databases/$(database)/documents/gelecekEtkinlikler/$(etkinlikId)/oda/durum).data.adayOylamasi.durum == 'acik';
       }
+      // 📊 Toplantı öncesi puan (defterden): törende fikir değişimini göstermek için.
+      match /onPuanlar/{uid} {
+        allow read: if odaUyesiMi();
+        allow create, update: if request.auth != null && request.auth.uid == uid && odaUyesiMi()
+          && request.resource.data.keys().hasOnly(['yildiz', 'olcutler', 'zaman'])
+          && (!('yildiz' in request.resource.data) || (request.resource.data.yildiz is number && request.resource.data.yildiz >= 0.5 && request.resource.data.yildiz <= 5))
+          && (!('olcutler' in request.resource.data) || (request.resource.data.olcutler is map && request.resource.data.olcutler.size() <= 20));
+      }
+
+      // ⚡ Hızlı anket: moderatör açar/bitirir; her üye tek oy (anket açıkken değiştirebilir).
+      match /anketler/{anketId} {
+        allow read: if odaUyesiMi();
+        allow create: if odaModeratoruMu()
+          && request.resource.data.keys().hasOnly(['soru', 'secenekler', 'durum', 'sonuclar', 'kaynak', 'olusturanId', 'olusturma'])
+          && request.resource.data.olusturanId == request.auth.uid
+          && request.resource.data.soru is string && request.resource.data.soru.size() <= 200
+          && request.resource.data.secenekler is list && request.resource.data.secenekler.size() >= 2 && request.resource.data.secenekler.size() <= 5
+          && request.resource.data.durum == 'acik';
+        allow update: if odaModeratoruMu() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['durum', 'sonuclar']);
+        allow delete: if odaModeratoruMu();
+
+        match /oylar/{uid} {
+          allow read: if odaUyesiMi();
+          allow create, update: if request.auth != null && request.auth.uid == uid && odaUyesiMi()
+            && request.resource.data.keys().hasOnly(['secenek', 'ad', 'zaman'])
+            && request.resource.data.secenek is int && request.resource.data.secenek >= 0
+            && request.resource.data.secenek < get(/databases/$(database)/documents/gelecekEtkinlikler/$(etkinlikId)/anketler/$(anketId)).data.secenekler.size()
+            && get(/databases/$(database)/documents/gelecekEtkinlikler/$(etkinlikId)/anketler/$(anketId)).data.durum == 'acik';
+        }
+      }
+
       match /adayOylari/{uid} {
         allow read: if odaUyesiMi();
         allow create, update: if request.auth != null && request.auth.uid == uid && odaUyesiMi()

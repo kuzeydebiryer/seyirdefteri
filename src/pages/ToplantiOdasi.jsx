@@ -18,6 +18,7 @@ import {
   odaDurumuGuncelle,
   oylariDinle,
   oyVerenleriDinle,
+  onPuanlariDinle,
 } from '../utils/sinemaOdasiCanli.js'
 import { odaAcikMi, toplantiGirisiAl } from '../utils/toplantiOdasi.js'
 import VideoSahnesi from '../components/toplanti/VideoSahnesi.jsx'
@@ -29,6 +30,10 @@ import EkranYansitma from '../components/toplanti/EkranYansitma.jsx'
 import YansitPaneli from '../components/toplanti/YansitPaneli.jsx'
 import AdayPaneli from '../components/toplanti/AdayPaneli.jsx'
 import NotlarimKarti from '../components/toplanti/NotlarimKarti.jsx'
+import HizliAnket from '../components/toplanti/HizliAnket.jsx'
+import KulupOlcutProfili from '../components/KulupOlcutProfili.jsx'
+import { anketleriDinle } from '../utils/hizliAnket.js'
+import { olcutAdi } from '../data/puanOlcutleri.js'
 import { filmOdulAdayliklariGetir } from '../utils/odulAdayliklari.js'
 import { BOS_EKRAN, adayOylariniDinle, adayOyumuGeriCek, adaylariDinle, adaySayimi, ekranDinle, ekranaYansit, ekraniKapat } from '../utils/odaEkrani.js'
 
@@ -102,6 +107,11 @@ export default function ToplantiOdasi() {
   const [adayOylari, setAdayOylari] = useState([])
   const [notlarAcik, setNotlarAcik] = useState(false)
   const [adayliklar, setAdayliklar] = useState(null) // ödül adaylıkları (Oscar vb.)
+  // Ölçütlü puan + hızlı anket
+  const [onPuanlar, setOnPuanlar] = useState({})
+  const [anketler, setAnketler] = useState([])
+  const [anketTaslak, setAnketTaslak] = useState(null)
+  const [gizlenenAnket, setGizlenenAnket] = useState('')
   // Yankı önlemleri: Daily örneği + yerel mikrofon durumu + kısa bildirim
   const cagriRef = useRef(null)
   const [mikAcik, setMikAcik] = useState(false)
@@ -170,6 +180,8 @@ export default function ToplantiOdasi() {
       anNotlariniDinle(etkinlikId, benimUid, (l) => setDefter((d) => ({ ...d, anNotlari: l })), sessiz),
       ekranDinle(etkinlikId, setEkran, sessiz),
       adayOylariniDinle(etkinlikId, setAdayOylari, sessiz),
+      onPuanlariDinle(etkinlikId, setOnPuanlar, sessiz),
+      anketleriDinle(etkinlikId, setAnketler, sessiz),
     ]
     return () => aboneler.forEach((u) => u && u())
   }, [giris, benimUid, etkinlikId])
@@ -184,13 +196,27 @@ export default function ToplantiOdasi() {
     return adaylariDinle(topluluklId, setAdaylar, () => {})
   }, [giris, topluluklId])
 
-  // Puan slaytı için kulüp puanları (bir kez).
-  useEffect(() => {
-    if (!giris || !etkinlik) return
+  // Puan slaytı ve ölçüt profili için kulüp puanları (girişte bir kez; "↻" ile yenilenir).
+  const kulupPuanlariniYenile = useCallback(() => {
+    if (!etkinlik) return
     kulupPuanlariniGetir(etkinlik)
       .then((p) => setDefter((d) => ({ ...d, puanlar: p })))
       .catch(() => {})
-  }, [giris, etkinlik])
+  }, [etkinlik])
+  useEffect(() => {
+    if (giris) kulupPuanlariniYenile()
+  }, [giris, kulupPuanlariniYenile])
+  const acikAnket = anketler.find((a) => a.durum === 'acik')
+  const anketeDonustur = (a) => {
+    setAnketTaslak({
+      soru: `${olcutAdi(a.key)}: sence film bu konuda ne kadar başarılı?`,
+      secenekler: ['Çok başarılı', 'Fena değil', 'Zayıf'],
+      kaynak: `Ayrışma: ${olcutAdi(a.key)}`,
+    })
+    setPanel('anket')
+    setMobilPanel(true)
+  }
+  const taslakKullanildi = useCallback(() => setAnketTaslak(null), [])
 
   // Puanlar açılınca o turun oylarını dinle (açılmadan önce kural zaten reddeder).
   const { durum: puanDurumu, turId } = durum.puanlama
@@ -314,6 +340,11 @@ export default function ToplantiOdasi() {
           </Dugme>
         )}
         {giris && (
+          <Dugme aktif={panel === 'anket'} onClick={() => setPanel('anket')}>
+            ⚡ Anket{acikAnket ? ' •' : ''}
+          </Dugme>
+        )}
+        {giris && (
           <Dugme aktif={panel === 'yansit'} onClick={() => setPanel('yansit')}>
             📺 Yansıt
           </Dugme>
@@ -345,6 +376,26 @@ export default function ToplantiOdasi() {
           oylariSifirla={oylariSifirla}
         />
       )}
+      {panel === 'anket' && giris && (
+        <HizliAnket eid={etkinlikId} anketler={anketler} benimUid={benimUid} adim={adim} moderatorMu={moderatorMu} taslak={anketTaslak} taslakKullanildi={taslakKullanildi} />
+      )}
+      {panel === 'puan' && giris && etkinlik && (
+        <div className="mb-3">
+          <div className="mb-1 flex items-center justify-between">
+            <span className="text-[11px] text-[#b9b2a3]">Kulübün ölçütlü puanları</span>
+            <button type="button" onClick={kulupPuanlariniYenile} className="rounded-sm bg-white/10 px-2 py-0.5 text-[11px] text-white" title="Yenile">
+              ↻
+            </button>
+          </div>
+          <KulupOlcutProfili
+            puanlar={defter.puanlar}
+            benimUid={benimUid}
+            turler={(kunye?.turler || []).join(', ')}
+            onAnketeDonustur={moderatorMu ? anketeDonustur : undefined}
+            baslik={false}
+          />
+        </div>
+      )}
       {panel === 'puan' && giris && etkinlik && toren && (
         <div className="rounded-sm bg-white/5 p-4 text-center ring-1 ring-white/10">
           <p className="text-sm text-[#d9d2c3]">⭐ Puanlama töreni ana ekranda açık.</p>
@@ -360,6 +411,7 @@ export default function ToplantiOdasi() {
           adim={adim}
           moderatorMu={moderatorMu}
           durumYaz={durumYaz}
+          onPuanlar={onPuanlar}
         />
       )}
       {panel === 'puan' && giris && !toren && puanDurumu !== 'bos' && (
@@ -591,6 +643,7 @@ export default function ToplantiOdasi() {
                   adim={adim}
                   moderatorMu={moderatorMu}
                   durumYaz={durumYaz}
+                  onPuanlar={onPuanlar}
                   kucult={() => {
                     setToren(false)
                     setPanel('puan')
@@ -604,6 +657,25 @@ export default function ToplantiOdasi() {
               <span className="text-sm font-bold text-[#ffd84d]">🎬 Söz sende!</span>
               <button type="button" onClick={mikrofonuAc} className="rounded-full px-3 py-1 text-xs font-bold text-[#0b0b10]" style={{ background: '#ffd84d' }}>
                 🎙️ Mikrofonumu aç
+              </button>
+            </div>
+          )}
+          {giris && acikAnket && panel !== 'anket' && gizlenenAnket !== acikAnket.id && !sozSende && (
+            <div className="absolute left-1/2 top-14 z-30 flex max-w-[92%] -translate-x-1/2 items-center gap-2 rounded-full bg-[#0b0b10]/95 px-3 py-1.5 shadow-2xl ring-2 ring-[#4da3ff]">
+              <span className="truncate text-xs text-white">⚡ {acikAnket.soru}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setPanel('anket')
+                  setMobilPanel(true)
+                }}
+                className="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-[#0b0b10]"
+                style={{ background: '#4da3ff' }}
+              >
+                Oy ver
+              </button>
+              <button type="button" onClick={() => setGizlenenAnket(acikAnket.id)} className="shrink-0 text-xs text-[#b9b2a3]" aria-label="Gizle">
+                ✕
               </button>
             </div>
           )}

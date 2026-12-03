@@ -79,3 +79,43 @@ export async function eserPuaniniKaldir(tur, disId, uid) {
   await eserIstatistiktenPuanCikar(tur, disIdNormal, eskiPuan)
   return true
 }
+
+// 📊 Ölçütlü puan: aynı eserPuanlari belgesine `olcutler` haritası, ortalaması, kısa yorum ve
+// spoiler işareti eklenir. Genel puan (puan) ayrı kalır — ikisinin farkı ayrıca saklanır.
+// Belge yoksa (yıldız verilmeden ölçüt puanlandıysa) puansız olarak oluşturulur.
+export async function eserOlcutPuanla(tur, disId, uid, { olcutler, yorum = '', spoiler = false, meta = {} }) {
+  const disIdNormal = tur === 'kitap' ? disId : Number(disId)
+  const ref = doc(db, 'eserPuanlari', `${tur}_${disIdNormal}_${uid}`)
+  const temiz = {}
+  Object.entries(olcutler || {}).forEach(([k, v]) => {
+    if (typeof v === 'number' && v >= 0.5 && v <= 5) temiz[k] = v
+  })
+  const degerler = Object.values(temiz)
+  const ortalama = degerler.length ? Math.round((degerler.reduce((t, x) => t + x, 0) / degerler.length) * 100) / 100 : null
+  const snap = await getDoc(ref)
+  const genel = snap.exists() ? snap.data().puan ?? null : null
+  const veri = {
+    kullaniciId: uid,
+    olcutler: temiz,
+    olcutOrtalamasi: ortalama,
+    olcutFarki: genel != null && ortalama != null ? Math.round((genel - ortalama) * 100) / 100 : null,
+    olcutYorum: String(yorum || '').slice(0, 1000),
+    olcutSpoiler: !!spoiler,
+    olcutTarihi: serverTimestamp(),
+  }
+  if (!snap.exists()) {
+    Object.assign(veri, {
+      tur,
+      disId: disIdNormal,
+      puan: null,
+      baslik: meta.baslik || '',
+      alt: meta.alt || '',
+      yil: meta.yil || '',
+      turler: meta.turler || '',
+      posterUrl: meta.posterUrl || '',
+      tarih: serverTimestamp(),
+    })
+  }
+  await setDoc(ref, veri, { merge: true })
+  return { olcutOrtalamasi: ortalama }
+}

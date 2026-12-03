@@ -108,3 +108,26 @@ export function puanimiFilmeIsle(etkinlik, uid, puan10) {
     yil: etkinlik.eserYil,
   })
 }
+
+// --- Toplantı öncesi puan (ön puan) ---
+// gelecekEtkinlikler/{id}/onPuanlar/{uid} → { yildiz, olcutler, zaman }. Toplantı başlayana kadar
+// güncellenir; törende verilen puanla karşılaştırılıp "tartışma fikrimi değiştirdi" rozeti üretilir.
+export const onPuanKaydet = (eid, uid, veri) =>
+  setDoc(doc(db, 'gelecekEtkinlikler', eid, 'onPuanlar', uid), { ...veri, zaman: serverTimestamp() }, { merge: true })
+
+export async function onPuanimiGetir(eid, uid) {
+  const s = await getDoc(doc(db, 'gelecekEtkinlikler', eid, 'onPuanlar', uid))
+  return s.exists() ? s.data() : null
+}
+
+export function onPuanlariDinle(eid, cb, hataCb) {
+  return onSnapshot(
+    collection(db, 'gelecekEtkinlikler', eid, 'onPuanlar'),
+    (snap) => {
+      const m = {}
+      snap.docs.forEach((d) => (m[d.id] = d.data()))
+      cb(m)
+    },
+    hataCb
+  )
+}

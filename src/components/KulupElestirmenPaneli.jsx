@@ -5,6 +5,7 @@ import { db } from '../firebase.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { filmEtkinligiGetir, filmEtkinligiKaydet, kulupPuanlariniGetir } from '../utils/kulupPuanlari.js'
 import { oneriEkle } from '../utils/etkinlikOnerisi.js'
+import KulupOlcutProfili from './KulupOlcutProfili.jsx'
 import { gorunenAdGetir } from '../utils/gorunenAd.js'
 
 // Film/dizi sayfasındaki "🎭 Kulüp Eleştirmenleri" paneli: kulüp etkinliğinin
@@ -241,6 +242,11 @@ export default function KulupElestirmenPaneli({ tur, tmdbId, detay, className = 
                       {p.cumle && <p className="mt-1 text-[11px] italic leading-snug text-gray-100">“{p.cumle}”</p>}
                     </div>
                   ))}
+                </div>
+              )}
+              {puanlar.some((p) => p.olcutler && Object.keys(p.olcutler).length > 0) && (
+                <div className="mt-2">
+                  <KulupOlcutProfili puanlar={puanlar} benimUid={kullanici?.uid} turler={detay?.turler || ''} />
                 </div>
               )}
               {tur === 'sinema' && (

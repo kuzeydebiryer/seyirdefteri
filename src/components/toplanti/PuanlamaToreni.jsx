@@ -64,7 +64,7 @@ function Dugme({ children, onClick, disabled, birincil, tehlike }) {
   )
 }
 
-export default function PuanlamaToreni({ etkinlik, puanlama, oyVerenler, oylar, benimUid, adim, moderatorMu, durumYaz, kucult }) {
+export default function PuanlamaToreni({ etkinlik, puanlama, oyVerenler, oylar, benimUid, adim, moderatorMu, durumYaz, kucult, onPuanlar = {} }) {
   const { durum, turId } = puanlama
   const [benimOyum, setBenimOyum] = useState(null)
   const [secilen, setSecilen] = useState(7)
@@ -222,6 +222,9 @@ export default function PuanlamaToreni({ etkinlik, puanlama, oyVerenler, oylar, 
     const gecikme = acilanlar.length * 280 + 300
     const enYuksek = acilanlar.length ? Math.max(...acilanlar.map((o) => o.puan)) : null
     const enDusuk = acilanlar.length ? Math.min(...acilanlar.map((o) => o.puan)) : null
+    // Toplantı öncesi (defterde verilen, 5 yıldız) puanla karşılaştır: 1,5 puan (10'luk) ve üstü = fikir değişti.
+    const ilkPuan = (uid) => (onPuanlar[uid]?.yildiz != null ? onPuanlar[uid].yildiz * 2 : null)
+    const degisenler = acilanlar.filter((o) => ilkPuan(o.uid) != null && Math.abs(o.puan - ilkPuan(o.uid)) >= 1.5)
     govde = (
       <div>
         <p className="text-center text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: SARI }}>
@@ -240,6 +243,14 @@ export default function PuanlamaToreni({ etkinlik, puanlama, oyVerenler, oylar, 
                 {puanYaz(o.puan)}
               </p>
               <p className="mt-1 truncate text-[11px] text-white">{o.ad}</p>
+              {ilkPuan(o.uid) != null &&
+                (Math.abs(o.puan - ilkPuan(o.uid)) >= 1.5 ? (
+                  <p className="mt-0.5 text-[10px] font-bold text-[#4da3ff]" title="Toplantı öncesi puanı → törendeki puanı">
+                    🔄 {puanYaz(ilkPuan(o.uid))} → {puanYaz(o.puan)}
+                  </p>
+                ) : (
+                  <p className="mt-0.5 text-[10px] text-[#b9b2a3]">ilk: {puanYaz(ilkPuan(o.uid))}</p>
+                ))}
             </div>
           ))}
         </div>
@@ -253,6 +264,9 @@ export default function PuanlamaToreni({ etkinlik, puanlama, oyVerenler, oylar, 
             <p className="mt-1 text-xs text-[#b9b2a3]">
               {acilanlar.length} oy · en yüksek {puanYaz(enYuksek)} · en düşük {puanYaz(enDusuk)}
             </p>
+            {degisenler.length > 0 && (
+              <p className="mt-2 text-sm font-bold text-[#4da3ff]">🔄 Tartışma {degisenler.length} kişinin fikrini değiştirdi</p>
+            )}
           </div>
         ) : (
           <p className="mt-6 text-center text-sm text-[#d9d2c3]">Puanlar yükleniyor…</p>

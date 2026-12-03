@@ -45,7 +45,8 @@ export async function kulupPuanlariniGetir(etkinlik) {
   uyeler.forEach((u, i) => {
     const el = elestiriler.find((e) => e.kullaniciId === u.uid)
     const puan = el?.puan ?? puanlar[i]?.puan ?? null
-    if (puan == null && !el?.cumle) return
+    const olcutVar = puanlar[i]?.olcutler && Object.keys(puanlar[i].olcutler).length > 0
+    if (puan == null && !el?.cumle && !olcutVar) return
     liste.push({
       kullaniciId: u.uid,
       kullaniciAdi: gorunenAdGetir(u),
@@ -54,6 +55,8 @@ export async function kulupPuanlariniGetir(etkinlik) {
       puan,
       cumle: el?.cumle || '',
       elestiriVar: !!el,
+      olcutler: puanlar[i]?.olcutler || null,
+      olcutYorum: puanlar[i]?.olcutSpoiler ? '' : puanlar[i]?.olcutYorum || '',
     })
   })
   return liste

@@ -61,6 +61,7 @@ import { kitaptanFilmOner, filmdenKitapOner, filmTriviaGetir, paraFormatla } fro
 import { eserYorumlariGetir, eserYorumEkle, yorumSil, yorumBegenDegistir, yorumDuzenle } from '../utils/yorum.js'
 import AlintiKarti from '../components/AlintiKarti.jsx'
 import EserKarti from '../components/EserKarti.jsx'
+import OlcutluPuanFormu from '../components/OlcutluPuanFormu.jsx'
 
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY
 const TMDB_POSTER = 'https://image.tmdb.org/t/p/w500'
@@ -1381,6 +1382,8 @@ export default function EserSayfasi({ tur }) {
     }
   }
 
+  const [olcutAcik, setOlcutAcik] = useState(false)
+
   async function puaniKaldir() {
     if (!kullanici || kullanicininPuani == null) return
     if (!window.confirm('Bu esere verdiğin puan kaldırılsın mı? (Eser izlediklerinde/okuduklarında puansız olarak kalır.)')) return
@@ -2266,6 +2269,29 @@ export default function EserSayfasi({ tur }) {
                   )}
             </span>
           </div>
+          {kullanici && (tur === 'sinema' || tur === 'dizi') && (
+            <div className="mt-2">
+              <button
+                type="button"
+                onClick={() => setOlcutAcik((a) => !a)}
+                className="rounded-sm bg-kagitKoyu px-3 py-1 font-govde text-xs text-murekkep ring-1 ring-cizgi hover:text-deniz"
+              >
+                📊 {olcutAcik ? 'Ölçütlü puanı gizle' : 'Ölçütlü puanla'}
+              </button>
+              {olcutAcik && (
+                <div className="mt-2 max-w-xl">
+                  <OlcutluPuanFormu
+                    tur={tur}
+                    disId={id}
+                    turler={detay.turler || ''}
+                    meta={{ baslik: detay.baslik, alt: detay.alt, posterUrl: detay.posterUrl, yil: detay.yil, turler: detay.turler || '' }}
+                    kullanici={kullanici}
+                    genelPuan={kullanicininPuani}
+                  />
+                </div>
+              )}
+            </div>
+          )}
           {kullanici && (tur === 'sinema' || tur === 'dizi' || tur === 'kitap') && (
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-kraft">
               <span>{tur === 'kitap' ? 'Ne zaman okudun?' : 'Ne zaman izledin?'}</span>
