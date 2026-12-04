@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import { httpsCallable } from 'firebase/functions'
+import { functions } from '../firebase.js'
 import { onayBekleyenHaberleriGetir, haberOnayla, haberReddet, haberOneCikarDegistir, haberSayfasiGetir } from '../utils/haber.js'
 
 function tarihGoster(deger) {
@@ -10,7 +12,8 @@ function tarihGoster(deger) {
   return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
-const KATEGORI_ETIKETI = { sinema: '🎬 Film', dizi: '📺 Dizi', kitap: '📚 Kitap', kisi: '🎭 Oyuncu' }
+const KATEGORI_ETIKETI = { sinema: '🎬 Film', dizi: '📺 Dizi', kitap: '📚 Kitap', kisi: '🎭 Oyuncu', 'kultur-sanat': '🎨 Kültür-Sanat' }
+const haberAkisiniCalistir = httpsCallable(functions, 'haberAkisiniCalistir', { timeout: 300000 })
 
 // Bu sayfa herkese açık (route seviyesinde giriş kontrolü OzelRota ile
 // zaten var) ama İÇERİĞİ sadece profil.yonetici === true olan hesaplara
@@ -24,6 +27,36 @@ export default function HaberOnayYonetim() {
   const [islenenId, setIslenenId] = useState(null)
   const [onayliHaberler, setOnayliHaberler] = useState(null)
   const [oneCikarDegisenId, setOneCikarDegisenId] = useState(null)
+  const [akisDurumu, setAkisDurumu] = useState('')
+  const [tumunuReddet, setTumunuReddet] = useState(false)
+
+  // 🤖 Otomatik haber akışını elle tetikle (normalde günde 3 kez kendiliğinden çalışır).
+  async function simdiTopla() {
+    setAkisDurumu('calisiyor')
+    try {
+      const { data: r } = await haberAkisiniCalistir()
+      setAkisDurumu(
+        `✓ ${r.eklenen} yeni taslak · ${r.hassasElenen + r.yzElenen} elendi · ${r.tekrar} zaten görülmüş` +
+          (r.kaynakHatalari?.length ? ` · ⚠ ${r.kaynakHatalari.join(' | ')}` : '')
+      )
+      onayBekleyenHaberleriGetir().then(setBekleyenler)
+    } catch (e) {
+      setAkisDurumu(`Hata: ${e.message}`)
+    }
+  }
+
+  // Otomatik taslakların hepsini tek seferde reddet (silinir; aynı haber tekrar gelmez).
+  async function otomatikleriReddet() {
+    const liste = (bekleyenler || []).filter((h) => h.otomatik)
+    if (!liste.length || !window.confirm(`${liste.length} otomatik taslak silinsin mi?`)) return
+    setTumunuReddet(true)
+    try {
+      for (const h of liste) await haberReddet(h.id)
+      setBekleyenler((l) => l.filter((h) => !h.otomatik))
+    } finally {
+      setTumunuReddet(false)
+    }
+  }
 
   useEffect(() => {
     if (!profil?.yonetici) return
@@ -88,6 +121,33 @@ export default function HaberOnayYonetim() {
       </p>
 
       <div className="mb-8">
+        <div className="mb-3 rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
+          <p className="text-sm text-murekkep">🤖 Otomatik haber akışı</p>
+          <p className="mt-0.5 text-[11px] text-kraft">
+            Günde 3 kez (09:00, 15:00, 21:00) sinema, dizi, kitap ve kültür-sanat kaynaklarını tarar; hassas konuları eler, Gemini ile kısa özet
+            yazar ve buraya onay bekleyen taslak olarak düşer. Hiçbiri sen onaylamadan yayına girmez.
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button
+              onClick={simdiTopla}
+              disabled={akisDurumu === 'calisiyor'}
+              className="rounded-sm bg-deniz px-3 py-1 text-xs text-kagit disabled:opacity-40"
+            >
+              {akisDurumu === 'calisiyor' ? 'Toplanıyor… (1–2 dk)' : 'Şimdi topla'}
+            </button>
+            {bekleyenler?.some((h) => h.otomatik) && (
+              <button
+                onClick={otomatikleriReddet}
+                disabled={tumunuReddet}
+                className="rounded-sm bg-kagit px-3 py-1 text-xs text-kraft ring-1 ring-cizgi hover:text-muhur disabled:opacity-40"
+              >
+                {tumunuReddet ? 'Siliniyor…' : '✕ Otomatik taslakların hepsini reddet'}
+              </button>
+            )}
+          </div>
+          {akisDurumu && akisDurumu !== 'calisiyor' && <p className="mt-2 text-[11px] text-murekkep">{akisDurumu}</p>}
+        </div>
+
         <p className="mb-2 text-xs uppercase tracking-widest text-gise">
           Onay Bekleyenler {bekleyenler && `(${bekleyenler.length})`}
         </p>
@@ -111,8 +171,17 @@ export default function HaberOnayYonetim() {
                     <Link to={`/haber/${h.id}`} className="font-govde text-sm font-medium text-murekkep hover:text-deniz">
                       {h.baslik}
                     </Link>
+                    {h.otomatik && h.icerik && <p className="mt-1 text-xs leading-snug text-murekkep">{h.icerik}</p>}
                     <p className="mt-1 text-[11px] text-kraft">
                       {h.ekleyenAdi} · {tarihGoster(h.tarih)}
+                      {h.kaynakUrl && (
+                        <>
+                          {' · '}
+                          <a href={h.kaynakUrl} target="_blank" rel="noopener noreferrer" className="text-deniz hover:underline" title={h.kaynakBaslik || ''}>
+                            Kaynak: {h.kaynakAdi || 'aç'} ↗
+                          </a>
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -131,6 +200,11 @@ export default function HaberOnayYonetim() {
                   >
                     ✕ Reddet
                   </button>
+                  {h.otomatik && (
+                    <Link to={`/haber/${h.id}`} className="rounded-sm bg-kagit px-3 py-1 text-xs text-deniz ring-1 ring-cizgi">
+                      ✏️ Önizle / düzenle
+                    </Link>
+                  )}
                 </div>
               </li>
             )

@@ -1468,3 +1468,7 @@ exports.stremio = onRequest(
     }
   }
 )
+
+// ==================== 📰 OTOMATİK HABER AKIŞI (v332) ====================
+// Ayrıntı: haberAkisi.js — RSS → hassas konu eleme → Gemini özet → TMDB eşleme → onay bekleyen haber.
+Object.assign(exports, require('./haberAkisi.js')({ db, FieldValue, TMDB_API_KEY }))

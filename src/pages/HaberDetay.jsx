@@ -464,6 +464,14 @@ export default function HaberDetay() {
           )}
 
           {haber.icerik && <GonderiIcerik metin={haber.icerik} tam={true} />}
+          {haber.kaynakUrl && (
+            <p className="mt-2 text-xs text-kraft">
+              Kaynak:{' '}
+              <a href={haber.kaynakUrl} target="_blank" rel="noopener noreferrer" className="text-deniz hover:underline">
+                {haber.kaynakAdi || 'haberin aslı'} ↗
+              </a>
+            </p>
+          )}
 
           {haber.instagramUrl && (
             <div className="mt-4">
@@ -503,7 +511,7 @@ export default function HaberDetay() {
         </div>
       )}
 
-      {kullanici?.uid === haber.ekleyenId && !duzenleAcik && (
+      {(kullanici?.uid === haber.ekleyenId || (haber.otomatik && profil?.yonetici)) && !duzenleAcik && (
         <div className="mt-4 flex gap-3 text-xs">
           <button onClick={duzenleyiAc} className="text-deniz hover:underline">
             ✏️ Düzenle
