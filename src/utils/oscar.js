@@ -59,10 +59,52 @@ export async function kategoriSil(kategoriId) {
   await deleteDoc(doc(db, 'oscarKategorileri', kategoriId))
 }
 
+// 🏆 Kategoriler, eklenme sırasından bağımsız olarak törenlerdeki alışılmış sırayla gösterilir:
+// önce büyük ödüller (film, yönetmen, oyunculuk, senaryo), sonra tür ödülleri, sonra teknik
+// dallar, en sonda müzik ve kısa filmler. Tanınmayan kategori adları sondadır (kendi sıralarıyla).
+// Her desen kategori adının küçük harfli hâlinde aranır; ilk eşleşen sıra numarasını verir.
+const KATEGORI_SIRASI = [
+  [/oyuncu kadrosu|kast|casting|ensemble/, 30],
+  [/kısa/, 95],
+  [/yardımcı.*(erkek|aktör)|supporting actor/, 14],
+  [/yardımcı.*(kadın|aktris)|supporting actress/, 15],
+  [/genç oyuncu|young/, 16],
+  [/(erkek oyuncu|aktör|\bactor\b)/, 12],
+  [/(kadın oyuncu|aktris|actress)/, 13],
+  [/yönetmen(?!i)|director\b|directing/, 11],
+  [/özgün senaryo|original screenplay/, 20],
+  [/uyarlama senaryo|adapted screenplay/, 21],
+  [/senaryo|screenplay|writing/, 22],
+  [/görüntü|sinematografi|cinematography/, 40],
+  [/kurgu|editing/, 41],
+  [/prodüksiyon tasarım|sanat tasarım|sanat yönetim|production design/, 42],
+  [/kostüm|costume/, 43],
+  [/makyaj|saç|makeup/, 44],
+  [/\bses\b|sound/, 45],
+  [/görsel efekt|visual effects/, 46],
+  [/dublör|stunt/, 47],
+  [/film müziği|özgün müzik|original score|\bmüzik\b|score/, 60],
+  [/şarkı|song/, 61],
+  [/animasyon|animated/, 25],
+  [/uluslararası|yabancı dil|international|foreign/, 26],
+  [/belgesel|documentary/, 27],
+  [/komedi|comedy|müzikal/, 2],
+  [/drama/, 1],
+  [/mini dizi|limited|antoloji/, 3],
+  [/\bfilm\b|picture|\bdizi/, 0],
+]
+export function kategoriSiraPuani(ad) {
+  const k = String(ad || '').toLocaleLowerCase('tr-TR')
+  for (const [desen, puan] of KATEGORI_SIRASI) if (desen.test(k)) return puan
+  return 100
+}
+
 export async function kategorilerGetir(sezonId) {
   const q = query(collection(db, 'oscarKategorileri'), where('sezonId', '==', sezonId), orderBy('sira', 'asc'))
   const snap = await getDocs(q)
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  const liste = snap.docs.map((d, i) => ({ id: d.id, ...d.data(), _i: i }))
+  liste.sort((a, b) => kategoriSiraPuani(a.ad) - kategoriSiraPuani(b.ad) || a._i - b._i)
+  return liste.map(({ _i, ...k }) => k)
 }
 
 // tmdbId: film/dizi bazlı adaylarda (En İyi Film/Dizi gibi) zorunlu. tur:
