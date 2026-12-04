@@ -14,6 +14,7 @@ import { ETKINLIK_TURLERI } from '../data/etkinlikTurleri.js'
 import GorselYukleButonu from '../components/GorselYukleButonu.jsx'
 import EserSecici from '../components/EserSecici.jsx'
 import { eserReferanslariniBul } from '../utils/icerikAyristir.js'
+import { yapistirDuzenli } from '../utils/yapistir.js'
 
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY
 const TMDB_POSTER = 'https://image.tmdb.org/t/p/w500'
@@ -1335,6 +1336,7 @@ export default function GonderiEkle({ kompaktMod = false, baslikGizli = false, o
           <textarea
             ref={gunceRef}
             value={gunce}
+            onPaste={(e) => yapistirDuzenli(e, gunce, setGunce)}
             onChange={(e) => setGunce(e.target.value)}
             rows={kategori === 'yazi' ? 16 : 5}
             placeholder={

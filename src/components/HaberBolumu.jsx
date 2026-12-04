@@ -5,6 +5,7 @@ import { haberEkle } from '../utils/haber.js'
 import { eserReferanslariniBul, onizlemeMetniCikar } from '../utils/icerikAyristir.js'
 import EserSecici from './EserSecici.jsx'
 import ListedenEserEkle from './ListedenEserEkle.jsx'
+import { yapistirDuzenli } from '../utils/yapistir.js'
 
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY
 const TMDB_POSTER = 'https://image.tmdb.org/t/p/w185'
@@ -296,6 +297,7 @@ export default function HaberBolumu({
           <textarea
             ref={icerikRef}
             value={icerik}
+            onPaste={(e) => yapistirDuzenli(e, icerik, setIcerik)}
             onChange={(e) => setIcerik(e.target.value)}
             rows={4}
             placeholder="Kısa içerik (opsiyonel)"

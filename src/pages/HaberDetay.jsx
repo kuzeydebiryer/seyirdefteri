@@ -20,6 +20,7 @@ import Avatar from '../components/Avatar.jsx'
 import MedyaGomulusu from '../components/MedyaGomulusu.jsx'
 import GonderiIcerik from '../components/GonderiIcerik.jsx'
 import EserSecici from '../components/EserSecici.jsx'
+import { yapistirDuzenli } from '../utils/yapistir.js'
 
 const eserLink = (tur, disId) => (tur === 'dizi' ? `/dizi/${disId}` : tur === 'kitap' ? `/kitap/${disId}` : tur === 'kisi' ? `/kisi/${disId}` : `/film/${disId}`)
 
@@ -274,6 +275,7 @@ export default function HaberDetay() {
           <textarea
             ref={duzenleIcerikRef}
             value={duzenleIcerik}
+            onPaste={(e) => yapistirDuzenli(e, duzenleIcerik, setDuzenleIcerik)}
             onChange={(e) => setDuzenleIcerik(e.target.value)}
             rows={6}
             placeholder="İçerik"
