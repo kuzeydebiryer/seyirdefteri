@@ -261,7 +261,10 @@ export default function Oscar({
   const [sezonDuzenleTarihi, setSezonDuzenleTarihi] = useState('')
   const [topluMetin, setTopluMetin] = useState('')
   const [topluFilmDiziTuru, setTopluFilmDiziTuru] = useState('film')
-  const [topluKisiBirincil, setTopluKisiBirincil] = useState(false)
+  // 'otomatik': kategori adına bakar — oyuncu/yönetmen kategorilerinde kişi birincil (fotoğraf + altında
+  // film), diğerlerinde eser birincil. 'kisi' / 'eser': tüm yapıştırma için zorla.
+  const [topluMod, setTopluMod] = useState('otomatik')
+  const [topluBulunamayanlar, setTopluBulunamayanlar] = useState([])
   const [topluCalisiyor, setTopluCalisiyor] = useState(false)
   const [topluIlerleme, setTopluIlerleme] = useState('')
 
@@ -355,6 +358,13 @@ export default function Oscar({
   // aranacağını belirliyor (Emmy gibi tören bazında neredeyse hep aynı türde
   // olduğu için tek bir seçim yeterli — karışık bir yapıştırmada kullanıcı
   // iki ayrı seferde, türü değiştirerek yapıştırabilir).
+  // Kişi birincil kategori mi? (Oyuncu/Yönetmen — "Oyuncu Kadrosu" hariç; İngilizce adlar da)
+  const kisiKategorisiMi = (ad) => {
+    const k = ad.toLocaleLowerCase('tr-TR')
+    if (/kadro|cast(ing)?\b|ensemble/.test(k)) return false
+    return /oyuncu|yönetmen|actor|actress|performance|director|directing/.test(k)
+  }
+
   async function topluEkleYap() {
     const bloklar = topluMetin
       .split(/\n\s*\n/)
@@ -363,6 +373,15 @@ export default function Oscar({
 
     if (bloklar.length === 0) return
     setTopluCalisiyor(true)
+    setTopluBulunamayanlar([])
+    const bulunamayanlar = []
+    const filmBilgisi = (film, yedekAd) => ({
+      tmdbId: film?.id ?? null,
+      tur: topluFilmDiziTuru,
+      filmBasligi: film?.title || film?.name || yedekAd,
+      filmYili: film && (film.release_date || film.first_air_date) ? (film.release_date || film.first_air_date).slice(0, 4) : '',
+      posterUrl: film?.poster_path ? `${TMDB_POSTER}${film.poster_path}` : '',
+    })
     try {
       let toplamFilm = bloklar.reduce((n, b) => n + b.length - 1, 0)
       let islenen = 0
@@ -373,69 +392,64 @@ export default function Oscar({
         const guncelKategoriler = await kategorilerGetir(sezon.id)
         const kategori = guncelKategoriler.find((k) => k.ad === kategoriAdi)
         if (!kategori) continue
+        const kisiBirincil = topluMod === 'kisi' || (topluMod === 'otomatik' && kisiKategorisiMi(kategoriAdi))
 
         let sira = 0
         for (const satirHam of filmSatirlari) {
           const satir = satirTemizle(satirHam)
           if (!satir) continue
+          islenen++
 
-          // "Kişi Birincil" modunda iki ayraç biçimi destekleniyor:
-          //   a) "Kişi – Eser" (uzun tire)
-          //   b) "Kişi (Eser)" (parantez — Wikipedia'nın bazı adaylık
-          //      tablolarında bu biçimde geliyor). ÖNEMLİ: bu mod açık
-          //      DEĞİLKEN aynı "X (Y)" biçimi tam tersi anlama geliyor —
-          //      Y bir kanal/yayıncı adı sayılıp SİLİNİYOR (parantezTemizle).
-          //      İkisi metinden ayırt edilemediği için kullanıcı hangisini
-          //      kastettiğini bu anahtarla açıkça belirtiyor.
-          if (topluKisiBirincil) {
-            const tireAyraci = satir.match(/^(.+?)\s+[–—]\s+(.+)$/)
-            const parantezAyraci = !tireAyraci && satir.match(/^(.+?)\s*\(([^)]+)\)\s*$/)
-            const esleme = tireAyraci || parantezAyraci
-            const kisiAdiStr = esleme ? esleme[1].trim() : satir
-            const filmAdi = esleme ? esleme[2].trim() : ''
+          // Satırı eser + kişi olarak ayır. Desteklenen biçimler:
+          //   "Eser | Kişi"   (her modda)
+          //   "Kişi – Eser" ve "Kişi (Eser)"   (yalnızca kişi birincilken — eser birincilde parantez
+          //   kanal/yayıncı adı sayılıp silinir, uzun tire de film adının parçası olabilir)
+          let eserAdi = satir
+          let kisiMetni = ''
+          if (satir.includes('|')) {
+            ;[eserAdi, kisiMetni] = satir.split('|').map((x) => x.trim())
+          } else if (kisiBirincil) {
+            const esleme = satir.match(/^(.+?)\s+[–—]\s+(.+)$/) || satir.match(/^(.+?)\s*\(([^)]+)\)\s*$/)
+            kisiMetni = esleme ? esleme[1].trim() : satir
+            eserAdi = esleme ? esleme[2].trim() : ''
+          }
 
-            islenen++
-            setTopluIlerleme(`(${islenen}/${toplamFilm}) "${kisiAdiStr}" aranıyor...`)
+          if (kisiBirincil && kisiMetni) {
+            // Birden çok kişi varsa ("Javier Calvo, Javier Ambrossi") fotoğraf ilk kişiden, ad olduğu gibi.
+            const isimler = kisiMetni.split(/\s*,\s*|\s+(?:ve|&|and)\s+/).filter(Boolean)
+            setTopluIlerleme(`(${islenen}/${toplamFilm}) "${isimler[0]}" aranıyor...`)
             const [kisi, film] = await Promise.all([
-              tmdbdeKisiAra(kisiAdiStr),
-              filmAdi ? tmdbdeFilmAra(filmAdi, topluFilmDiziTuru) : Promise.resolve(null),
+              tmdbdeKisiAra(isimler[0]),
+              eserAdi ? tmdbdeFilmAra(eserAdi, topluFilmDiziTuru) : Promise.resolve(null),
             ])
             if (kisi) {
               await adayEkle(sezon.id, kategori.id, {
-                tmdbId: film?.id ?? null,
-                tur: topluFilmDiziTuru,
-                filmBasligi: film?.title || film?.name || filmAdi,
-                filmYili: film && (film.release_date || film.first_air_date) ? (film.release_date || film.first_air_date).slice(0, 4) : '',
-                posterUrl: film?.poster_path ? `${TMDB_POSTER}${film.poster_path}` : '',
+                ...filmBilgisi(film, eserAdi),
                 kisiTmdbId: kisi.id,
-                kisiAdi: kisi.name,
+                kisiAdi: isimler.length > 1 ? kisiMetni : kisi.name,
                 kisiFotoUrl: kisi.profile_path ? `${TMDB_PROFIL}${kisi.profile_path}` : '',
                 sira: sira++,
               })
+              if (eserAdi && !film) bulunamayanlar.push(`${kategoriAdi}: "${eserAdi}" (film bulunamadı, kişi eklendi)`)
+              continue
             }
-            continue
+            bulunamayanlar.push(`${kategoriAdi}: "${isimler[0]}" (kişi bulunamadı, film olarak eklenmeye çalışıldı)`)
+            if (!eserAdi) continue
           }
 
-          // Eski biçim: "Eser | Kişi" ya da sade "Eser".
-          const [filmAdi, kisiAdi] = satir.split('|').map((s) => s?.trim())
-          islenen++
-          setTopluIlerleme(`(${islenen}/${toplamFilm}) "${filmAdi}" aranıyor...`)
-          const film = await tmdbdeFilmAra(filmAdi, topluFilmDiziTuru)
+          // Eser birincil: afiş + (varsa) kişi adları etiket olarak.
+          setTopluIlerleme(`(${islenen}/${toplamFilm}) "${eserAdi}" aranıyor...`)
+          const film = await tmdbdeFilmAra(eserAdi, topluFilmDiziTuru)
           if (film) {
-            await adayEkle(sezon.id, kategori.id, {
-              tmdbId: film.id,
-              tur: topluFilmDiziTuru,
-              filmBasligi: film.title || film.name,
-              filmYili: (film.release_date || film.first_air_date) ? (film.release_date || film.first_air_date).slice(0, 4) : '',
-              posterUrl: film.poster_path ? `${TMDB_POSTER}${film.poster_path}` : '',
-              kisiAdi: kisiAdi || '',
-              sira: sira++,
-            })
+            await adayEkle(sezon.id, kategori.id, { ...filmBilgisi(film, eserAdi), kisiAdi: kisiMetni || '', sira: sira++ })
+          } else {
+            bulunamayanlar.push(`${kategoriAdi}: "${eserAdi}" (bulunamadı, eklenmedi)`)
           }
         }
       }
       setTopluMetin('')
       setTopluAcik(false)
+      setTopluBulunamayanlar(bulunamayanlar)
       hepsiniYukle()
     } finally {
       setTopluCalisiyor(false)
@@ -784,6 +798,20 @@ export default function Oscar({
             />
           )}
 
+          {topluBulunamayanlar.length > 0 && (
+            <div className="mt-2 rounded-sm bg-kagit p-2 text-[11px] text-muhur ring-1 ring-muhur/40">
+              <p className="mb-1 font-bold">⚠ TMDB'de eşleşmeyenler ({topluBulunamayanlar.length}) — elle ekleyebilirsin:</p>
+              <ul className="list-disc pl-4">
+                {topluBulunamayanlar.map((b, i) => (
+                  <li key={i}>{b}</li>
+                ))}
+              </ul>
+              <button type="button" onClick={() => setTopluBulunamayanlar([])} className="mt-1 text-kraft hover:underline">
+                Kapat
+              </button>
+            </div>
+          )}
+
           {topluAcik && (
             <div className="max-w-xl space-y-2 rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
               <p className="text-xs text-kraft">
@@ -811,15 +839,21 @@ export default function Oscar({
                     {t.etiket}
                   </button>
                 ))}
-                <button
-                  type="button"
-                  onClick={() => setTopluKisiBirincil((k) => !k)}
-                  className={`rounded-sm px-2 py-1 text-[11px] ${
-                    topluKisiBirincil ? 'bg-gise text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi'
-                  }`}
-                >
-                  👤 Kişi Birincil {topluKisiBirincil ? '(açık)' : '(kapalı)'}
-                </button>
+                {[
+                  { id: 'otomatik', etiket: '✨ Otomatik', ipucu: 'Oyuncu/yönetmen kategorileri kişi fotoğrafıyla, diğerleri afişle' },
+                  { id: 'kisi', etiket: '👤 Hepsi kişi', ipucu: 'Tüm kategoriler kişi fotoğrafıyla' },
+                  { id: 'eser', etiket: '🎞 Hepsi eser', ipucu: 'Tüm kategoriler afişle, kişi adı etiket' },
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    title={m.ipucu}
+                    onClick={() => setTopluMod(m.id)}
+                    className={`rounded-sm px-2 py-1 text-[11px] ${topluMod === m.id ? 'bg-gise text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi'}`}
+                  >
+                    {m.etiket}
+                  </button>
+                ))}
               </div>
               <textarea
                 value={topluMetin}
@@ -827,7 +861,7 @@ export default function Oscar({
                 rows={10}
                 disabled={topluCalisiyor}
                 placeholder={
-                  topluKisiBirincil
+                  topluMod === 'kisi'
                     ? 'Drama Dizilerinde En İyi Erkek Oyuncu\nColman Domingo (The Four Seasons)\nSterling K. Brown – Paradise\nHarrison Ford (Shrinking)'
                     : topluFilmDiziTuru === 'dizi'
                       ? 'En İyi Komedi Dizisi\nAbbott Elementary (ABC)\nHacks (HBO Max)\nThe Bear (FX)'
@@ -835,6 +869,11 @@ export default function Oscar({
                 }
                 className="w-full rounded-sm bg-kagit px-3 py-2 text-xs text-murekkep ring-1 ring-cizgi"
               />
+              <p className="text-[11px] leading-snug text-kraft">
+                Biçim: boş satırla ayrılmış bloklar, her bloğun ilk satırı kategori adı. Satırlar: <b>Film</b> ya da <b>Film | Kişi</b>.
+                ✨ Otomatik modda adında "Oyuncu" ya da "Yönetmen" geçen kategoriler kişi fotoğrafıyla (altında film) eklenir; "Oyuncu
+                Kadrosu", senaryo, görüntü, müzik gibi kategoriler film afişiyle, kişi adları etiket olarak eklenir.
+              </p>
               {topluCalisiyor && <p className="text-xs text-kraft">{topluIlerleme}</p>}
               <button
                 onClick={topluEkleYap}
