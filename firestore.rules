@@ -1098,6 +1098,34 @@ service cloud.firestore {
       allow delete: if request.auth != null && resource.data.yazarId == request.auth.uid;
     }
 
+    // 🎭 Ruh hâli etiketleri (v341) — kimlik {tur}_{disId}_{uid}; herkes yalnızca kendi etiketini yazar.
+    match /ruhHaliEtiketleri/{etiketId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.resource.data.kullaniciId == request.auth.uid
+        && etiketId == request.resource.data.tur + '_' + string(request.resource.data.disId) + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['tur', 'disId', 'kullaniciId', 'ruhlar', 'tempo', 'odak', 'yuk', 'kimle', 'baslik', 'posterUrl', 'yil', 'zaman'])
+        && request.resource.data.tur in ['sinema', 'dizi']
+        && request.resource.data.ruhlar is list && request.resource.data.ruhlar.size() <= 3
+        && request.resource.data.kimle is list && request.resource.data.kimle.size() <= 4;
+      allow delete: if request.auth != null && resource.data.kullaniciId == request.auth.uid;
+    }
+
+    // 📚 Raf Seçkisi (v341) — ayda bir belge ({YYYY-AA}). Yönetici açar ve seçiciyi atar;
+    // seçici yalnızca başlık/giriş/filmleri (en çok 5) düzenler.
+    match /rafSeckileri/{ay} {
+      allow read: if request.auth != null;
+      allow create, delete: if yoneticiMi();
+      allow update: if yoneticiMi() || (
+        request.auth != null
+        && resource.data.secenId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['baslik', 'giris', 'filmler', 'guncelleme'])
+        && request.resource.data.filmler is list && request.resource.data.filmler.size() <= 5
+        && request.resource.data.baslik is string && request.resource.data.baslik.size() <= 80
+        && request.resource.data.giris is string && request.resource.data.giris.size() <= 600
+      );
+    }
+
     match /tartismaEtkinlikleri/{etkinlikId} {
       allow read: if true;
       allow create: if request.auth != null && request.resource.data.olusturanId == request.auth.uid;

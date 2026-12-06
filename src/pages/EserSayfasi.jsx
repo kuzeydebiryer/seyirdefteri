@@ -63,6 +63,7 @@ import AlintiKarti from '../components/AlintiKarti.jsx'
 import EserKarti from '../components/EserKarti.jsx'
 import OlcutluPuanFormu from '../components/OlcutluPuanFormu.jsx'
 import OlcutKarnesi from '../components/OlcutKarnesi.jsx'
+import RuhHaliKarti from '../components/RuhHaliKarti.jsx'
 import FilmMakarasiIkon from '../components/FilmMakarasiIkon.jsx'
 
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY
@@ -2319,6 +2320,14 @@ export default function EserSayfasi({ tur }) {
                   benimUid={kullanici.uid}
                   turler={detay.turler || ''}
                   onPuanlaTikla={() => setOlcutAcik(true)}
+                />
+              </div>
+              <div className="mt-3 max-w-3xl">
+                <RuhHaliKarti
+                  tur={tur}
+                  disId={id}
+                  kullanici={kullanici}
+                  meta={{ baslik: detay.baslik, posterUrl: detay.posterUrl, yil: detay.yil }}
                 />
               </div>
             </div>

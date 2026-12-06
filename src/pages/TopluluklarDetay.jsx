@@ -578,8 +578,8 @@ export default function TopluluklarDetay() {
             <Link to={`/topluluk/${id}/hafiza`} className="shrink-0 whitespace-nowrap rounded-full bg-kagitKoyu px-3 py-1 font-govde text-xs text-murekkep ring-1 ring-cizgi">
               📚 Kulüp Hafızası
             </Link>
-            <Link to={`/topluluk/${id}/kanon`} className="shrink-0 whitespace-nowrap rounded-full bg-kagitKoyu px-3 py-1 font-govde text-xs text-murekkep ring-1 ring-cizgi">
-              📜 Kanon Defteri
+            <Link to={`/topluluk/${id}/sinematek`} className="shrink-0 whitespace-nowrap rounded-full bg-kagitKoyu px-3 py-1 font-govde text-xs text-murekkep ring-1 ring-cizgi">
+              🎞️ Sinematek
             </Link>
             </>
           )}

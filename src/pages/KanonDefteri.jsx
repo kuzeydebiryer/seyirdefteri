@@ -9,7 +9,7 @@ import { izlediklerimiGetir } from '../utils/izlenenler.js'
 import { yapimAra } from '../utils/odaEkrani.js'
 import { KANON_BOYU, kanonBelgeId, kanonKaydet, kanonNotlariniGetir, kanonNotuYaz, kulupKanonlariniGetir } from '../utils/kanon.js'
 
-// 📜 Kanon Defteri — küçük kulüp için "en iyi 100" yerine:
+// 🎞️ Sinematek (eski adıyla Kanon Defteri; koleksiyon adları 'kanon…' olarak kaldı) — küçük kulüp için "en iyi 100" yerine:
 //   • herkesin yıllık 10 filmi + tek cümlelik savunma (yan yana)
 //   • ortak kanon (en az iki kişinin seçtiği filmler, sıraya göre ağırlıklı)
 //   • birbirinin kanonundan izleme ilerlemesi (yıllık izleme planı)
@@ -86,8 +86,8 @@ export default function KanonDefteri() {
       </Link>
       <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="font-baslik text-2xl text-murekkep">📜 Kanon Defteri</h1>
-          <p className="text-sm text-kraft">Her yıl herkes kendi 10 filmini seçer ve tek cümleyle savunur. Kesişenler kulübün ortak kanonu olur.</p>
+          <h1 className="font-baslik text-2xl text-murekkep">🎞️ Sinematek</h1>
+          <p className="text-sm text-kraft">Her yıl herkes kendi “Final Kurgu”sunu seçer: 10 film, her birine tek cümlelik savunma. Kesişenler kulübün Ortak Sinemateği olur.</p>
         </div>
         <div className="flex gap-1">
           {yillar.map((y) => (
@@ -121,7 +121,7 @@ export default function KanonDefteri() {
             />
           ) : (
             <button type="button" onClick={() => setDuzenle(true)} className="rounded-sm bg-muhur px-3 py-1.5 font-govde text-xs text-kagit">
-              ✏️ {benimki?.filmler?.length ? `${yil} kanonumu düzenle` : `${yil} kanonumu oluştur`}
+              ✏️ {benimki?.filmler?.length ? `${yil} Final Kurgumu düzenle` : `${yil} Final Kurgumu oluştur`}
             </button>
           )}
         </div>
@@ -129,10 +129,10 @@ export default function KanonDefteri() {
 
       {/* Ortak kanon */}
       <section className="mt-6">
-        <h2 className="font-baslik text-lg text-murekkep">🤝 Ortak kanon {yil}</h2>
+        <h2 className="font-baslik text-lg text-murekkep">🤝 Ortak Sinematek {yil}</h2>
         {ortak.length === 0 ? (
           <p className="mt-1 text-xs text-kraft">
-            {buYilinKi.length < 2 ? 'En az iki kişi kanonunu girince kesişimler burada görünecek.' : 'Bu yıl listeleriniz hiç kesişmedi — ne kadar farklısınız!'}
+            {buYilinKi.length < 2 ? 'En az iki kişi Final Kurgusunu girince kesişimler burada görünecek.' : 'Bu yıl listeleriniz hiç kesişmedi — ne kadar farklısınız!'}
           </p>
         ) : (
           <div className="mt-2 flex gap-3 overflow-x-auto pb-2">
@@ -155,13 +155,13 @@ export default function KanonDefteri() {
       {/* Birbirinin kanonundan izleme ilerlemesi */}
       {buYilinKi.length > 0 && Object.keys(izlenen).length > 0 && (
         <section className="mt-6">
-          <h2 className="font-baslik text-lg text-murekkep">🎯 Birbirinizin kanonundan</h2>
-          <p className="text-[11px] text-kraft">Satırdaki kişi, sütundaki kişinin kanonundan kaç filmi izledi.</p>
+          <h2 className="font-baslik text-lg text-murekkep">🎯 Birbirinizin Final Kurgusundan</h2>
+          <p className="text-[11px] text-kraft">Satırdaki kişi, sütundaki kişinin Final Kurgusundan kaç filmi izledi.</p>
           <div className="mt-2 overflow-x-auto">
             <table className="text-xs">
               <thead>
                 <tr>
-                  <th className="pr-3 text-left font-normal text-kraft">izleyen ↓ / kanon →</th>
+                  <th className="pr-3 text-left font-normal text-kraft">izleyen ↓ / Final Kurgu →</th>
                   {buYilinKi.map((k) => (
                     <th key={k.id} className="px-2 text-left font-semibold" style={{ color: renk(k.kullaniciId) }}>
                       {adi(k.kullaniciId)}
@@ -199,9 +199,9 @@ export default function KanonDefteri() {
 
       {/* Kanonlar yan yana */}
       <section className="mt-6">
-        <h2 className="font-baslik text-lg text-murekkep">📜 Kanonlar {yil}</h2>
+        <h2 className="font-baslik text-lg text-murekkep">✂️ Final Kurgular {yil}</h2>
         {buYilinKi.length === 0 ? (
-          <p className="mt-1 text-xs text-kraft">Bu yıl için henüz kanon girilmedi.</p>
+          <p className="mt-1 text-xs text-kraft">Bu yıl için henüz Final Kurgu girilmedi.</p>
         ) : (
           <div className="mt-2 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {buYilinKi.map((k) => (
@@ -240,7 +240,7 @@ function KanonSutunu({ kanon, renk, sahipAdi, onceki, benimUid, benimIzledikleri
     <div className="rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi" style={{ borderTop: `3px solid ${renk}` }}>
       <p className="font-baslik text-base" style={{ color: renk }}>
         {sahipAdi}
-        <span className="ml-1 text-[11px] font-normal text-kraft">{benim ? '· senin kanonun' : `· ${kanon.filmler.filter((f) => benimIzlediklerim?.has(String(f.tmdbId))).length}/${kanon.filmler.length} izledin`}</span>
+        <span className="ml-1 text-[11px] font-normal text-kraft">{benim ? '· senin Final Kurgun' : `· ${kanon.filmler.filter((f) => benimIzlediklerim?.has(String(f.tmdbId))).length}/${kanon.filmler.length} izledin`}</span>
       </p>
       <ol className="mt-2 space-y-2">
         {kanon.filmler.map((f, i) => {
@@ -306,7 +306,7 @@ function KanonSutunu({ kanon, renk, sahipAdi, onceki, benimUid, benimIzledikleri
       </ol>
       {cikanlar.length > 0 && (
         <p className="mt-2 border-t border-cizgi pt-1.5 text-[10px] text-kraft">
-          {onceki.yil} kanonundan çıkanlar: {cikanlar.map((f) => f.baslik).join(', ')}
+          {onceki.yil} kurgusundan çıkanlar: {cikanlar.map((f) => f.baslik).join(', ')}
         </p>
       )}
     </div>
@@ -337,7 +337,7 @@ function KanonDuzenleyici({ ilk, yil, onKaydet, onVazgec }) {
 
   return (
     <div className="rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
-      <p className="font-baslik text-base text-murekkep">✏️ {yil} kanonum</p>
+      <p className="font-baslik text-base text-murekkep">✂️ {yil} Final Kurgum</p>
       <p className="text-[11px] text-kraft">En çok {KANON_BOYU} film. Sırala, her biri için tek cümlelik savunmanı yaz.</p>
 
       {filmler.length < KANON_BOYU && (
@@ -423,7 +423,7 @@ function KanonDuzenleyici({ ilk, yil, onKaydet, onVazgec }) {
           }}
           className="rounded-sm bg-muhur px-4 py-1.5 font-govde text-xs text-kagit disabled:opacity-40"
         >
-          {kaydediliyor ? 'Kaydediliyor…' : `Kanonumu kaydet (${filmler.length}/${KANON_BOYU})`}
+          {kaydediliyor ? 'Kaydediliyor…' : `Final Kurgumu kaydet (${filmler.length}/${KANON_BOYU})`}
         </button>
         {onVazgec && (
           <button type="button" onClick={onVazgec} className="text-xs text-kraft hover:underline">

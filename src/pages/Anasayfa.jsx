@@ -23,6 +23,7 @@ import AnasayfaHaberVitrini from '../components/AnasayfaHaberVitrini.jsx'
 import RastgeleOneriWidget from '../components/RastgeleOneriWidget.jsx'
 import SonAlintilarBolumu from '../components/SonAlintilarBolumu.jsx'
 import SonYorumlarBolumu from '../components/SonYorumlarBolumu.jsx'
+import AnasayfaRafSeckisi from '../components/AnasayfaRafSeckisi.jsx'
 
 // Anasayfa artık sitenin temel mantığını (günlük tutma) en üstte, doğrudan
 // karşılıyor — "Günce Ekle" formu /gonderi-ekle sayfasından AYNEN (kod
@@ -147,6 +148,8 @@ export default function Anasayfa() {
       />
 
       <PlatformYeniGelenlerBolumu siki />
+
+      <AnasayfaRafSeckisi />
 
       <RastgeleOneriWidget />
 

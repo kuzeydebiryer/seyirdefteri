@@ -62,6 +62,8 @@ const Listelerim = lazy(() => import('./pages/Listelerim.jsx'))
 const StremioKatalog = lazy(() => import('./pages/StremioKatalog.jsx'))
 const BirlikteIzle = lazy(() => import('./pages/BirlikteIzle.jsx'))
 const KanonDefteri = lazy(() => import('./pages/KanonDefteri.jsx'))
+const RuhHalineGore = lazy(() => import('./pages/RuhHalineGore.jsx'))
+const RafSeckisi = lazy(() => import('./pages/RafSeckisi.jsx'))
 const Oscar = lazy(() => import('./pages/Oscar.jsx'))
 const OdulSecimi = lazy(() => import('./pages/OdulSecimi.jsx'))
 const Bafta = lazy(() => import('./pages/Bafta.jsx'))
@@ -156,6 +158,7 @@ export default function App() {
             <Route path="/inceleme/:etkinlikId/ozet" element={<OzelRota><IncelemeOzeti /></OzelRota>} />
             <Route path="/toplanti/:etkinlikId" element={<OzelRota><ToplantiOdasi /></OzelRota>} />
             <Route path="/topluluk/:id/hafiza" element={<OzelRota><KulupHafizasi /></OzelRota>} />
+            <Route path="/topluluk/:id/sinematek" element={<OzelRota><KanonDefteri /></OzelRota>} />
             <Route path="/topluluk/:id/kanon" element={<OzelRota><KanonDefteri /></OzelRota>} />
             <Route path="/topluluklar" element={<OzelRota><Topluluklar /></OzelRota>} />
             <Route path="/topluluk/:id" element={<OzelRota><TopluluklarDetay /></OzelRota>} />
@@ -180,6 +183,9 @@ export default function App() {
             <Route path="/listelerim" element={<OzelRota><Listelerim /></OzelRota>} />
             <Route path="/katalog-eklentisi" element={<OzelRota><StremioKatalog /></OzelRota>} />
             <Route path="/birlikte-ne-izlesek" element={<OzelRota><BirlikteIzle /></OzelRota>} />
+            <Route path="/ruh-haline-gore" element={<OzelRota><RuhHalineGore /></OzelRota>} />
+            <Route path="/raf-seckisi" element={<OzelRota><RafSeckisi /></OzelRota>} />
+            <Route path="/raf-seckisi/:ay" element={<OzelRota><RafSeckisi /></OzelRota>} />
             <Route path="/oscar" element={<OscarYonlendirme />} />
             <Route path="/odul-toreni" element={<OzelRota><OdulSecimi /></OzelRota>} />
             <Route path="/odul-toreni/oscar" element={<OzelRota><Oscar /></OzelRota>} />
