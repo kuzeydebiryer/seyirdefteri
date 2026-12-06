@@ -15,6 +15,8 @@ import { ilgiliKitaplarGetir as eskiYonetmenKitaplariGetir, ilgiliKitapSil as es
 import { kitapAramaSonucundanKaydet, kitapElleEkle } from '../utils/kitapKatalog.js'
 import { kisiEtkilesimleriGetir } from '../utils/wikidata.js'
 import PaylasButonu from '../components/PaylasButonu.jsx'
+import FilmografiIlerlemesi from '../components/FilmografiIlerlemesi.jsx'
+import { izlediklerimiGetir } from '../utils/izlenenler.js'
 
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY
 const TMDB_POSTER = 'https://image.tmdb.org/t/p/w342'
@@ -28,6 +30,8 @@ export default function KisiSayfasi() {
   const [kisi, setKisi] = useState(null)
   const [yonetmenIsleri, setYonetmenIsleri] = useState([])
   const [oyunculukIsleri, setOyunculukIsleri] = useState([])
+  const [izlenenler, setIzlenenler] = useState(null) // Set<string> — benim izlediğim filmler
+  const [tumunuGoster, setTumunuGoster] = useState({})
   const [yukleniyor, setYukleniyor] = useState(true)
   const [hata, setHata] = useState('')
 
@@ -127,6 +131,17 @@ export default function KisiSayfasi() {
       iptal = true
     }
   }, [id, kullanici])
+
+  useEffect(() => {
+    if (!kullanici) return
+    let iptal = false
+    izlediklerimiGetir(kullanici.uid, 'sinema')
+      .then((l) => !iptal && setIzlenenler(new Set(l)))
+      .catch(() => {})
+    return () => {
+      iptal = true
+    }
+  }, [kullanici])
 
   useEffect(() => {
     let iptal = false
@@ -293,18 +308,26 @@ export default function KisiSayfasi() {
   if (hata) return <p className="text-sm text-muhur">Bilgi alınamadı: {hata}</p>
   if (!kisi) return <p className="text-sm text-kraft">Bulunamadı.</p>
 
-  function IsGrid({ isler }) {
+  function IsGrid({ isler, anahtar }) {
     if (isler.length === 0) return <p className="text-sm text-kraft">Kayıt yok.</p>
+    const hepsi = tumunuGoster[anahtar]
     return (
+      <>
       <div className="grid grid-cols-4 gap-3 sm:grid-cols-6">
-        {isler.slice(0, 24).map((is) => {
+        {(hepsi ? isler : isler.slice(0, 24)).map((is) => {
+          const izledim = is.media_type === 'movie' && izlenenler?.has(String(is.id))
           const tur = is.media_type === 'tv' ? 'dizi' : 'sinema'
           const baslik = is.title || is.name
           const yil = (is.release_date || is.first_air_date || '').slice(0, 4)
           return (
             <Link key={`${is.credit_id}-${is.id}`} to={`/${tur === 'dizi' ? 'dizi' : 'film'}/${is.id}`} className="block">
-              <div className="aspect-[2/3] overflow-hidden rounded-sm bg-kagitKoyu ring-1 ring-cizgi">
+              <div className={`relative aspect-[2/3] overflow-hidden rounded-sm bg-kagitKoyu ring-1 ${izledim ? 'ring-2 ring-gise' : 'ring-cizgi'}`}>
                 {is.poster_path && <img src={`${TMDB_POSTER}${is.poster_path}`} alt={baslik} className="h-full w-full object-cover" />}
+                {izledim && (
+                  <span className="absolute right-1 top-1 rounded-full bg-gise px-1.5 text-[10px] font-bold text-kagit shadow" title="İzledin">
+                    ✓
+                  </span>
+                )}
               </div>
               <p className="mt-1 truncate text-xs text-murekkep">{baslik}</p>
               {yil && <p className="text-[11px] text-kraft">{yil}</p>}
@@ -312,6 +335,12 @@ export default function KisiSayfasi() {
           )
         })}
       </div>
+      {isler.length > 24 && (
+        <button type="button" onClick={() => setTumunuGoster((t) => ({ ...t, [anahtar]: !t[anahtar] }))} className="mt-2 text-xs text-deniz hover:underline">
+          {hepsi ? '▴ Daha az göster' : `▾ Tümünü göster (${isler.length})`}
+        </button>
+      )}
+      </>
     )
   }
 
@@ -592,13 +621,17 @@ export default function KisiSayfasi() {
       {yonetmenIsleri.length > 0 && (
         <div className="mb-8">
           <h2 className="font-baslik text-lg text-murekkep mb-3">Yönetmenliğini Yaptıkları</h2>
-          <IsGrid isler={yonetmenIsleri} />
+          <FilmografiIlerlemesi isler={yonetmenIsleri} rol="yonetmen" izlenenler={izlenenler} kullanici={kullanici} kisiAdi={kisi.name} />
+          <IsGrid isler={yonetmenIsleri} anahtar="yonetmen" />
         </div>
       )}
 
       <div className="mb-8">
         <h2 className="font-baslik text-lg text-murekkep mb-3">Oyunculuk Yaptıkları</h2>
-        <IsGrid isler={oyunculukIsleri} />
+        {!(yonetmenIsleri.filter((x) => x.media_type === 'movie').length >= 2 && kisi.known_for_department === 'Directing') && (
+          <FilmografiIlerlemesi isler={oyunculukIsleri} rol="oyuncu" izlenenler={izlenenler} kullanici={kullanici} kisiAdi={kisi.name} />
+        )}
+        <IsGrid isler={oyunculukIsleri} anahtar="oyuncu" />
       </div>
 
       <IlgiliIlhamPanosu

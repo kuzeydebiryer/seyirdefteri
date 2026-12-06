@@ -60,6 +60,8 @@ const StorytelSeslendirenSayfasi = lazy(() => import('./pages/StorytelSeslendire
 const KitapKatalogBakimi = lazy(() => import('./pages/KitapKatalogBakimi.jsx'))
 const Listelerim = lazy(() => import('./pages/Listelerim.jsx'))
 const StremioKatalog = lazy(() => import('./pages/StremioKatalog.jsx'))
+const BirlikteIzle = lazy(() => import('./pages/BirlikteIzle.jsx'))
+const KanonDefteri = lazy(() => import('./pages/KanonDefteri.jsx'))
 const Oscar = lazy(() => import('./pages/Oscar.jsx'))
 const OdulSecimi = lazy(() => import('./pages/OdulSecimi.jsx'))
 const Bafta = lazy(() => import('./pages/Bafta.jsx'))
@@ -154,6 +156,7 @@ export default function App() {
             <Route path="/inceleme/:etkinlikId/ozet" element={<OzelRota><IncelemeOzeti /></OzelRota>} />
             <Route path="/toplanti/:etkinlikId" element={<OzelRota><ToplantiOdasi /></OzelRota>} />
             <Route path="/topluluk/:id/hafiza" element={<OzelRota><KulupHafizasi /></OzelRota>} />
+            <Route path="/topluluk/:id/kanon" element={<OzelRota><KanonDefteri /></OzelRota>} />
             <Route path="/topluluklar" element={<OzelRota><Topluluklar /></OzelRota>} />
             <Route path="/topluluk/:id" element={<OzelRota><TopluluklarDetay /></OzelRota>} />
             <Route path="/topluluk/:topluluklId/liste/:listeId" element={<OzelRota><ListeDetay /></OzelRota>} />
@@ -176,6 +179,7 @@ export default function App() {
             <Route path="/kitaplar/bakim" element={<OzelRota><KitapKatalogBakimi /></OzelRota>} />
             <Route path="/listelerim" element={<OzelRota><Listelerim /></OzelRota>} />
             <Route path="/katalog-eklentisi" element={<OzelRota><StremioKatalog /></OzelRota>} />
+            <Route path="/birlikte-ne-izlesek" element={<OzelRota><BirlikteIzle /></OzelRota>} />
             <Route path="/oscar" element={<OscarYonlendirme />} />
             <Route path="/odul-toreni" element={<OzelRota><OdulSecimi /></OzelRota>} />
             <Route path="/odul-toreni/oscar" element={<OzelRota><Oscar /></OzelRota>} />

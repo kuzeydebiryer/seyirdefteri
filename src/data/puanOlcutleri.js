@@ -19,6 +19,7 @@ export const CEKIRDEK = [
 export const SITE = [
   { key: 'keyif', ad: 'Keyif', kisa: 'Keyif', aciklama: 'Teknik olarak vasat olsa da sevdim mi?' },
   { key: 'tartisma', ad: 'Tartışma değeri', kisa: 'Tartışma', aciklama: 'Kulüpte konuşmaya değer mi?' },
+  { key: 'tekrarIzlenebilirlik', ad: 'Tekrar izlenebilirlik', kisa: 'Tekrar', aciklama: 'Yıllar sonra yeniden izler miyim, her izleyişte yeni bir şey verir mi?' },
 ]
 
 // Türe özgü ölçüt havuzu (aynı ölçüt birden çok türde kullanılabilir).
@@ -55,7 +56,7 @@ export const TUR_OLCUTLERI = {
 // Tür profilleri: önem sırasına göre eklenecekler + gizlenecek çekirdek ölçütler.
 export const TUR_PROFILLERI = {
   dram: { ad: 'Dram', ekle: ['karakterDerinligi', 'duygusalEtki', 'diyalog'], gizle: [] },
-  komedi: { ad: 'Komedi', ekle: ['mizah', 'zamanlama', 'tekrarIzlenebilirlik'], gizle: [] },
+  komedi: { ad: 'Komedi', ekle: ['mizah', 'zamanlama'], gizle: [] }, // tekrar izlenebilirlik v337'den beri tüm filmlerde (SITE)
   korkuGerilim: { ad: 'Korku/Gerilim', ekle: ['atmosfer', 'gerilim', 'korkuEtkisi'], gizle: [] },
   bilimkurguFantastik: { ad: 'Bilimkurgu/Fantastik', ekle: ['dunyaKurgusu', 'fikirOzgunlugu', 'gorselEfekt'], gizle: [] },
   aksiyonMacera: { ad: 'Aksiyon/Macera', ekle: ['koreografi', 'aksiyonTemposu', 'gorselEfekt'], gizle: [] },
@@ -81,7 +82,7 @@ const TMDB_ESLEME = {
   müzik: 'muzikal', music: 'muzikal', müzikal: 'muzikal', musical: 'muzikal',
 }
 
-export const ENFAZLA_OLCUT = 12
+export const ENFAZLA_OLCUT = 13 // v337: + tekrar izlenebilirlik (tür ölçütlerine yer kalsın diye 12 → 13)
 
 const tanim = (key) => {
   const c = CEKIRDEK.find((x) => x.key === key) || SITE.find((x) => x.key === key)
@@ -104,7 +105,7 @@ export function turProfilleri(turler) {
 }
 
 // Filmin ölçüt listesi: çekirdek (gizlenenler hariç) + ilk 2 türün (ve varsa animasyonun) ölçütleri
-// + keyif/tartışma; toplam en çok 12. Dönen her öğe: { key, ad, kisa, aciklama, grup }.
+// + keyif/tartışma/tekrar; toplam en çok 13. Dönen her öğe: { key, ad, kisa, aciklama, grup }.
 export function olcutleriKur(turler) {
   const profiller = turProfilleri(turler)
   const anim = profiller.includes('animasyon')

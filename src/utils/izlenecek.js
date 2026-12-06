@@ -8,6 +8,7 @@ function izlenecekDokId(uid, tur, disId) {
 
 export async function izlenecekEkle(kullanici, { tur, disId, baslik, alt, posterUrl, toplamSayfa, durum }) {
   onbellegiTemizle('izlenecekler')
+  onbellegiTemizle('izlenenler')
   const id = izlenecekDokId(kullanici.uid, tur, disId)
   await setDoc(doc(db, 'izlenecekler', id), {
     kullaniciId: kullanici.uid,
@@ -25,6 +26,7 @@ export async function izlenecekEkle(kullanici, { tur, disId, baslik, alt, poster
 
 export async function izlenecekKaldir(uid, tur, disId) {
   onbellegiTemizle('izlenecekler')
+  onbellegiTemizle('izlenenler')
   await deleteDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)))
 }
 
@@ -35,6 +37,7 @@ export async function izlenecekKaldir(uid, tur, disId) {
 // değişiyor — ilerlemesini (mevcutSezon/mevcutBolum) de koruyoruz.
 export async function izlemeTamamlandiIsaretle(uid, tur, disId) {
   onbellegiTemizle('izlenecekler')
+  onbellegiTemizle('izlenenler')
   await updateDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)), {
     durum: 'tamamlandi',
     tamamlanmaTarihi: serverTimestamp(),
@@ -54,6 +57,7 @@ export function izlenecekDokIdOlustur(uid, tur, disId) {
 // (tüm kullanıcıların) o esere ait kapaksız kayıtlarını bulup dolduruyor.
 export async function izlenecekPosterleriniSenkronizeEt(tur, disId, posterUrl) {
   onbellegiTemizle('izlenecekler')
+  onbellegiTemizle('izlenenler')
   if (!posterUrl) return
   const q = query(collection(db, 'izlenecekler'), where('tur', '==', tur), where('disId', '==', disId))
   const snap = await getDocs(q)
@@ -77,6 +81,7 @@ export async function izlenecekGetir(uid, tur, disId) {
 // "İzleyeceklerim"den "Şu An Okuyorum/İzliyorum"a geçiş
 export async function okumayaBasla(uid, tur, disId, toplamSayfa) {
   onbellegiTemizle('izlenecekler')
+  onbellegiTemizle('izlenenler')
   await updateDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)), {
     durum: 'okunuyor',
     toplamSayfa: toplamSayfa || null,
@@ -91,6 +96,7 @@ export async function okumayaBasla(uid, tur, disId, toplamSayfa) {
 
 export async function ilerlemeGuncelle(uid, tur, disId, suankiSayfa) {
   onbellegiTemizle('izlenecekler')
+  onbellegiTemizle('izlenenler')
   await updateDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)), { suankiSayfa })
 }
 
@@ -104,6 +110,7 @@ export async function ilerlemeGuncelle(uid, tur, disId, suankiSayfa) {
 // tamamen ELLE güncelleniyor, otomatik değil.
 export async function dinlemeyeBasla(kullanici, tur, disId, { baslik, alt, posterUrl, toplamDakika }) {
   onbellegiTemizle('izlenecekler')
+  onbellegiTemizle('izlenenler')
   const id = izlenecekDokId(kullanici.uid, tur, disId)
   await setDoc(
     doc(db, 'izlenecekler', id),
@@ -134,6 +141,7 @@ export async function dinlemeyeBasla(kullanici, tur, disId, { baslik, alt, poste
 // ayrı bir veri taşıma betiğine gerek kalmadan.
 export async function dinlemeIlerlemeGuncelle(uid, tur, disId, suankiDakika) {
   onbellegiTemizle('izlenecekler')
+  onbellegiTemizle('izlenenler')
   await setDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)), { suankiDakika, eklemeTarihi: serverTimestamp() }, { merge: true })
 }
 
@@ -142,6 +150,7 @@ export async function dinlemeIlerlemeGuncelle(uid, tur, disId, suankiDakika) {
 // olduğun sezon bilgisi olmadan anlamsız (her sezonun bölüm sayısı farklı).
 export async function dizideIlerlemeGuncelle(uid, disId, mevcutSezon, mevcutBolum) {
   onbellegiTemizle('izlenecekler')
+  onbellegiTemizle('izlenenler')
   await updateDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, 'dizi', disId)), { mevcutSezon, mevcutBolum })
 }
 
@@ -152,6 +161,7 @@ export async function dizideIlerlemeGuncelle(uid, disId, mevcutSezon, mevcutBolu
 // düzeltebilsin diye ayrı bir fonksiyon.
 export async function baslangicTarihiniDuzelt(uid, tur, disId, yeniTarihISO) {
   onbellegiTemizle('izlenecekler')
+  onbellegiTemizle('izlenenler')
   await updateDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)), {
     baslangicTarihi: Timestamp.fromDate(new Date(yeniTarihISO)),
   })
@@ -163,6 +173,7 @@ export async function baslangicTarihiniDuzelt(uid, tur, disId, yeniTarihISO) {
 // sayılmaya başlar — geçmişe dönük yanlış bir ortalama vermektense budur).
 export async function baslangicTarihiTamamla(uid, tur, disId) {
   onbellegiTemizle('izlenecekler')
+  onbellegiTemizle('izlenenler')
   await updateDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)), { baslangicTarihi: serverTimestamp() })
 }
 
@@ -173,6 +184,7 @@ export async function baslangicTarihiTamamla(uid, tur, disId) {
 // kayıt hâlâ toplamSayfa'sızsa ve katalogda artık bir değer varsa, geriye dönük doldurur.
 export async function toplamSayfaTamamla(uid, tur, disId, toplamSayfa) {
   onbellegiTemizle('izlenecekler')
+  onbellegiTemizle('izlenenler')
   await updateDoc(doc(db, 'izlenecekler', izlenecekDokId(uid, tur, disId)), { toplamSayfa })
 }
 

@@ -571,9 +571,17 @@ export default function TopluluklarDetay() {
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 className="font-baslik text-lg text-murekkep">Gelecek Etkinlikler</h2>
           {uyeMi && topluluk.tur === 'Sinema' && (
+            <>
+            <Link to="/birlikte-ne-izlesek" className="shrink-0 whitespace-nowrap rounded-full bg-kagitKoyu px-3 py-1 font-govde text-xs text-murekkep ring-1 ring-cizgi">
+              🍿 Birlikte ne izlesek?
+            </Link>
             <Link to={`/topluluk/${id}/hafiza`} className="shrink-0 whitespace-nowrap rounded-full bg-kagitKoyu px-3 py-1 font-govde text-xs text-murekkep ring-1 ring-cizgi">
               📚 Kulüp Hafızası
             </Link>
+            <Link to={`/topluluk/${id}/kanon`} className="shrink-0 whitespace-nowrap rounded-full bg-kagitKoyu px-3 py-1 font-govde text-xs text-murekkep ring-1 ring-cizgi">
+              📜 Kanon Defteri
+            </Link>
+            </>
           )}
           {uyeMi && (
             <button

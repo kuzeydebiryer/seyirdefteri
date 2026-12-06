@@ -24,6 +24,7 @@ import { medyaDinle } from '../utils/incelemeMedya.js'
 import AltyaziAraci from '../components/AltyaziAraci.jsx'
 import { anNotlariniDinle } from '../utils/altyazi.js'
 import ToplantiOncesiPuan from '../components/ToplantiOncesiPuan.jsx'
+import FilmMakarasiIkon from '../components/FilmMakarasiIkon.jsx'
 
 // Bir film etkinliğinin "İnceleme Defteri": kulübün ortak yazı alanları (konu,
 // temalar, görsel dil…), kişisel notlar, puanlama ve A4 yazdırma şablonu.
@@ -348,7 +349,9 @@ export default function IncelemeDefteri() {
 
       {etkinlik.eserTmdbId && kunyeYuklendi && (
         <section className="mb-6">
-          <h2 className="mb-2 font-baslik text-lg text-murekkep">📊 Toplantı öncesi puanım</h2>
+          <h2 className="mb-2 flex items-center gap-2 font-baslik text-lg text-murekkep">
+            <FilmMakarasiIkon className="h-5 w-5 text-gise" /> Toplantı öncesi puanım
+          </h2>
           <ToplantiOncesiPuan etkinlik={etkinlik} kunye={kunye} kullanici={kullanici} />
         </section>
       )}

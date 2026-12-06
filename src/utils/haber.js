@@ -105,9 +105,9 @@ function gorunurMu(haber) {
 // diye tek bir "en yeni N" sorgusu çekilip öncelik client'ta uygulanıyor.
 export async function sonHaberleriGetir(limitSayisi = 7) {
   return onbellekli('haberler', `sonHaberleriGetir_${JSON.stringify([limitSayisi])}`, 15 * DAKIKA, async () => {
-    const q = query(collection(db, 'haberler'), orderBy('tarih', 'desc'), limit(limitSayisi * 3))
-    const snap = await getDocs(q)
-    const liste = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter(gorunurMu)
+    // Otomatik haber akışı günde ~36 onaysız taslak ekliyor; en yeni N belge hepsi taslak
+    // olabildiği için vitrin boş kalıyordu → yeterli onaylı haber bulunana kadar sayfa sayfa ilerle.
+    const liste = await gorunurHaberleriTopla([orderBy('tarih', 'desc')], limitSayisi * 3)
     liste.sort((a, b) => {
       const oneCikanFark = (b.oneCikan ? 1 : 0) - (a.oneCikan ? 1 : 0)
       if (oneCikanFark !== 0) return oneCikanFark
@@ -163,18 +163,40 @@ export async function onayBekleyenHaberleriGetir() {
 const HABER_SAYFA_BOYUTU = 20
 
 export async function haberSayfasiGetir(kategori, sonBelge = null) {
-  const kisitlar = []
-  if (kategori) kisitlar.push(where('kategori', '==', kategori))
-  kisitlar.push(orderBy('tarih', 'desc'))
-  if (sonBelge) kisitlar.push(startAfter(sonBelge))
-  kisitlar.push(limit(HABER_SAYFA_BOYUTU))
-
-  const snap = await getDocs(query(collection(db, 'haberler'), ...kisitlar))
-  return {
-    liste: snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter(gorunurMu),
-    sonBelge: snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null,
-    hepsiYuklendiMi: snap.docs.length < HABER_SAYFA_BOYUTU,
+  const temel = []
+  if (kategori) temel.push(where('kategori', '==', kategori))
+  temel.push(orderBy('tarih', 'desc'))
+  // Bir sayfa tamamen onaysız taslaklardan oluşursa (haber akışı) boş sayfa dönmesin:
+  // en az birkaç onaylı haber bulunana kadar (en çok 5 tur) sonraki sayfaya geç.
+  let liste = []
+  let son = sonBelge
+  let bitti = false
+  for (let tur = 0; tur < 5 && liste.length < HABER_SAYFA_BOYUTU / 2 && !bitti; tur++) {
+    const kisitlar = [...temel]
+    if (son) kisitlar.push(startAfter(son))
+    kisitlar.push(limit(HABER_SAYFA_BOYUTU))
+    const snap = await getDocs(query(collection(db, 'haberler'), ...kisitlar))
+    liste = liste.concat(snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter(gorunurMu))
+    if (snap.docs.length > 0) son = snap.docs[snap.docs.length - 1]
+    bitti = snap.docs.length < HABER_SAYFA_BOYUTU
   }
+  return { liste, sonBelge: son, hepsiYuklendiMi: bitti }
+}
+
+// Onaylı haberleri sayfa sayfa toplar (onaysız taslaklar aradan çıkarılır).
+async function gorunurHaberleriTopla(kosullar, adet, sayfaBoyutu = 40, enCokTur = 5) {
+  let liste = []
+  let son = null
+  for (let tur = 0; tur < enCokTur && liste.length < adet; tur++) {
+    const k = [...kosullar]
+    if (son) k.push(startAfter(son))
+    k.push(limit(sayfaBoyutu))
+    const snap = await getDocs(query(collection(db, 'haberler'), ...k))
+    liste = liste.concat(snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter(gorunurMu))
+    if (snap.docs.length < sayfaBoyutu) break
+    son = snap.docs[snap.docs.length - 1]
+  }
+  return liste
 }
 
 // Haber detay sayfasındaki "İlgili Haberler" şeridi için — aynı kategoriden,

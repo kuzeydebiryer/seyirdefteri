@@ -1,4 +1,5 @@
 import OlcutRadari from './OlcutRadari.jsx'
+import FilmMakarasiIkon from './FilmMakarasiIkon.jsx'
 import { kulupOlcutIstatistigi, olcutAdi, olcutleriKur } from '../data/puanOlcutleri.js'
 
 // 📊 Kulübün ölçüt profili (sabit koyu palet): kulüp ortalaması ile benim profilim üst üste,
@@ -11,7 +12,7 @@ export default function KulupOlcutProfili({ puanlar, benimUid, turler, onAnketeD
   if (olcutlu.length === 0) {
     return (
       <p className="text-[11px] text-[#b9b2a3]">
-        Henüz ölçütlü puan veren yok. Film sayfasındaki “📊 Ölçütlü puanla” ya da İnceleme Defteri’ndeki “Toplantı öncesi puanım” ile eklenir.
+        Henüz ölçütlü puan veren yok. Film sayfasındaki “🎞️ Ölçütlü puanla” ya da İnceleme Defteri’ndeki “Toplantı öncesi puanım” ile eklenir.
       </p>
     )
   }
@@ -26,7 +27,11 @@ export default function KulupOlcutProfili({ puanlar, benimUid, turler, onAnketeD
 
   return (
     <div className="rounded-sm p-3" style={{ background: '#14141f' }}>
-      {baslik && <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#ffd84d]">📊 Ölçüt profili</p>}
+      {baslik && (
+        <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#ffd84d]">
+          <FilmMakarasiIkon className="h-4 w-4" /> Ölçüt profili
+        </p>
+      )}
       <div className="flex justify-center">
         <OlcutRadari eksenler={eksenler} seriler={seriler} koyu boyut={270} />
       </div>

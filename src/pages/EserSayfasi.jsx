@@ -62,6 +62,8 @@ import { eserYorumlariGetir, eserYorumEkle, yorumSil, yorumBegenDegistir, yorumD
 import AlintiKarti from '../components/AlintiKarti.jsx'
 import EserKarti from '../components/EserKarti.jsx'
 import OlcutluPuanFormu from '../components/OlcutluPuanFormu.jsx'
+import OlcutKarnesi from '../components/OlcutKarnesi.jsx'
+import FilmMakarasiIkon from '../components/FilmMakarasiIkon.jsx'
 
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY
 const TMDB_POSTER = 'https://image.tmdb.org/t/p/w500'
@@ -124,6 +126,7 @@ export default function EserSayfasi({ tur }) {
     ortalamaPuan,
     puanSayisi,
     kullanicininPuani,
+    olcutluPuanlar,
     yenidenYukle: puanlariYenidenYukle,
   } = useEserGonderileri(tur, id)
   const { incelemeler, yukleniyor: incelemelerYukleniyor } = useKitapIncelemeleri(tur === 'kitap' ? id : null)
@@ -1778,39 +1781,57 @@ export default function EserSayfasi({ tur }) {
           )}
 
           <KisiListesi kisiler={heroAktifMi ? null : detay.yonetmenler} etiket={tur === 'dizi' ? 'Yaratıcı' : 'Yönetmen'} />
-          {tur === 'sinema' && <KisiListesi kisiler={detay.senaristler} etiket="Senarist" />}
-          {tur === 'sinema' && <KisiListesi kisiler={detay.bestekarlar} etiket="Müzik" />}
-          {(detay.ulkeler?.length > 0 || detay.diller?.length > 0) && (tur === 'sinema' || tur === 'dizi') && (
-            <p className="mt-1 text-xs text-kraft">
-              {detay.ulkeler?.length > 0 && (
-                <>
-                  🌍{' '}
-                  {detay.ulkeler.map((u, i) => (
-                    <span key={u.kod}>
-                      <Link to={`/kesfet-filtre/${tur}?ulke=${u.kod}&ad=${encodeURIComponent(u.ad)}`} className="hover:text-deniz hover:underline">
-                        {u.ad}
-                      </Link>
-                      {i < detay.ulkeler.length - 1 && ', '}
-                    </span>
-                  ))}
-                </>
+          {(tur === 'sinema' || tur === 'dizi') &&
+            (detay.senaristler?.length > 0 || detay.bestekarlar?.length > 0 || detay.ulkeler?.length > 0 || detay.diller?.length > 0) && (
+              <details className="group mt-1">
+                <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-[11px] text-kraft hover:text-deniz [&::-webkit-details-marker]:hidden">
+                  <span className="inline-block transition-transform group-open:rotate-90">▸</span> Künye
+                  <span className="opacity-70">
+                    ({[
+                      tur === 'sinema' && detay.senaristler?.length > 0 && 'senarist',
+                      tur === 'sinema' && detay.bestekarlar?.length > 0 && 'müzik',
+                      detay.ulkeler?.length > 0 && 'ülke',
+                      detay.diller?.length > 0 && 'dil',
+                    ]
+                      .filter(Boolean)
+                      .join(', ')})
+                  </span>
+                </summary>
+              {tur === 'sinema' && <KisiListesi kisiler={detay.senaristler} etiket="Senarist" />}
+              {tur === 'sinema' && <KisiListesi kisiler={detay.bestekarlar} etiket="Müzik" />}
+              {(detay.ulkeler?.length > 0 || detay.diller?.length > 0) && (tur === 'sinema' || tur === 'dizi') && (
+                <p className="mt-1 text-xs text-kraft">
+                  {detay.ulkeler?.length > 0 && (
+                    <>
+                      🌍{' '}
+                      {detay.ulkeler.map((u, i) => (
+                        <span key={u.kod}>
+                          <Link to={`/kesfet-filtre/${tur}?ulke=${u.kod}&ad=${encodeURIComponent(u.ad)}`} className="hover:text-deniz hover:underline">
+                            {u.ad}
+                          </Link>
+                          {i < detay.ulkeler.length - 1 && ', '}
+                        </span>
+                      ))}
+                    </>
+                  )}
+                  {detay.ulkeler?.length > 0 && detay.diller?.length > 0 && '  ·  '}
+                  {detay.diller?.length > 0 && (
+                    <>
+                      🗣️{' '}
+                      {detay.diller.map((d, i) => (
+                        <span key={d.kod}>
+                          <Link to={`/kesfet-filtre/${tur}?dil=${d.kod}&ad=${encodeURIComponent(d.ad)}`} className="hover:text-deniz hover:underline">
+                            {d.ad}
+                          </Link>
+                          {i < detay.diller.length - 1 && ', '}
+                        </span>
+                      ))}
+                    </>
+                  )}
+                </p>
               )}
-              {detay.ulkeler?.length > 0 && detay.diller?.length > 0 && '  ·  '}
-              {detay.diller?.length > 0 && (
-                <>
-                  🗣️{' '}
-                  {detay.diller.map((d, i) => (
-                    <span key={d.kod}>
-                      <Link to={`/kesfet-filtre/${tur}?dil=${d.kod}&ad=${encodeURIComponent(d.ad)}`} className="hover:text-deniz hover:underline">
-                        {d.ad}
-                      </Link>
-                      {i < detay.diller.length - 1 && ', '}
-                    </span>
-                  ))}
-                </>
-              )}
-            </p>
-          )}
+              </details>
+            )}
 
           {tur === 'kitap' && kullanici && !duzenleModuAcik && (
             <button onClick={duzenlemeyiAc} className="mt-2 text-[11px] text-kraft hover:text-deniz hover:underline">
@@ -2274,9 +2295,10 @@ export default function EserSayfasi({ tur }) {
               <button
                 type="button"
                 onClick={() => setOlcutAcik((a) => !a)}
-                className="rounded-sm bg-kagitKoyu px-3 py-1 font-govde text-xs text-murekkep ring-1 ring-cizgi hover:text-deniz"
+                className="inline-flex items-center gap-1.5 rounded-sm bg-kagitKoyu px-3 py-1 font-govde text-xs text-murekkep ring-1 ring-cizgi hover:text-deniz"
               >
-                📊 {olcutAcik ? 'Ölçütlü puanı gizle' : 'Ölçütlü puanla'}
+                <FilmMakarasiIkon className="h-4 w-4 text-gise" />
+                {olcutAcik ? 'Ölçütlü puanı gizle' : 'Ölçütlü puanla'}
               </button>
               {olcutAcik && (
                 <div className="mt-2 max-w-xl">
@@ -2287,9 +2309,18 @@ export default function EserSayfasi({ tur }) {
                     meta={{ baslik: detay.baslik, alt: detay.alt, posterUrl: detay.posterUrl, yil: detay.yil, turler: detay.turler || '' }}
                     kullanici={kullanici}
                     genelPuan={kullanicininPuani}
+                    onKaydedildi={() => puanlariYenidenYukle()}
                   />
                 </div>
               )}
+              <div className="mt-3 max-w-3xl">
+                <OlcutKarnesi
+                  olcutluPuanlar={olcutluPuanlar}
+                  benimUid={kullanici.uid}
+                  turler={detay.turler || ''}
+                  onPuanlaTikla={() => setOlcutAcik(true)}
+                />
+              </div>
             </div>
           )}
           {kullanici && (tur === 'sinema' || tur === 'dizi' || tur === 'kitap') && (

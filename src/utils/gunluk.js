@@ -19,6 +19,7 @@ export async function gunlukKaydiEkle(
   { tur, disId, baslik, alt, posterUrl, yil, izlemeTarihiISO, puan, tekrarMi, not: notMetni, olayTuru, profil }
 ) {
   onbellegiTemizle('takipAkisi')
+  onbellegiTemizle('izlenenler')
   await addDoc(collection(db, 'gunlukKayitlari'), {
     kullaniciId: kullanici.uid,
     kullaniciAdi: gorunenAdGetir(profil, kullanici.displayName),
@@ -42,6 +43,7 @@ export async function gunlukKaydiEkle(
 
 export async function gunlukKaydiGuncelle(kayitId, { izlemeTarihiISO, puan, tekrarMi, not: notMetni }) {
   onbellegiTemizle('takipAkisi')
+  onbellegiTemizle('izlenenler')
   await updateDoc(doc(db, 'gunlukKayitlari', kayitId), {
     ...(izlemeTarihiISO ? { izlemeTarihi: Timestamp.fromDate(new Date(izlemeTarihiISO)) } : {}),
     ...(puan !== undefined ? { puan } : {}),
@@ -52,6 +54,7 @@ export async function gunlukKaydiGuncelle(kayitId, { izlemeTarihiISO, puan, tekr
 
 export async function gunlukKaydiSil(kayitId) {
   onbellegiTemizle('takipAkisi')
+  onbellegiTemizle('izlenenler')
   await deleteDoc(doc(db, 'gunlukKayitlari', kayitId))
 }
 
@@ -68,6 +71,7 @@ export async function gunlukKaydiSil(kayitId) {
 // olabilir) mükerrer sayılmalı, sadece aynı puanlı tam kopyalar değil.
 export async function mukerrerGunlukKayitlariniTemizle(uid) {
   onbellegiTemizle('takipAkisi')
+  onbellegiTemizle('izlenenler')
   const q = query(collection(db, 'gunlukKayitlari'), where('kullaniciId', '==', uid))
   const snap = await getDocs(q)
   const hepsi = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
@@ -190,6 +194,7 @@ export async function kullanicininSonKaydiGetir(uid, tur, disId) {
 // sistemiyle (bkz. utils/begeni.js) aynı desen, sadece hedef koleksiyon farklı.
 export async function gunlukBegenDegistir(kayitId, uid, suAnBegeniyorMu) {
   onbellegiTemizle('takipAkisi')
+  onbellegiTemizle('izlenenler')
   await updateDoc(doc(db, 'gunlukKayitlari', kayitId), {
     begenenler: suAnBegeniyorMu ? arrayRemove(uid) : arrayUnion(uid),
   })

@@ -53,7 +53,20 @@ export function useEserGonderileri(tur, disId) {
         const dpQ = query(collection(db, 'eserPuanlari'), where('tur', '==', tur), where('disId', '==', deger))
         const dpSnap = await getDocs(dpQ)
         if (iptal) return
-        setDogrudanPuanlar(dpSnap.docs.map((d) => ({ uid: d.data().kullaniciId, puan: d.data().puan })))
+        // Ölçütlü puan alanları da alınır (Ölçüt Karnesi) — aynı sorgu, ek okuma yok.
+        setDogrudanPuanlar(
+          dpSnap.docs.map((d) => {
+            const v = d.data()
+            return {
+              uid: v.kullaniciId,
+              puan: v.puan,
+              olcutler: v.olcutler || null,
+              olcutYorum: v.olcutYorum || '',
+              olcutSpoiler: !!v.olcutSpoiler,
+              olcutTarihi: v.olcutTarihi || null,
+            }
+          })
+        )
       } catch (e) {
         console.error('useEserGonderileri (doğrudan eser puanları) hata:', e.code, e.message, e)
       }
@@ -89,6 +102,9 @@ export function useEserGonderileri(tur, disId) {
     yukleniyor,
     ortalamaPuan,
     puanSayisi: puanlar.length,
+    olcutluPuanlar: dogrudanPuanlar
+      .filter((p) => p.olcutler && Object.keys(p.olcutler).length > 0)
+      .map((p) => ({ ...p, kullaniciId: p.uid })),
     kullanicininPuani,
     yenidenYukle: () => setYenile((n) => n + 1),
   }

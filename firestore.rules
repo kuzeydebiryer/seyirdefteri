@@ -1071,6 +1071,33 @@ service cloud.firestore {
     }
 
     // Tartışma etkinlikleri ("bu film/kitap hakkında konuşalım")
+    // 📜 Kanon Defteri (v340) — belge kimliği {toplulukId}_{yil}_{uid}; yalnızca o topluluğun üyesi,
+    // yalnızca kendi kanonunu yazar. En çok 10 film.
+    match /kanonlar/{kanonId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.resource.data.kullaniciId == request.auth.uid
+        && kanonId == request.resource.data.toplulukId + '_' + string(request.resource.data.yil) + '_' + request.auth.uid
+        && exists(/databases/$(database)/documents/topluluklar/$(request.resource.data.toplulukId)/uyeler/$(request.auth.uid))
+        && request.resource.data.keys().hasOnly(['toplulukId', 'yil', 'kullaniciId', 'ad', 'filmler', 'guncelleme'])
+        && request.resource.data.yil is int
+        && request.resource.data.filmler is list
+        && request.resource.data.filmler.size() <= 10;
+      allow delete: if request.auth != null && resource.data.kullaniciId == request.auth.uid;
+    }
+    // Başkasının kanonundaki filme bırakılan kısa not — kimlik {kanonId}_{tmdbId}_{yazarUid}
+    match /kanonNotlari/{notId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.resource.data.yazarId == request.auth.uid
+        && notId == request.resource.data.kanonId + '_' + string(request.resource.data.tmdbId) + '_' + request.auth.uid
+        && exists(/databases/$(database)/documents/topluluklar/$(request.resource.data.toplulukId)/uyeler/$(request.auth.uid))
+        && request.resource.data.keys().hasOnly(['toplulukId', 'yil', 'kanonId', 'tmdbId', 'yazarId', 'yazarAdi', 'not', 'zaman'])
+        && request.resource.data.not is string
+        && request.resource.data.not.size() <= 280;
+      allow delete: if request.auth != null && resource.data.yazarId == request.auth.uid;
+    }
+
     match /tartismaEtkinlikleri/{etkinlikId} {
       allow read: if true;
       allow create: if request.auth != null && request.resource.data.olusturanId == request.auth.uid;

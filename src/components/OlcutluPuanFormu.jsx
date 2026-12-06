@@ -5,7 +5,7 @@ import { olcutleriKur, olcutOrtalamasi, oneCikanOlcutler, turProfilleri, TUR_PRO
 import { eserOlcutPuanla, eserPuaniGetir } from '../utils/eserPuani.js'
 
 // 📊 Ölçütlü puan formu (mobil öncelikli). Film/dizi sayfasında ve İnceleme Defteri'nde kullanılır.
-// Ölçütler filmin türüne göre kurulur (en çok 12); hepsi isteğe bağlı, boş = "uygulanmaz".
+// Ölçütler filmin türüne göre kurulur (en çok 13); hepsi isteğe bağlı, boş = "uygulanmaz".
 // Genel puan (yıldızlar) ayrı kalır; burada yalnızca gösterilir ve farkı yazılır.
 // onKaydedildi({ olcutler, olcutOrtalamasi }) — defter, toplantı öncesi puanı ayrıca saklamak için kullanır.
 const RENK_BEN = '#B8452F'

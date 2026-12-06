@@ -10,6 +10,7 @@ import { eserIstatistikGuncelle, eserIstatistiktenPuanCikar } from './eserIstati
 export async function eserPuanla(tur, disId, puan, kullanici, { baslik, alt, posterUrl, yil, turler } = {}) {
   onbellegiTemizle('kulupPuanlari')
   onbellegiTemizle('eserPuanlarim')
+  onbellegiTemizle('izlenenler')
   const disIdNormal = tur === 'kitap' ? disId : Number(disId)
   const id = `${tur}_${disIdNormal}_${kullanici.uid}`
   const ref = doc(db, 'eserPuanlari', id)
@@ -75,6 +76,7 @@ export async function eserPuanindaGunlukVarIsaretle(tur, disId, uid) {
 export async function eserPuaniniKaldir(tur, disId, uid) {
   onbellegiTemizle('kulupPuanlari')
   onbellegiTemizle('eserPuanlarim')
+  onbellegiTemizle('izlenenler')
   const disIdNormal = tur === 'kitap' ? disId : Number(disId)
   const ref = doc(db, 'eserPuanlari', `${tur}_${disIdNormal}_${uid}`)
   const snap = await getDoc(ref)
@@ -91,6 +93,7 @@ export async function eserPuaniniKaldir(tur, disId, uid) {
 export async function eserOlcutPuanla(tur, disId, uid, { olcutler, yorum = '', spoiler = false, meta = {} }) {
   onbellegiTemizle('kulupPuanlari')
   onbellegiTemizle('eserPuanlarim')
+  onbellegiTemizle('izlenenler')
   const disIdNormal = tur === 'kitap' ? disId : Number(disId)
   const ref = doc(db, 'eserPuanlari', `${tur}_${disIdNormal}_${uid}`)
   const temiz = {}
