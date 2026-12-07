@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ilhamlariGetir } from '../utils/ilhamPanosu.js'
@@ -27,7 +28,7 @@ export default function IlhamPanosuOnizleme({ kategori }) {
   return (
     <div className="mb-10">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-baslik text-lg text-murekkep">📌 Seyir Panosu</h2>
+        <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="storyboard" className="h-5 w-5 text-gise" /> Seyir Panosu</h2>
         <Link to={`/seyir-panosu?kategori=${kategori}`} className="shrink-0 whitespace-nowrap text-sm text-kraft hover:text-deniz">
           Tümünü Gör ›
         </Link>

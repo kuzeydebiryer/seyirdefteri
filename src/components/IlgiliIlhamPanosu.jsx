@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { ilhamlariEserIcinGetir, ilhamEkle } from '../utils/ilhamPanosu.js'
@@ -64,7 +65,7 @@ export default function IlgiliIlhamPanosu({ tur, disId, baslik, posterUrl, kateg
   return (
     <div className="mt-6">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="font-baslik text-lg text-murekkep">📌 Seyir Panosu</h2>
+        <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="storyboard" className="h-5 w-5 text-gise" /> Seyir Panosu</h2>
         {kullanici && (
           <button onClick={() => setFormAcik((a) => !a)} className="text-xs text-deniz hover:underline">
             {formAcik ? 'Vazgeç' : '+ Sosyal Medya Paylaşımı Ekle'}

@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { etkinlikleriGetir } from '../utils/etkinlikIo.js'
@@ -49,7 +50,7 @@ function EtkinlikKarti({ e, oneCikanSayisi, oneCikanMi, onOneCikar }) {
           {e.gorselUrl ? (
             <img src={e.gorselUrl} alt={e.baslik} className="h-32 w-full object-cover" />
           ) : (
-            <div className="flex h-32 w-full items-center justify-center bg-kagitKoyu text-2xl">🎟️</div>
+            <div className="flex h-32 w-full items-center justify-center bg-kagitKoyu text-2xl"><SinemaIkon ad="bilet" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
           )}
           {e.kategori && (
             <span className="absolute left-2 top-2 rounded-sm bg-murekkep/90 px-2 py-1 text-[10px] font-medium text-kagit">
@@ -125,7 +126,7 @@ export default function EtkinlikleriKesfet({ oneCikanSayisi, onOneCikanDegisti }
         onClick={() => setAcik((a) => !a)}
         className="mb-3 flex w-full items-center justify-between rounded-sm bg-kagitKoyu px-4 py-2 text-left ring-1 ring-cizgi"
       >
-        <span className="font-baslik text-lg text-murekkep">📅 Tüm Yaklaşan Etkinlikleri Gör</span>
+        <span className="font-baslik text-lg text-murekkep"><SinemaIkon ad="takvim" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Tüm Yaklaşan Etkinlikleri Gör</span>
         <span className="text-xs text-kraft">{acik ? '▲ Gizle' : '▼ Göster'}</span>
       </button>
 

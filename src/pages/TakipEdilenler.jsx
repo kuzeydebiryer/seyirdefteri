@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { takipEdilenProfilleriGetir } from '../hooks/useTakip.js'
@@ -18,7 +19,7 @@ export default function TakipEdilenler() {
       <Link to={`/profil/${uid}`} className="text-xs text-kraft hover:text-deniz">
         ← Profile Dön
       </Link>
-      <h1 className="mt-1 mb-6 font-baslik text-2xl text-murekkep">🔗 Takip Ettikleri</h1>
+      <h1 className="flex items-center gap-2 mt-1 mb-6 font-baslik text-2xl text-murekkep"><SinemaIkon ad="seyirciler" className="h-7 w-7 text-gise" /> Takip Ettikleri</h1>
 
       {liste === null && <p className="text-sm text-kraft">Yükleniyor...</p>}
       {liste !== null && liste.length === 0 && <p className="text-sm text-kraft">Henüz kimseyi takip etmiyor.</p>}

@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { oneCikanlariGetir, etkinligiKaldir } from '../utils/etkinlikOneCikan.js'
@@ -50,7 +51,7 @@ export default function EtkinlikOneCikanlar({ yenidenYukle, onSayiDegisti }) {
             {e.gorselUrl ? (
               <img src={e.gorselUrl} alt={e.baslik} className="h-36 w-full object-cover" />
             ) : (
-              <div className="flex h-36 w-full items-center justify-center bg-kagitKoyu text-3xl">🎟️</div>
+              <div className="flex h-36 w-full items-center justify-center bg-kagitKoyu text-3xl"><SinemaIkon ad="bilet" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
             )}
             {e.kategori && (
               <span className="absolute left-2 top-2 rounded-sm bg-murekkep/90 px-2 py-1 text-[10px] font-medium text-kagit">

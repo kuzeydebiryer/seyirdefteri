@@ -29,6 +29,7 @@ import { oduluYolculuguFilmleriGetir } from '../utils/oscar.js'
 import { filmIzlemeYeriGetir } from '../utils/izlemeYeri.js'
 import { esZamanliIsle } from '../utils/letterboxdCsv.js'
 import { platformRengiGetir } from '../utils/platformlar.js'
+import SinemaIkon from '../components/SinemaIkon.jsx'
 
 // "Oscar Yolculuğu Filmleri" rozetlerinin rengi — bkz. izlemeYeri.js'teki
 // `tur` alanı: tanıdık bir platformdaysa o platformun kendi tematik rengi
@@ -435,7 +436,7 @@ export default function TopluluklarDetay() {
           {topluluk.aciklama && <p className="mt-2 text-sm text-murekkep">{topluluk.aciklama}</p>}
           {topluluk.kurallar && (
             <div className="mt-3 rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
-              <p className="mb-1 text-[11px] uppercase tracking-widest text-gise">📌 Kulüp Künyesi</p>
+              <p className="mb-1 text-[11px] uppercase tracking-widest text-gise"><SinemaIkon ad="storyboard" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kulüp Künyesi</p>
               <p className="whitespace-pre-wrap text-xs text-murekkep">{topluluk.kurallar}</p>
             </div>
           )}
@@ -502,7 +503,7 @@ export default function TopluluklarDetay() {
               </div>
               <label className="flex items-center gap-2 text-xs text-murekkep">
                 <input type="checkbox" checked={dGizli} onChange={(e) => setDGizli(e.target.checked)} />
-                🔒 Kapalı topluluk — katılım isteği onayımdan geçsin
+                <SinemaIkon ad="kilit" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kapalı topluluk — katılım isteği onayımdan geçsin
               </label>
               <button
                 type="submit"
@@ -584,13 +585,13 @@ export default function TopluluklarDetay() {
           {uyeMi && topluluk.tur === 'Sinema' && (
             <>
             <Link to="/birlikte-ne-izlesek" className="shrink-0 whitespace-nowrap rounded-full bg-kagitKoyu px-3 py-1 font-govde text-xs text-murekkep ring-1 ring-cizgi">
-              🍿 Birlikte ne izlesek?
+              <SinemaIkon ad="koltuklar" className="-mt-0.5 mr-1 h-3.5 w-3.5" />Birlikte ne izlesek?
             </Link>
             <Link to={`/topluluk/${id}/hafiza`} className="shrink-0 whitespace-nowrap rounded-full bg-kagitKoyu px-3 py-1 font-govde text-xs text-murekkep ring-1 ring-cizgi">
-              📚 Kulüp Hafızası
+              <SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kulüp Hafızası
             </Link>
             <Link to={`/topluluk/${id}/sinematek`} className="shrink-0 whitespace-nowrap rounded-full bg-kagitKoyu px-3 py-1 font-govde text-xs text-murekkep ring-1 ring-cizgi">
-              🎞️ Sinematek
+              <SinemaIkon ad="projektor" className="-mt-0.5 mr-1 h-3.5 w-3.5" />Sinematek
             </Link>
             </>
           )}
@@ -825,7 +826,7 @@ export default function TopluluklarDetay() {
       {topluluk.tur === 'Sinema' && oduluYolculuguFilmleri.length > 0 && (
         <>
           <div className="mb-8">
-            <h2 className="font-baslik text-lg text-murekkep mb-1">🏆 Oscar Yolculuğu Filmleri</h2>
+            <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep mb-1"><SinemaIkon ad="defne" className="h-5 w-5 text-gise" /> Oscar Yolculuğu Filmleri</h2>
             {oduluYolculuguSezonu?.ad && <p className="mb-3 text-xs text-kraft">{oduluYolculuguSezonu.ad}</p>}
             <div className="grid grid-cols-3 gap-4 sm:grid-cols-6">
               {oduluYolculuguFilmleri.map((f) => {

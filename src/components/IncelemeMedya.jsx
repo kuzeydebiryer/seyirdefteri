@@ -1,3 +1,4 @@
+import SinemaIkon, { SimgeliMetin } from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import GorselYukleButonu from './GorselYukleButonu.jsx'
 import MedyaGomulusu from './MedyaGomulusu.jsx'
@@ -292,7 +293,7 @@ export default function IncelemeMedya({ etkinlik, kullanici, adim, kayitlar, kun
 
   return (
     <div>
-      <h2 className="mb-1 mt-6 font-baslik text-lg text-murekkep">🎞️ Medya Kutusu</h2>
+      <h2 className="flex items-center gap-2 mb-1 mt-6 font-baslik text-lg text-murekkep"><SinemaIkon ad="serit" className="h-5 w-5 text-gise" /> Medya Kutusu</h2>
       <p className="mb-3 text-xs text-kraft">Filmden kareler, kesitler, müzik ve paylaşımlar. Eklediğin kareler ve videolar Tartışma Modu'nda ve Kulüp Özeti'nde de görünür.</p>
 
       <div className="mb-3 flex flex-wrap gap-1">
@@ -302,7 +303,7 @@ export default function IncelemeMedya({ etkinlik, kullanici, adim, kayitlar, kun
             onClick={() => setSekme(s.id)}
             className={`rounded-full px-3 py-1 font-govde text-xs ${sekme === s.id ? 'bg-murekkep text-kagit' : 'bg-kagitKoyu text-murekkep ring-1 ring-cizgi'}`}
           >
-            {s.etiket}
+            <SimgeliMetin metin={s.etiket} />
             {sayi(s.id) > 0 && <span className="ml-1 opacity-70">({sayi(s.id)})</span>}
           </button>
         ))}
@@ -458,7 +459,7 @@ export default function IncelemeMedya({ etkinlik, kullanici, adim, kayitlar, kun
       {buyuk && (
         <div className="fixed inset-0 z-[90] flex cursor-zoom-out flex-col items-center justify-center bg-black/90 p-4" onClick={() => setBuyuk(null)}>
           <img src={buyuk.url} alt={buyuk.baslik || ''} className="max-h-[85vh] max-w-full object-contain" />
-          {buyuk.baslik && <p className="mt-2 text-sm text-white">{buyuk.baslik}</p>}
+          {buyuk.baslik && <p className="mt-2 text-sm text-white"><SimgeliMetin metin={buyuk.baslik} /></p>}
         </div>
       )}
     </div>

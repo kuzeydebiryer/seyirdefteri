@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -111,7 +112,7 @@ export default function YazarSayfasi() {
             {k.posterUrl ? (
               <img src={k.posterUrl} alt={k.baslik} className="h-20 w-14 shrink-0 rounded-sm object-cover ring-1 ring-cizgi" />
             ) : (
-              <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded-sm bg-kagit text-lg ring-1 ring-cizgi">📖</div>
+              <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded-sm bg-kagit text-lg ring-1 ring-cizgi"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
             )}
             <div className="min-w-0 flex-1">
               <button

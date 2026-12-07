@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { doc, getDoc } from 'firebase/firestore'
@@ -125,12 +126,12 @@ function SahneBolumu({ kullanici, adim, kayitlar, onKaydet }) {
 
   return (
     <div>
-      <h2 className="mb-1 mt-6 font-baslik text-lg text-murekkep">🎞️ Yakın Okuma: Bir Sahne</h2>
+      <h2 className="flex items-center gap-2 mb-1 mt-6 font-baslik text-lg text-murekkep"><SinemaIkon ad="secim" className="h-5 w-5 text-gise" /> Yakın Okuma: Bir Sahne</h2>
       <p className="mb-3 text-xs text-kraft">
         Sahne seç → ne gördüğünü tarif et → etkisini yorumla → başka okuma var mı diye sor. Hepsini doldurmak gerekmiyor: bir sahne ve bir soru yeter.
       </p>
       <div className="overflow-hidden rounded-sm bg-kagitKoyu ring-2 ring-gise">
-        <div className="bg-murekkep px-3 py-1.5 font-baslik text-sm text-kagit">✍️ {adim} — senin sahne notun</div>
+        <div className="bg-murekkep px-3 py-1.5 font-baslik text-sm text-kagit"><SinemaIkon ad="kalem" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{adim} — senin sahne notun</div>
         <div className="grid gap-3 p-3 md:grid-cols-2">
           {SAHNE_ALANLARI.map((a) => (
             <div key={a.id} className={a.id === 'sahne' || a.id === 'soru' ? 'md:col-span-2' : ''}>
@@ -307,14 +308,14 @@ export default function IncelemeDefteri() {
             <img src={etkinlik.eserPosterUrl} alt={etkinlik.eserBaslik} className="h-40 w-[6.7rem] shrink-0 rounded-sm object-cover ring-2 ring-yellow-400/70" />
           )}
           <div className="min-w-0 text-white">
-            <p className="text-[10px] uppercase tracking-[0.25em] text-yellow-300">🎬 İnceleme Defteri</p>
+            <p className="text-[10px] uppercase tracking-[0.25em] text-yellow-300"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />İnceleme Defteri</p>
             <h1 className="font-baslik text-2xl leading-tight">{etkinlik.eserBaslik}</h1>
             <p className="mt-1 text-xs text-yellow-200/90">
               {[etkinlik.eserYil, kunye?.sureDk && `${kunye.sureDk} dk`, kunye?.turler?.join(', ')].filter(Boolean).join(' · ')}
             </p>
             {kunye?.yonetmenler?.length > 0 && <p className="mt-1 text-xs">Yönetmen: {kunye.yonetmenler.join(', ')}</p>}
             {kunye?.oyuncular?.length > 0 && <p className="text-xs text-white/80">Oyuncular: {kunye.oyuncular.join(', ')}</p>}
-            {tarih && <p className="mt-1 text-[11px] text-white/70">📅 {tarih}</p>}
+            {tarih && <p className="mt-1 text-[11px] text-white/70"><SinemaIkon ad="takvim" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{tarih}</p>}
           </div>
         </div>
         <div className="h-2" style={{ background: 'repeating-linear-gradient(90deg,transparent 0 8px,rgba(245,240,225,.85) 8px 16px)' }} />
@@ -322,26 +323,26 @@ export default function IncelemeDefteri() {
 
       <div className="mt-3 flex flex-wrap gap-2">
         <button onClick={tartismayiAc} className="rounded-full bg-murekkep px-4 py-1.5 font-govde text-xs text-kagit">
-          🎤 Tartışma Modu (Zoom)
+          <SinemaIkon ad="icSes" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Tartışma Modu (Zoom)
         </button>
         {etkinlik.topluluklId && (
           <Link to={`/toplanti/${etkinlik.id}`} className="rounded-full px-4 py-1.5 font-govde text-xs font-bold text-[#0b0b10]" style={{ background: '#C9A227' }}>
-            🎬 Sinema Odası
+            <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Sinema Odası
           </Link>
         )}
         {etkinlik.zoomLinki && (
           <a href={etkinlik.zoomLinki} target="_blank" rel="noreferrer" className="rounded-full bg-deniz px-4 py-1.5 font-govde text-xs text-kagit">
-            🔗 Toplantıya Katıl
+            <SinemaIkon ad="baglanti" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Toplantıya Katıl
           </a>
         )}
         <Link to={`/inceleme/${etkinlik.id}/ozet`} className="rounded-full bg-kagitKoyu px-4 py-1.5 font-govde text-xs text-murekkep ring-1 ring-cizgi">
-          📄 Kulüp Özeti
+          <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kulüp Özeti
         </Link>
         <button onClick={() => yazdir('bos')} className="rounded-full bg-gise px-4 py-1.5 font-govde text-xs text-kagit">
-          🖨️ Boş Şablonu Yazdır
+          <SinemaIkon ad="yazici" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Boş Şablonu Yazdır
         </button>
         <button onClick={() => yazdir('dolu')} className="rounded-full bg-kagitKoyu px-4 py-1.5 font-govde text-xs text-murekkep ring-1 ring-cizgi">
-          🖨️ Yazılanlarla Yazdır
+          <SinemaIkon ad="yazici" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Yazılanlarla Yazdır
         </button>
       </div>
 
@@ -361,7 +362,7 @@ export default function IncelemeDefteri() {
       <AltyaziAraci etkinlik={etkinlik} kullanici={kullanici} adim={adim} anNotlari={anNotlari} medya={medya} />
 
       {/* Ortak bölümler */}
-      <h2 className="mb-2 mt-6 font-baslik text-lg text-murekkep">📓 Ortak Defter</h2>
+      <h2 className="flex items-center gap-2 mb-2 mt-6 font-baslik text-lg text-murekkep"><SinemaIkon ad="senaryo" className="h-5 w-5 text-gise" /> Ortak Defter</h2>
       <p className="mb-3 text-xs text-kraft">
         Kutudan çıkınca otomatik kaydedilir. Kulüp üyelerinin hepsi görür ve düzenleyebilir; iki kişi aynı bölüme yazarsa metinler birleştirilir, kimse kimsenin yazısını ezmez.
       </p>
@@ -372,10 +373,10 @@ export default function IncelemeDefteri() {
       </div>
 
       {/* Kişisel notlar */}
-      <h2 className="mb-2 mt-6 font-baslik text-lg text-murekkep">✍️ Kişisel Notlarım</h2>
+      <h2 className="flex items-center gap-2 mb-2 mt-6 font-baslik text-lg text-murekkep"><SinemaIkon ad="daktilo" className="h-5 w-5 text-gise" /> Kişisel Notlarım</h2>
       <div className="overflow-hidden rounded-sm bg-kagitKoyu ring-1 ring-cizgi">
         <div className="p-3">
-          <p className="mb-1.5 text-[11px] italic text-kraft">🔒 Sadece sen görürsün — ilk izlenim, sorular, aklına takılanlar…</p>
+          <p className="mb-1.5 text-[11px] italic text-kraft"><SinemaIkon ad="kilit" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Sadece sen görürsün — ilk izlenim, sorular, aklına takılanlar…</p>
           <textarea
             value={kisiselNot}
             onChange={(e) => {
@@ -392,7 +393,7 @@ export default function IncelemeDefteri() {
       </div>
 
       {/* Puanlama */}
-      <h2 className="mb-1 mt-6 font-baslik text-lg text-murekkep">⭐ Puanlama</h2>
+      <h2 className="flex items-center gap-2 mb-1 mt-6 font-baslik text-lg text-murekkep"><SinemaIkon ad="yildiz" className="h-5 w-5 text-gise" /> Puanlama</h2>
       <ElestirmenIzgarasi etkinlik={etkinlik} />
 
       <TartismaModu

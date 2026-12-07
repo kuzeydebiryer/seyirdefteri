@@ -1,3 +1,4 @@
+import SinemaIkon from '../SinemaIkon.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { SAHNE_ALANLARI, kisiselNotGetir, kisiselNotKaydet } from '../../utils/incelemeDefteri.js'
 import { zamanFormatla } from '../../utils/altyazi.js'
@@ -42,7 +43,7 @@ export default function NotlarimKarti({ etkinlikId, benimUid, defter, kapat }) {
   return (
     <div className="flex h-full min-h-0 flex-col rounded-md bg-[#121219]/95 ring-1 ring-[#C9A227]/40 backdrop-blur-md">
       <div className="flex items-center gap-2 border-b border-white/10 px-3 py-2">
-        <span className="whitespace-nowrap font-baslik text-base text-white">📝 Notlarım</span>
+        <span className="whitespace-nowrap font-baslik text-base text-white"><SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Notlarım</span>
         <span className="hidden text-[10px] uppercase tracking-wider text-[#b9b2a3] sm:inline">yalnızca sen görürsün</span>
         <span className="ml-auto flex gap-1">
           <button type="button" onClick={() => setOlcek((o) => Math.max(0.8, +(o - 0.1).toFixed(1)))} className="rounded-sm bg-white/15 px-2 py-0.5 text-xs text-white">
@@ -109,7 +110,7 @@ export default function NotlarimKarti({ etkinlikId, benimUid, defter, kapat }) {
                   )}
                   {n.soru && (
                     <p className="mt-1 text-[#ffd84d]" style={yazi}>
-                      💬 {n.soru}
+                      <SinemaIkon ad="altyazi" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{n.soru}
                     </p>
                   )}
                 </li>

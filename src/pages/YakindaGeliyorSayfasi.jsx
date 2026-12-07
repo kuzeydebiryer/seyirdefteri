@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import YakindaGelecekler from '../components/YakindaGelecekler.jsx'
@@ -48,7 +49,7 @@ export default function YakindaGeliyorSayfasi() {
       <Link to="/platformlar" className="text-xs text-kraft hover:text-deniz">
         ← Platformlar
       </Link>
-      <h1 className="mt-1 mb-6 font-baslik text-2xl text-murekkep">📅 Yakında Geliyor</h1>
+      <h1 className="flex items-center gap-2 mt-1 mb-6 font-baslik text-2xl text-murekkep"><SinemaIkon ad="takvim" className="h-7 w-7 text-gise" /> Yakında Geliyor</h1>
 
       <YakindaGelecekler yenilemeTetik={yenile} izgara baslikGoster={false} />
       {platformlar && <YakindaGelecekFormu platformlar={platformlar} onEklendi={() => setYenile((n) => n + 1)} />}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { rastgeleEserGetir } from '../utils/disariListeler.js'
+import SinemaIkon, { SimgeliMetin } from './SinemaIkon.jsx'
 
 const FILTRELER = [
   { id: 'tumu', etiket: 'Tümü' },
@@ -40,7 +41,7 @@ export default function RastgeleOneriWidget() {
   return (
     <div className="mb-10 rounded-sm bg-kagitKoyu p-4 ring-1 ring-cizgi">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-baslik text-lg text-murekkep">🎲 Ne İzlesem?</h2>
+        <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="secim" className="h-5 w-5 text-gise" /> Ne İzlesem?</h2>
         <div className="flex gap-1.5">
           {FILTRELER.map((f) => (
             <button
@@ -50,7 +51,7 @@ export default function RastgeleOneriWidget() {
                 filtre === f.id ? 'bg-gise text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi hover:text-murekkep'
               }`}
             >
-              {f.etiket}
+              <SimgeliMetin metin={f.etiket} />
             </button>
           ))}
         </div>
@@ -78,7 +79,7 @@ export default function RastgeleOneriWidget() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-[10px] uppercase tracking-widest text-kraft">{oneri.tur === 'dizi' ? 'Dizi' : 'Film'}</p>
-            <p className="truncate font-baslik text-base text-murekkep">{oneri.baslik}</p>
+            <p className="truncate font-baslik text-base text-murekkep"><SimgeliMetin metin={oneri.baslik} /></p>
             {oneri.yil && <p className="text-xs text-kraft">{oneri.yil}</p>}
             <p className="mt-0.5 truncate text-[11px] text-kraft">{oneri.listeAdi}'nden</p>
           </div>

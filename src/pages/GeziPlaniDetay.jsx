@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -144,7 +145,7 @@ function UcusSatiri({ ucus, onTikDegistir, onSil, onKisiselKaydet, currentUid, i
     <div className="flex items-start gap-2 rounded-sm bg-kagit p-2.5 ring-1 ring-cizgi">
       <input type="checkbox" checked={!!ucus.tik} onChange={onTikDegistir} className="mt-1 h-4 w-4 shrink-0 accent-muhur" />
       <div className="min-w-0 flex-1">
-        <p className={`text-sm font-medium ${ucus.tik ? 'text-kraft line-through' : 'text-murekkep'}`}>✈️ {ucus.havayolu}</p>
+        <p className={`text-sm font-medium ${ucus.tik ? 'text-kraft line-through' : 'text-murekkep'}`}><SinemaIkon ad="ucak" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{ucus.havayolu}</p>
         <p className="text-xs text-kraft">
           Gidiş: {gidis || '—'}
           {donus && <> · Dönüş: {donus}</>}
@@ -257,8 +258,8 @@ function KonaklamaSatiri({ konaklama, onTikDegistir, onSil, onKisiselKaydet, cur
     <div className="flex items-start gap-2 rounded-sm bg-kagit p-2.5 ring-1 ring-cizgi">
       <input type="checkbox" checked={!!konaklama.tik} onChange={onTikDegistir} className="mt-1 h-4 w-4 shrink-0 accent-muhur" />
       <div className="min-w-0 flex-1">
-        <p className={`text-sm font-medium ${konaklama.tik ? 'text-kraft line-through' : 'text-murekkep'}`}>🏨 {konaklama.ad}</p>
-        {konaklama.konum && <p className="text-xs text-kraft">📍 {konaklama.konum}</p>}
+        <p className={`text-sm font-medium ${konaklama.tik ? 'text-kraft line-through' : 'text-murekkep'}`}><SinemaIkon ad="yatak" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{konaklama.ad}</p>
+        {konaklama.konum && <p className="text-xs text-kraft"><SinemaIkon ad="konum" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{konaklama.konum}</p>}
         {(giris || cikis) && (
           <p className="text-xs text-kraft">
             {giris || '—'} → {cikis || '—'}
@@ -384,7 +385,7 @@ function MaddeSatiri({ madde, onTikDegistir, onSil, onKisiselKaydet, currentUid,
           {MADDE_TIPI_IKONU[madde.tip]} {madde.baslik}
           {madde.saat && <span className="text-kraft"> · {madde.saat}</span>}
         </p>
-        {madde.konum && <p className="text-[11px] text-kraft">📍 {madde.konum}</p>}
+        {madde.konum && <p className="text-[11px] text-kraft"><SinemaIkon ad="konum" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{madde.konum}</p>}
         {madde.not && <p className="text-[11px] text-kraft">{madde.not}</p>}
         <KisiselBilgilerBolumu kisiselBilgiler={madde.kisiselBilgiler} alanlar={UCRET_ALANI} currentUid={currentUid} isimHaritasi={isimHaritasi} onKaydet={onKisiselKaydet} />
       </div>
@@ -629,7 +630,7 @@ export default function GeziPlaniDetay() {
         />
         <div className="flex shrink-0 items-center gap-3">
           <button onClick={() => geziPlaniPdfIndir(plan, isimHaritasi)} className="text-xs text-deniz hover:underline">
-            📄 PDF İndir
+            <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />PDF İndir
           </button>
           {sahipMi && (
             <button onClick={planiSil} className="text-xs text-kraft hover:text-muhur">
@@ -639,7 +640,7 @@ export default function GeziPlaniDetay() {
         </div>
       </div>
 
-      {!sahipMi && <p className="mb-4 text-xs text-kraft">👥 {plan.sahipAdi} tarafından seninle paylaşıldı</p>}
+      {!sahipMi && <p className="mb-4 text-xs text-kraft"><SinemaIkon ad="seyirciler" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{plan.sahipAdi} tarafından seninle paylaşıldı</p>}
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <select
@@ -686,13 +687,13 @@ export default function GeziPlaniDetay() {
 
       {/* Harita */}
       <div className="mb-6">
-        <h2 className="mb-2 font-baslik text-lg text-murekkep">🗺️ Harita</h2>
+        <h2 className="flex items-center gap-2 mb-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="harita" className="h-5 w-5 text-gise" /> Harita</h2>
         <GeziPlaniHaritasi gunler={plan.gunler} konaklamalar={plan.konaklamalar} />
       </div>
 
       {/* Uçuşlar */}
       <div className="mb-6">
-        <h2 className="mb-2 font-baslik text-lg text-murekkep">✈️ Uçuşlar</h2>
+        <h2 className="flex items-center gap-2 mb-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="ucak" className="h-5 w-5 text-gise" /> Uçuşlar</h2>
         <div className="space-y-2">
           {(plan.ucuslar || []).map((u) => (
             <UcusSatiri
@@ -717,7 +718,7 @@ export default function GeziPlaniDetay() {
 
       {/* Konaklamalar */}
       <div className="mb-6">
-        <h2 className="mb-2 font-baslik text-lg text-murekkep">🏨 Konaklama</h2>
+        <h2 className="flex items-center gap-2 mb-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="yatak" className="h-5 w-5 text-gise" /> Konaklama</h2>
         <div className="space-y-2">
           {(plan.konaklamalar || []).map((k) => (
             <KonaklamaSatiri
@@ -742,7 +743,7 @@ export default function GeziPlaniDetay() {
 
       {/* Gün gün program */}
       <div className="mb-6">
-        <h2 className="mb-2 font-baslik text-lg text-murekkep">📅 Gün Gün Program</h2>
+        <h2 className="flex items-center gap-2 mb-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="takvim" className="h-5 w-5 text-gise" /> Gün Gün Program</h2>
         {(() => {
           const rota = rotaOzetiHesapla(plan.gunler)
           if (rota.length === 0) return null

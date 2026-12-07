@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { izlediklerimiGetir, kulupArkadaslariniGetir } from '../utils/izlenenler.js'
+import SinemaIkon from './SinemaIkon.jsx'
 
 // 🎞️ Yönetmen/oyuncu dosyası: kişinin (vizyona girmiş) filmlerinden kaçını izledin + sıradaki
 // öneriler + istenirse kulüp arkadaşlarının ilerlemesi (isteğe bağlı: okuma maliyeti yalnızca
@@ -63,6 +64,7 @@ export default function FilmografiIlerlemesi({ isler, rol, izlenenler, kullanici
   return (
     <div className="mb-3 rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
       <div className="flex items-center gap-3">
+        <SinemaIkon ad={rol === 'yonetmen' ? 'sandalye' : 'maske'} className="h-5 w-5 text-gise" />
         <p className="shrink-0 text-sm text-murekkep">
           <b>{izledim.length}</b>
           <span className="text-kraft"> / {filmler.length}</span>
@@ -93,7 +95,7 @@ export default function FilmografiIlerlemesi({ isler, rol, izlenenler, kullanici
       <div className="mt-2">
         {kulup === null && (
           <button type="button" onClick={kulubuGoster} className="text-[11px] text-deniz hover:underline">
-            👥 Kulüpte bu dosya ne durumda?
+            <SinemaIkon ad="koltuklar" className="-mt-0.5 mr-1 h-3.5 w-3.5" />Kulüpte bu dosya ne durumda?
           </button>
         )}
         {kulup === 'yukleniyor' && <p className="text-[11px] text-kraft">Kulüp yükleniyor…</p>}

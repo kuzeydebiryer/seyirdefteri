@@ -1,3 +1,4 @@
+import SinemaIkon from '../SinemaIkon.jsx'
 // Sinema Odası yan paneli: o haftanın filminin künyesi ve kadrosu.
 // Renkler sabit (koyu sinema paleti) — sitenin açık/koyu temasından bağımsız.
 function Satir({ etiket, deger }) {
@@ -48,7 +49,7 @@ export default function KunyeCekmecesi({ etkinlik, kunye, adayliklar }) {
 
           {adayliklar?.toplam > 0 && (
             <div>
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#C9A227]">🏆 Ödül adaylıkları ({adayliklar.toplam})</p>
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#C9A227]"><SinemaIkon ad="defne" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Ödül adaylıkları ({adayliklar.toplam})</p>
               {adayliklar.sezonlar.map((sz) => (
                 <div key={sz.sezonId} className="mb-2">
                   <p className="text-[11px] text-[#d9d2c3]">{sz.sezonAd}</p>
@@ -89,7 +90,7 @@ export default function KunyeCekmecesi({ etkinlik, kunye, adayliklar }) {
                     {k.foto ? (
                       <img src={k.foto} alt={k.ad} loading="lazy" className="mx-auto aspect-[2/3] w-full rounded-sm object-cover ring-1 ring-white/15" />
                     ) : (
-                      <div className="mx-auto flex aspect-[2/3] w-full items-center justify-center rounded-sm bg-white/10 text-2xl">🎭</div>
+                      <div className="mx-auto flex aspect-[2/3] w-full items-center justify-center rounded-sm bg-white/10 text-2xl"><SinemaIkon ad="maske" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                     )}
                     <p className="mt-1 text-[11px] font-semibold leading-tight text-white">{k.ad}</p>
                     {k.karakter && <p className="text-[10px] leading-tight text-[#b9b2a3]">{k.karakter}</p>}

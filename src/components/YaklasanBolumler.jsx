@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -59,7 +60,7 @@ export default function YaklasanBolumler() {
 
   return (
     <div className="mb-10">
-      <h2 className="mb-1 font-baslik text-lg text-murekkep">📅 Yaklaşan Bölümler</h2>
+      <h2 className="flex items-center gap-2 mb-1 font-baslik text-lg text-murekkep"><SinemaIkon ad="takvim" className="h-5 w-5 text-gise" /> Yaklaşan Bölümler</h2>
       {bolumler !== null && bolumler.length > 0 && kaynak === 'topluluk' && (
         <p className="mb-3 text-[11px] text-kraft">Kendi listende yaklaşan bölüm yok — topluluk genelinde yaklaşanlar gösteriliyor.</p>
       )}
@@ -77,7 +78,7 @@ export default function YaklasanBolumler() {
                   {b.posterUrl ? (
                     <img src={b.posterUrl} alt={b.baslik} className="h-full w-full object-cover" />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">📺</div>
+                    <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                   )}
                 </div>
                 <p className="mt-1 truncate text-xs text-murekkep">{b.baslik}</p>

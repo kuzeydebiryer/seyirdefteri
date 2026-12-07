@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { createPortal } from 'react-dom'
 import { INCELEME_BOLUMLERI, SAHNE_ALANLARI } from '../utils/incelemeDefteri.js'
 
@@ -79,7 +80,7 @@ function YakinOkumaKutusu({ sahne, dolu, ad }) {
   return (
     <div className="yz-kutu" style={{ borderColor: renk, marginTop: 10 }}>
       <div className="yz-kutu-baslik" style={{ background: renk }}>
-        <span>🎞️ YAKIN OKUMA: BİR SAHNE</span>
+        <span><SinemaIkon ad="serit" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />YAKIN OKUMA: BİR SAHNE</span>
         {dolu && ad && <small>{ad}</small>}
       </div>
       <div className="yz-kutu-ipucu">Sahne seç → ne gördüğünü tarif et → etkisini yorumla → başka okuma mümkün mü diye sor.</div>
@@ -127,7 +128,7 @@ export default function IncelemeYazdirma({ mod, etkinlik, kunye, bolumler, kisis
       <div className="yz-bant">
         <div className="yz-delik ust" />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', font: 'bold 11px Arial, sans-serif', letterSpacing: 1 }}>
-          <span>🎬 FİLM İNCELEME FORMU · 1/2</span>
+          <span><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />FİLM İNCELEME FORMU · 1/2</span>
           <span style={{ color: '#f5f0e1', fontWeight: 'normal' }}>
             {etkinlik.topluluklAd} {tarih && `· ${tarih}`}
           </span>
@@ -188,7 +189,7 @@ export default function IncelemeYazdirma({ mod, etkinlik, kunye, bolumler, kisis
       <div style={{ breakBefore: 'page', pageBreakBefore: 'always' }}>
         <div className="yz-bant" style={{ padding: '6px 14px', marginBottom: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', font: 'bold 11px Arial, sans-serif', letterSpacing: 1 }}>
-            <span>🎬 {buyuk(etkinlik.eserBaslik)}</span>
+            <span><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{buyuk(etkinlik.eserBaslik)}</span>
             <span style={{ color: '#f5f0e1', fontWeight: 'normal' }}>İnceleme Formu · 2/2</span>
           </div>
         </div>
@@ -235,7 +236,7 @@ export default function IncelemeYazdirma({ mod, etkinlik, kunye, bolumler, kisis
 
         {/* Puanlama (isteğe bağlı, en sonda) */}
         <div style={{ marginTop: 8, border: '2px solid #14141f', borderRadius: 6, padding: '8px 10px', breakInside: 'avoid', background: '#fffbea' }}>
-          <div style={{ font: 'bold 11px Arial, sans-serif', letterSpacing: 1, marginBottom: 6 }}>⭐ PUANLAMA (isteğe bağlı)</div>
+          <div style={{ font: 'bold 11px Arial, sans-serif', letterSpacing: 1, marginBottom: 6 }}><SinemaIkon ad="yildiz" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />PUANLAMA (isteğe bağlı)</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <b style={{ fontSize: 11, width: 52 }}>Puanım</b>
             <Daireler secili={dolu ? benimPuanim : null} />

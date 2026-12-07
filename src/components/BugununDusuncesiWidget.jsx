@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import SinemaIkon from './SinemaIkon.jsx'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import {
@@ -93,7 +94,7 @@ export default function BugununDusuncesiWidget() {
   return (
     <div className="mb-10 rounded-sm bg-kagitKoyu p-4 ring-1 ring-cizgi">
       <div className="mb-2 flex items-center gap-2">
-        <p className="text-xs uppercase tracking-widest text-gise">💭 Bugünün Düşüncesi</p>
+        <p className="flex items-center gap-1.5 text-xs uppercase tracking-widest text-gise"><SinemaIkon ad="icSes" className="h-4 w-4" /> Bugünün Düşüncesi</p>
         <button onClick={() => setAciklamaAcik((a) => !a)} className="text-[11px] text-kraft hover:text-deniz" title="Bilinç Akışı nedir?">
           ⓘ Bu ne?
         </button>
@@ -169,7 +170,7 @@ export default function BugununDusuncesiWidget() {
                 to={`/gonderi-ekle?tur=yazi&altTur=bilinc-akisi&konu=${encodeURIComponent(konu.konu)}`}
                 className="rounded-full bg-gise px-3 py-1.5 font-govde text-xs text-kagit"
               >
-                ✍️ Yaz
+                <SinemaIkon ad="kalem" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Yaz
               </Link>
             )}
             {yaziSayisi > 0 ? (

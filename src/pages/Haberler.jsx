@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { haberSayfasiGetir } from '../utils/haber.js'
@@ -71,7 +72,7 @@ export default function Haberler() {
   return (
     <div>
       <div className="mb-1 flex items-center justify-between gap-2">
-        <h1 className="font-baslik text-2xl text-murekkep">📰 Haberler</h1>
+        <h1 className="flex items-center gap-2 font-baslik text-2xl text-murekkep"><SinemaIkon ad="gazete" className="h-7 w-7 text-gise" /> Haberler</h1>
         {profil?.yonetici && (
           <Link to="/haber-onay-yonetim" className="text-xs text-kraft hover:text-deniz">
             🛠 Haber Yönetimi
@@ -114,7 +115,7 @@ export default function Haberler() {
                 {gorsel ? (
                   <img src={gorsel} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-lg text-kraft">📰</div>
+                  <div className="flex h-full w-full items-center justify-center text-lg text-kraft"><SinemaIkon ad="gazete" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                 )}
               </div>
               <div className="min-w-0 flex-1">
@@ -122,7 +123,7 @@ export default function Haberler() {
                   {katIkon} {KATEGORILER.find((k) => k.id === h.kategori)?.etiket}
                 </p>
                 <p className="font-govde text-sm font-medium text-murekkep line-clamp-2">
-                  {h.oneCikan && <span title="Öne çıkan">⭐ </span>}
+                  {h.oneCikan && <span title="Öne çıkan"><SinemaIkon ad="yildiz" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>}
                   {h.baslik}
                 </p>
                 <p className="mt-1 text-[11px] text-kraft">

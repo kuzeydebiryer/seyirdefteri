@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { Link } from 'react-router-dom'
 
 function tarihKisaGoster(iso) {
@@ -18,7 +19,7 @@ export default function EserKarti({ id, tur, baslik, posterUrl, yil, puan, vizyo
       <p className="mt-1 truncate text-xs text-murekkep">{baslik}</p>
       <p className="truncate text-[10px] text-kraft">
         {vizyonTarihi ? (
-          <span className="text-gise">📅 {tarihKisaGoster(vizyonTarihi)}</span>
+          <span className="text-gise"><SinemaIkon ad="takvim" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{tarihKisaGoster(vizyonTarihi)}</span>
         ) : (
           <>
             {yil}

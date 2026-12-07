@@ -1,3 +1,4 @@
+import { SimgeliMetin } from './SinemaIkon.jsx'
 import { useState } from 'react'
 import EserSecici from './EserSecici.jsx'
 
@@ -79,7 +80,7 @@ export default function MeydanOkumaFormu({ onOlustur, onVazgec }) {
               tur === t.deger ? 'bg-murekkep text-kagit ring-murekkep' : 'bg-kagit text-kraft ring-cizgi'
             }`}
           >
-            {t.etiket}
+            <SimgeliMetin metin={t.etiket} />
           </button>
         ))}
       </div>

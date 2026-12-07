@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { doc, getDoc } from 'firebase/firestore'
@@ -324,19 +325,19 @@ export default function ToplantiOdasi() {
     <>
       <div className="mb-3 flex flex-wrap gap-2">
         <Dugme aktif={panel === 'kunye'} onClick={() => setPanel('kunye')}>
-          🎞️ Künye
+          <SinemaIkon ad="serit" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Künye
         </Dugme>
         <Dugme aktif={panel === 'odadakiler'} onClick={() => setPanel('odadakiler')}>
-          👥{katilimcilar.length > 0 ? ` ${katilimcilar.length}` : ' Odadakiler'}
+          <SinemaIkon ad="seyirciler" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{katilimcilar.length > 0 ? ` ${katilimcilar.length}` : ' Odadakiler'}
         </Dugme>
         {giris && (
           <Dugme aktif={panel === 'sira'} onClick={() => setPanel('sira')}>
-            🎬 Sıra{klaket.length > 0 ? ` (${klaket.length})` : ''}
+            <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Sıra{klaket.length > 0 ? ` (${klaket.length})` : ''}
           </Dugme>
         )}
         {giris && (
           <Dugme aktif={panel === 'puan'} onClick={() => setPanel('puan')}>
-            ⭐ Puan
+            <SinemaIkon ad="yildiz" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Puan
           </Dugme>
         )}
         {giris && (
@@ -346,12 +347,12 @@ export default function ToplantiOdasi() {
         )}
         {giris && (
           <Dugme aktif={panel === 'yansit'} onClick={() => setPanel('yansit')}>
-            📺 Yansıt
+            <SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Yansıt
           </Dugme>
         )}
         {giris && (
           <Dugme aktif={panel === 'aday'} onClick={() => setPanel('aday')}>
-            🗳️ Adaylar{durum.adayOylamasi.durum === 'acik' ? ' •' : ''}
+            <SinemaIkon ad="oy" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Adaylar{durum.adayOylamasi.durum === 'acik' ? ' •' : ''}
           </Dugme>
         )}
       </div>
@@ -398,7 +399,7 @@ export default function ToplantiOdasi() {
       )}
       {panel === 'puan' && giris && etkinlik && toren && (
         <div className="rounded-sm bg-white/5 p-4 text-center ring-1 ring-white/10">
-          <p className="text-sm text-[#d9d2c3]">⭐ Puanlama töreni ana ekranda açık.</p>
+          <p className="text-sm text-[#d9d2c3]"><SinemaIkon ad="yildiz" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Puanlama töreni ana ekranda açık.</p>
         </div>
       )}
       {panel === 'puan' && giris && etkinlik && !toren && (
@@ -429,7 +430,7 @@ export default function ToplantiOdasi() {
         rel="noreferrer"
         className="mt-5 block rounded-sm bg-white/10 px-3 py-2 text-center text-xs text-[#f5f0e1] ring-1 ring-white/20 hover:bg-white/20"
       >
-        📓 İnceleme Defterini yeni sekmede aç
+        <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />İnceleme Defterini yeni sekmede aç
       </Link>
     </>
   )
@@ -465,7 +466,7 @@ export default function ToplantiOdasi() {
           </Link>
           <div className="min-w-0 flex-1">
             <p className="truncate font-baslik text-base text-white sm:text-lg">
-              🎬 {etkinlik?.eserBaslik || 'Sinema Odası'}
+              <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{etkinlik?.eserBaslik || 'Sinema Odası'}
               {etkinlik?.eserYil ? <span className="text-[#b9b2a3]"> ({etkinlik.eserYil})</span> : null}
             </p>
             <p className="truncate text-[11px] text-[#b9b2a3]">
@@ -493,7 +494,7 @@ export default function ToplantiOdasi() {
               }`}
               style={siradakiIndeks >= 0 ? { background: ALTIN } : undefined}
             >
-              🎬<span className="hidden sm:inline">{siradakiIndeks >= 0 ? ` Sıradasın (${siradakiIndeks + 1}.)` : ' Söz İste'}</span>
+              <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /><span className="hidden sm:inline">{siradakiIndeks >= 0 ? ` Sıradasın (${siradakiIndeks + 1}.)` : ' Söz İste'}</span>
               {siradakiIndeks >= 0 && <span className="sm:hidden"> {siradakiIndeks + 1}.</span>}
             </button>
           )}
@@ -520,12 +521,12 @@ export default function ToplantiOdasi() {
                 if (!durum.sunum.acik && ekranAktif) ekranKapat()
                 durumYaz({ sunum: { acik: !durum.sunum.acik } }).catch((e) => setHata(e.message))
               }} title="Tartışma slaytlarını herkesin ekranında aç/kapat">
-              🎞️<span className="hidden sm:inline"> {durum.sunum.acik ? 'Sunumu Kapat' : 'Ortak Sunum'}</span>
+              <SinemaIkon ad="serit" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /><span className="hidden sm:inline"> {durum.sunum.acik ? 'Sunumu Kapat' : 'Ortak Sunum'}</span>
             </Dugme>
           )}
           {giris && (
             <Dugme aktif={notlarAcik} onClick={() => setNotlarAcik((a) => !a)} title="Yalnızca senin gördüğün konuşma notların">
-              📝<span className="hidden sm:inline"> Notlarım</span>
+              <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /><span className="hidden sm:inline"> Notlarım</span>
             </Dugme>
           )}
           <Dugme onClick={() => setTiyatro(true)} title="Yan paneli ve menüyü gizle (Esc ile çık)">
@@ -609,17 +610,17 @@ export default function ToplantiOdasi() {
                   {ayrildi ? (
                     <div className="flex flex-wrap justify-center gap-2">
                       <Link to={`/inceleme/${etkinlikId}`} className="rounded-full bg-white/10 px-4 py-1.5 text-xs text-white ring-1 ring-white/20">
-                        📓 İnceleme Defteri
+                        <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />İnceleme Defteri
                       </Link>
                       <Link to={`/inceleme/${etkinlikId}/ozet`} className="rounded-full bg-white/10 px-4 py-1.5 text-xs text-white ring-1 ring-white/20">
-                        📄 Kulüp Özeti
+                        <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kulüp Özeti
                       </Link>
                     </div>
                   ) : (
                     <p className="max-w-md text-xs leading-relaxed text-[#b9b2a3]">
                       Kamera ve mikrofon izni istenecek; girmeden önce görüntünü ve sesini deneyebilirsin. Oda yalnızca kulüp üyelerine açık, kayıt alınmaz.
                       <br />
-                      <span className="text-[#ffd84d]">🎧 Yankı olmaması için kulaklık tak; aynı odadan iki cihazla bağlanma. Mikrofonun kapalı başlar, konuşurken aç.</span>
+                      <span className="text-[#ffd84d]"><SinemaIkon ad="kulaklik" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Yankı olmaması için kulaklık tak; aynı odadan iki cihazla bağlanma. Mikrofonun kapalı başlar, konuşurken aç.</span>
                     </p>
                   )}
                 </>
@@ -654,7 +655,7 @@ export default function ToplantiOdasi() {
           )}
           {giris && sozSende && (
             <div className="absolute left-1/2 top-3 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full bg-[#0b0b10]/95 px-4 py-2 shadow-2xl ring-2 ring-[#ffd84d]">
-              <span className="text-sm font-bold text-[#ffd84d]">🎬 Söz sende!</span>
+              <span className="text-sm font-bold text-[#ffd84d]"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Söz sende!</span>
               <button type="button" onClick={mikrofonuAc} className="rounded-full px-3 py-1 text-xs font-bold text-[#0b0b10]" style={{ background: '#ffd84d' }}>
                 🎙️ Mikrofonumu aç
               </button>

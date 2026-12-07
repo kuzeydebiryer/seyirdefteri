@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import FilmDiziArama from '../components/FilmDiziArama.jsx'
@@ -44,7 +45,7 @@ export default function PlatformDetay() {
       <Link to="/platformlar" className="text-xs text-kraft hover:text-deniz">
         ← Platformlar
       </Link>
-      <h1 className="mt-1 mb-1 font-baslik text-2xl text-murekkep">📡 {ad}</h1>
+      <h1 className="flex items-center gap-2 mt-1 mb-1 font-baslik text-2xl text-murekkep"><SinemaIkon ad="yayin" className="h-7 w-7 text-gise" /> {ad}</h1>
       <p className="mb-6 text-sm text-kraft">Şu an {ad}'de abonelikle izlenebilen film ve diziler.</p>
 
       <div className="mb-6 flex gap-2">
@@ -54,7 +55,7 @@ export default function PlatformDetay() {
             sekme === 'sinema' ? 'bg-murekkep text-kagit ring-murekkep' : 'bg-kagitKoyu text-kraft ring-cizgi'
           }`}
         >
-          🎬 Film
+          <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Film
         </button>
         <button
           onClick={() => sekmeSec('dizi')}
@@ -62,7 +63,7 @@ export default function PlatformDetay() {
             sekme === 'dizi' ? 'bg-murekkep text-kagit ring-murekkep' : 'bg-kagitKoyu text-kraft ring-cizgi'
           }`}
         >
-          📺 Dizi
+          <SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Dizi
         </button>
       </div>
 

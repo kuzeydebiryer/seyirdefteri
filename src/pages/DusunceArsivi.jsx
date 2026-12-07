@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { gecmisKonulariGetir } from '../utils/dusunceHavuzu.js'
@@ -33,7 +34,7 @@ export default function DusunceArsivi() {
       <Link to="/" className="text-xs text-kraft hover:text-deniz">
         ← Anasayfa
       </Link>
-      <h1 className="mt-1 font-baslik text-2xl text-murekkep mb-1">💭 Düşünce Arşivi</h1>
+      <h1 className="flex items-center gap-2 mt-1 font-baslik text-2xl text-murekkep mb-1"><SinemaIkon ad="icSes" className="h-7 w-7 text-gise" /> Düşünce Arşivi</h1>
       <p className="mb-6 text-sm text-kraft">Serbest Düşünce Havuzu'ndan gelmiş geçmiş dönemlerin konuları.</p>
 
       {kayitlar === null && <p className="text-sm text-kraft">Yükleniyor...</p>}

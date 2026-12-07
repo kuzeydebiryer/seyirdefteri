@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -119,7 +120,7 @@ export default function EtkinlikDunyasi() {
           güncelerinden farklı olarak henüz olmamış etkinlikleri haber veriyor */}
       <div className="mb-10">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-baslik text-lg text-murekkep">📢 Etkinlik Habercisi</h2>
+          <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="megafon" className="h-5 w-5 text-gise" /> Etkinlik Habercisi</h2>
           {kullanici && (
             <button onClick={() => setFormuAcik((a) => !a)} className="rounded-sm bg-muhur px-3 py-1.5 font-govde text-xs text-kagit">
               {formuAcik ? 'Vazgeç' : '+ Duyuru Ekle'}
@@ -233,7 +234,7 @@ export default function EtkinlikDunyasi() {
             </div>
 
             <div>
-              <label className="block text-xs uppercase tracking-widest text-kraft mb-1">📷 İlgili Instagram / YouTube / X (opsiyonel)</label>
+              <label className="block text-xs uppercase tracking-widest text-kraft mb-1"><SinemaIkon ad="kamera" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />İlgili Instagram / YouTube / X (opsiyonel)</label>
               <input
                 value={form.instagramUrl}
                 onChange={(e) => setForm((f) => ({ ...f, instagramUrl: e.target.value }))}

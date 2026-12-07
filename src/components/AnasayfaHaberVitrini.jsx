@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { sonHaberleriGetir } from '../utils/haber.js'
@@ -54,7 +55,7 @@ export default function AnasayfaHaberVitrini() {
             {heroGorsel ? (
               <img src={heroGorsel} alt="" className="h-full w-full object-cover" />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-kagit text-4xl opacity-40">📰</div>
+              <div className="flex h-full w-full items-center justify-center bg-kagit text-4xl opacity-40"><SinemaIkon ad="gazete" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
             )}
             {/* Koyu, geniş bir zemin — arka plandaki görsel ne olursa olsun
                 başlık okunur kalsın diye gradyan güçlendirildi ve metne ayrıca
@@ -63,7 +64,7 @@ export default function AnasayfaHaberVitrini() {
             <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
               <p className="text-[11px] font-medium uppercase tracking-widest text-kagit drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
                 {KATEGORI_ETIKETI[hero.kategori] || '📰 Haber'}
-                {hero.oneCikan && <span className="ml-1.5">⭐ Öne Çıkan</span>}
+                {hero.oneCikan && <span className="ml-1.5"><SinemaIkon ad="yildiz" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Öne Çıkan</span>}
               </p>
               <h2 className="mt-1 font-baslik text-xl leading-snug text-kagit drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] sm:text-2xl">
                 {hero.baslik}
@@ -81,7 +82,7 @@ export default function AnasayfaHaberVitrini() {
               title={`💭 Bugünün Düşüncesi: ${konu.konu}`}
               className="flex h-7 w-7 items-center justify-center rounded-full bg-murekkep/70 text-sm text-kagit ring-1 ring-kagit/30 backdrop-blur hover:bg-murekkep/90"
             >
-              💭
+              <SinemaIkon ad="icSes" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />
             </Link>
           )}
           <Link
@@ -119,7 +120,7 @@ export default function AnasayfaHaberVitrini() {
                     {gorsel ? (
                       <img src={gorsel} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-lg opacity-40">📰</div>
+                      <div className="flex h-full w-full items-center justify-center text-lg opacity-40"><SinemaIkon ad="gazete" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                     )}
                   </div>
                 </button>

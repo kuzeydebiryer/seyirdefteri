@@ -1,3 +1,4 @@
+import SinemaIkon from '../SinemaIkon.jsx'
 import { Link } from 'react-router-dom'
 import { eserSayfaYolu } from '../../utils/odaEkrani.js'
 import OdulGorunumu from './OdulGorunumu.jsx'
@@ -26,7 +27,7 @@ function EserGorunumu({ e }) {
         {e.posterUrl ? (
           <img src={e.posterUrl} alt={e.baslik} className="w-40 shrink-0 rounded-sm shadow-2xl ring-2 ring-[#ffd84d]/50 sm:w-52" />
         ) : (
-          <div className="flex h-60 w-40 shrink-0 items-center justify-center rounded-sm bg-white/10 text-5xl">🎬</div>
+          <div className="flex h-60 w-40 shrink-0 items-center justify-center rounded-sm bg-white/10 text-5xl"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
         )}
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: SARI }}>
@@ -83,7 +84,7 @@ function ListeGorunumu({ liste, vurgu, onVurgu }) {
             {o.posterUrl ? (
               <img src={o.posterUrl} alt={o.baslik} loading="lazy" className="aspect-[2/3] w-full rounded-t-sm object-cover" />
             ) : (
-              <div className="flex aspect-[2/3] w-full items-center justify-center rounded-t-sm bg-white/10 text-2xl">🎬</div>
+              <div className="flex aspect-[2/3] w-full items-center justify-center rounded-t-sm bg-white/10 text-2xl"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
             )}
             <p className="truncate px-1.5 py-1 text-[11px] text-white">
               <span style={{ color: SARI }}>{i + 1}.</span> {o.baslik}
@@ -102,7 +103,7 @@ function AdayGorunumu({ sonuc, oylama }) {
   return (
     <div>
       <p className="text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: SARI }}>
-        🗳️ Gelecek film · {durumYazi}
+        <SinemaIkon ad="oy" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Gelecek film · {durumYazi}
       </p>
       <h2 className="mt-1 font-baslik text-3xl text-white">Sıradaki filmimiz hangisi?</h2>
       <p className="text-xs text-[#d9d2c3]">{toplam} oy · Herkesin tek oyu var; yan paneldeki “🗳️ Adaylar”dan oy verilir.</p>
@@ -115,7 +116,7 @@ function AdayGorunumu({ sonuc, oylama }) {
               {a.eserPosterUrl ? (
                 <img src={a.eserPosterUrl} alt="" className="h-20 w-14 shrink-0 rounded-sm object-cover" />
               ) : (
-                <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded-sm bg-white/10">🎬</div>
+                <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded-sm bg-white/10"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
               )}
               <div className="min-w-0 flex-1">
                 <p className="truncate font-baslik text-lg text-white">
@@ -145,7 +146,7 @@ export default function EkranYansitma({ ekran, adaySonuc, adayOylamasi, onKapat,
     <div className="flex h-full min-h-0 flex-col" style={{ background: '#0a0a10' }}>
       <div className="flex items-center gap-2 border-b border-white/10 px-3 py-1.5 text-xs text-white">
         <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0b0b10]" style={{ background: ALTIN }}>
-          📺 Ortak ekran
+          <SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Ortak ekran
         </span>
         <span className="truncate text-[#d9d2c3]">{ekran.yansitanAd} yansıtıyor</span>
         <button type="button" onClick={onKapat} className="ml-auto shrink-0 rounded-sm bg-white/15 px-2 py-0.5 hover:bg-white/25">

@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTumGelecekEtkinlikler } from '../hooks/useTumGelecekEtkinlikler.js'
@@ -65,7 +66,7 @@ export default function KulupOscarSeridi({ adaylar }) {
   return (
     <>
     <div className="mb-6">
-      <h2 className="mb-2 font-baslik text-base text-gise">🎞️ Film Kulübümüzün İncelediği Adaylar</h2>
+      <h2 className="flex items-center gap-2 mb-2 font-baslik text-base text-gise"><SinemaIkon ad="klaket" className="h-5 w-5" /> Film Kulübümüzün İncelediği Adaylar</h2>
       <div className="flex gap-3 overflow-x-auto pb-2">
         {sirali.map((e, i) => {
           const yaklasanMi = new Date(e.tarih).getTime() >= simdi
@@ -92,7 +93,7 @@ export default function KulupOscarSeridi({ adaylar }) {
 
     {puanSiralamasi.length > 0 && (
       <div className="mb-6">
-        <h2 className="mb-2 font-baslik text-base text-gise">🏅 Kulüp Puan Sıralaması</h2>
+        <h2 className="flex items-center gap-2 mb-2 font-baslik text-base text-gise"><SinemaIkon ad="defne" className="h-5 w-5" /> Kulüp Puan Sıralaması</h2>
         <div className="flex gap-3 overflow-x-auto pb-2">
           {puanSiralamasi.map((e, i) => {
             const { ort, sayi } = puanlar[e.id]

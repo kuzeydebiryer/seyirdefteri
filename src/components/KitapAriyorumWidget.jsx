@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { aktifKitapIstekleriniGetir, kitapIstegiOlustur } from '../utils/kitapIstek.js'
 import EserSecici from './EserSecici.jsx'
 import YatayKaydirma from './YatayKaydirma.jsx'
+import SinemaIkon from './SinemaIkon.jsx'
 
 // /kitap-istekleri sayfasının anasayfa özeti — sitede zaten var olan
 // "Günce Ekle" kalıbıyla aynı mantık: kapalı bir "+ Kitap Ara" butonu,
@@ -61,7 +62,7 @@ export default function KitapAriyorumWidget() {
           onClick={() => setFormAcik(true)}
           className="flex items-center gap-3 rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi transition hover:ring-deniz/50"
         >
-          <span className="text-xl">📖</span>
+          <span className="text-xl"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>
           <div className="text-left">
             <p className="text-sm text-murekkep">Kitap Arıyorum</p>
             <p className="text-xs text-kraft">Elinde olmayan bir kitap mı arıyorsun? →</p>
@@ -74,7 +75,7 @@ export default function KitapAriyorumWidget() {
   return (
     <div className="mb-10">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-baslik text-lg text-murekkep">📖 Kitap Arıyorum</h2>
+        <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="kitap" className="h-5 w-5 text-gise" /> Kitap Arıyorum</h2>
         <div className="flex items-center gap-3">
           <button onClick={() => setFormAcik((a) => !a)} className="text-sm text-deniz hover:underline">
             {formAcik ? 'Vazgeç' : '+ Kitap Ara'}
@@ -121,7 +122,7 @@ export default function KitapAriyorumWidget() {
                 {istek.posterUrl ? (
                   <img src={istek.posterUrl} alt={istek.baslik} className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">📖</div>
+                  <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                 )}
               </div>
               <p className="mt-1 truncate text-xs text-murekkep">{istek.baslik}</p>

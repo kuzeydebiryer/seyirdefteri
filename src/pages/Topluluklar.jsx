@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { addDoc, arrayUnion, collection, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
@@ -125,7 +126,7 @@ export default function Topluluklar() {
           </div>
           <label className="flex items-center gap-2 text-xs text-murekkep">
             <input type="checkbox" checked={gizli} onChange={(e) => setGizli(e.target.checked)} />
-            🔒 Kapalı topluluk — katılım isteği onayımdan geçsin
+            <SinemaIkon ad="kilit" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kapalı topluluk — katılım isteği onayımdan geçsin
           </label>
           <button
             type="submit"
@@ -182,7 +183,7 @@ export default function Topluluklar() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between">
                   <p className="font-baslik text-lg text-murekkep">
-                    {t.gizli && <span title="Kapalı topluluk">🔒 </span>}
+                    {t.gizli && <span title="Kapalı topluluk"><SinemaIkon ad="kilit" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>}
                     {t.ad}
                   </p>
                   <span className="rounded-full bg-kagit px-2 py-0.5 text-[10px] uppercase tracking-wide text-kraft ring-1 ring-cizgi">

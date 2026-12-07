@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useEtkinlikOnerileri } from '../hooks/useEtkinlikOnerileri.js'
@@ -228,7 +229,7 @@ export default function EtkinlikOnerileriBolumu({ topluluklId, topluluk, uyeMi, 
     <div className="mb-8">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-baslik text-lg text-murekkep">🗳️ Etkinlik Önerileri</h2>
+          <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="oy" className="h-5 w-5 text-gise" /> Etkinlik Önerileri</h2>
           <p className="text-[11px] text-kraft">Sıradaki buluşma için öner, en çok beğenilen gerçekleşir.</p>
         </div>
         {uyeMi && (
@@ -339,7 +340,7 @@ export default function EtkinlikOnerileriBolumu({ topluluklId, topluluk, uyeMi, 
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] text-kraft">📷 İlgili Instagram / YouTube / X (opsiyonel)</label>
+            <label className="mb-1 block text-[11px] text-kraft"><SinemaIkon ad="kamera" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />İlgili Instagram / YouTube / X (opsiyonel)</label>
             <input
               type="text"
               value={instagramUrl}
@@ -380,7 +381,7 @@ export default function EtkinlikOnerileriBolumu({ topluluklId, topluluk, uyeMi, 
         return (
           <div className="mb-4 rounded-sm bg-gise/15 p-3 ring-1 ring-gise">
             <p className="text-xs font-medium text-murekkep">
-              🏆 Oylama süresi doldu — <strong>{kazanan.eserBaslik}</strong> {kazanan.begenenler?.length || 0} beğeniyle önde.
+              <SinemaIkon ad="defne" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Oylama süresi doldu — <strong>{kazanan.eserBaslik}</strong> {kazanan.begenenler?.length || 0} beğeniyle önde.
               {yoneticiMiyim ? ' Aşağıdan "Etkinlik Yap" ile onaylayabilirsin.' : ' Yönetici onayı bekleniyor.'}
             </p>
           </div>

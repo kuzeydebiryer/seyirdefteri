@@ -7,6 +7,7 @@ import { izlediklerimiGetir, uyeOldugumKulupler } from '../utils/izlenenler.js'
 import { izlenecekEkle } from '../utils/izlenecek.js'
 import { yapimAra } from '../utils/odaEkrani.js'
 import { gorunenAdGetir } from '../utils/gorunenAd.js'
+import SinemaIkon from '../components/SinemaIkon.jsx'
 
 // 📚 Raf Seçkisi sayfası (v342): bir ayın tüm rafları (/raf-seckisi = bu ay, /raf-seckisi/2026-11 = o ay)
 // + geçmiş aylar. Topluluk üyesi olan herkes her ay kendi rafını yayınlayabilir.
@@ -70,7 +71,7 @@ export default function RafSeckisi() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="font-baslik text-2xl text-murekkep">📚 Raf Seçkisi</h1>
+      <h1 className="flex items-center gap-2 font-baslik text-2xl text-murekkep"><SinemaIkon ad="raf" className="h-7 w-7 text-gise" /> Raf Seçkisi</h1>
       <p className="mt-1 text-sm text-kraft">
         Her ay isteyen her üye rafından 5 yapım seçer ve neden seçtiğini anlatır. Criterion’ın “Closet Picks”inden esinlendi.
       </p>
@@ -124,7 +125,7 @@ export default function RafSeckisi() {
                       <div className="ml-auto flex shrink-0 gap-3 text-xs">
                         {secki.secenId === kullanici.uid && (
                           <button type="button" onClick={() => setDuzenlenen(secki.id)} className="text-deniz hover:underline">
-                            ✏️ Düzenle
+                            <SinemaIkon ad="kalem" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Düzenle
                           </button>
                         )}
                         <button

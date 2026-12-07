@@ -1,3 +1,4 @@
+import { SimgeliMetin } from './SinemaIkon.jsx'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -79,7 +80,7 @@ export default function PlatformYeniEklentiFormu({ platformlar }) {
                   tur === t.id ? 'bg-murekkep text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi'
                 }`}
               >
-                {t.etiket}
+                <SimgeliMetin metin={t.etiket} />
               </button>
             ))}
           </div>
@@ -122,7 +123,7 @@ export default function PlatformYeniEklentiFormu({ platformlar }) {
                 <>
                   —{' '}
                   <Link to={`/platform/${eklenenPlatform.id}?ad=${encodeURIComponent(eklenenPlatform.ad)}`} className="text-deniz hover:underline">
-                    {eklenenPlatform.ad} sayfasında görüntüle
+                    <SimgeliMetin metin={eklenenPlatform.ad} /> sayfasında görüntüle
                   </Link>
                 </>
               )}

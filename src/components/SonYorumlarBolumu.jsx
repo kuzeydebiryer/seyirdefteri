@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { sonYorumlariGetir } from '../utils/yorum.js'
 import YatayKaydirma from './YatayKaydirma.jsx'
+import SinemaIkon from './SinemaIkon.jsx'
 
 const esereLink = (tur, disId) => (tur === 'dizi' ? `/dizi/${disId}` : tur === 'kitap' ? `/kitap/${disId}` : `/film/${disId}`)
 
@@ -22,7 +23,7 @@ export default function SonYorumlarBolumu() {
   return (
     <div className="mb-6">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-baslik text-lg text-murekkep">💬 Son Yorumlar</h2>
+        <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="altyazi" className="h-5 w-5 text-gise" /> Son Yorumlar</h2>
         <Link to="/son-yorumlar" className="shrink-0 whitespace-nowrap text-sm text-kraft hover:text-deniz">
           Tümünü Gör ›
         </Link>
@@ -37,7 +38,7 @@ export default function SonYorumlarBolumu() {
                 {y.eserPosterUrl ? (
                   <img src={y.eserPosterUrl} alt={y.eserBaslik} className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">💬</div>
+                  <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="altyazi" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                 )}
               </div>
               <p className="mt-1 truncate text-[11px] font-medium text-murekkep">{y.yazarAdi}</p>

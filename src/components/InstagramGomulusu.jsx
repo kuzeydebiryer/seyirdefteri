@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { httpsCallable } from 'firebase/functions'
 import { functions } from '../firebase.js'
@@ -127,7 +128,7 @@ export default function InstagramGomulusu({ url, paylasanAdi, kompakt = false })
   return (
     <div ref={disKapsayiciRef} className="my-4 max-w-md overflow-hidden rounded-sm ring-1 ring-cizgi">
       <div className="flex items-center gap-2 bg-kagitKoyu px-3 py-2">
-        <span className="text-xs text-kraft">📷 Instagram</span>
+        <span className="text-xs text-kraft"><SinemaIkon ad="kamera" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Instagram</span>
         {reelMi && (
           <span className="rounded-sm bg-murekkep/10 px-1.5 py-0.5 text-[10px] text-kraft" title="Reels genelde Instagram'a yönlendirir">
             ▶ Reels

@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { doc, getDoc } from 'firebase/firestore'
@@ -64,7 +65,7 @@ export default function DiziDunyasiWidget() {
   return (
     <div className="mb-10">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-baslik text-lg text-murekkep">📺 Dizi Dünyası</h2>
+        <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="tv" className="h-5 w-5 text-gise" /> Dizi Dünyası</h2>
       </div>
 
       <div className="space-y-3">
@@ -90,7 +91,7 @@ export default function DiziDunyasiWidget() {
                 )}
                 {d.sonrakiBolum && (
                   <p className="text-[11px] text-gise">
-                    📅 S{d.sonrakiBolum.sezonNo}B{d.sonrakiBolum.bolumNo}:{' '}
+                    <SinemaIkon ad="takvim" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />S{d.sonrakiBolum.sezonNo}B{d.sonrakiBolum.bolumNo}:{' '}
                     {(() => {
                       const gun = gunSayisi(d.sonrakiBolum.tarih)
                       return gun === 0 ? 'bugün!' : gun === 1 ? 'yarın' : gun > 0 ? `${gun} gün sonra` : 'yayınlandı'

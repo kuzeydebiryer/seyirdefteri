@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { doc, getDoc } from 'firebase/firestore'
@@ -85,10 +86,10 @@ export default function ElestirmenIzgarasi({ etkinlik }) {
     <div className="mt-3 border-t border-cizgi pt-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <p className="font-baslik text-sm text-murekkep">
-          🎭 Eleştirmenler
+          <SinemaIkon ad="maske" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Eleştirmenler
           {ortalama != null && (
             <span className="ml-2 font-govde text-[11px] text-kraft">
-              ⭐ {(ortalama * 2).toFixed(1)}/10 · {puanlilar.length} eleştirmen
+              <SinemaIkon ad="yildiz" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{(ortalama * 2).toFixed(1)}/10 · {puanlilar.length} eleştirmen
             </span>
           )}
         </p>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EN_FAZLA_RUH, KIMLER, ODAKLAR, RUHLAR, TEMPOLAR, YUKLER, etiketBilgi, ruhBenzerligi, ruhHaliOzeti } from '../data/ruhHali.js'
 import { ruhHaliKaydet, tumRuhHalleriniGetir, yapimRuhHalleriniGetir } from '../utils/ruhHali.js'
+import SinemaIkon from './SinemaIkon.jsx'
 
 // 🎭 Film/dizi sayfası: topluluğun ruh hâli özeti + benim etiketlerim + "bu ruh hâlinde başka yapımlar".
 function Cip({ secili, onClick, children, kucuk = false, devre = false }) {
@@ -102,7 +103,7 @@ export default function RuhHaliKarti({ tur, disId, kullanici, meta }) {
   return (
     <section className="rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-baslik text-base text-murekkep">🎭 Ruh hâli</h3>
+        <h3 className="flex items-center gap-1.5 font-baslik text-base text-murekkep"><SinemaIkon ad="maske" className="h-5 w-5 text-gise" /> Ruh hâli</h3>
         {ozet && <span className="text-[11px] text-kraft">{ozet.kisi} kişinin etiketi</span>}
       </div>
 
@@ -133,11 +134,11 @@ export default function RuhHaliKarti({ tur, disId, kullanici, meta }) {
           </button>
           {ozet && benzerler.length === 0 && (
             <button type="button" onClick={benzerleriBul} className="text-[11px] text-deniz hover:underline">
-              🔎 Bu ruh hâlinde başka yapımlar
+              <SinemaIkon ad="ara" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Bu ruh hâlinde başka yapımlar
             </button>
           )}
           <Link to="/ruh-haline-gore" className="text-[11px] text-deniz hover:underline">
-            🎭 Ruh hâline göre ara
+            <SinemaIkon ad="secim" className="h-3.5 w-3.5" /> Ruh hâline göre ara
           </Link>
           {durum === 'kaydedildi' && <span className="text-[11px] text-deniz">✓ Kaydedildi</span>}
         </div>

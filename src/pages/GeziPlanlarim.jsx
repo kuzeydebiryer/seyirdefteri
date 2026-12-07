@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -77,7 +78,7 @@ export default function GeziPlanlarim() {
       <Link to="/gezi" className="text-xs text-kraft hover:text-deniz">
         ← Gezi
       </Link>
-      <h1 className="mt-1 mb-1 font-baslik text-2xl text-murekkep">🗺️ Gezi Planlarım</h1>
+      <h1 className="flex items-center gap-2 mt-1 mb-1 font-baslik text-2xl text-murekkep"><SinemaIkon ad="harita" className="h-7 w-7 text-gise" /> Gezi Planlarım</h1>
       <p className="mb-6 text-sm text-kraft">
         Uçuş, konaklama ve gün gün programıyla A'dan Z'ye planlanmış gezileriniz — size özel, dilerseniz paylaşılabilir.
       </p>

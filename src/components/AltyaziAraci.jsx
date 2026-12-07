@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import {
   ALTYAZI_MAKS_BAYT,
@@ -128,7 +129,7 @@ function AnNotuFormu({ form, setForm, medya, kaydet, vazgec, mesgul, hata }) {
         </label>
         <label className="flex items-start gap-2">
           <input type="checkbox" checked={form.slaytta} onChange={(e) => guncelle({ slaytta: e.target.checked, yorumAcik: e.target.checked ? form.yorumAcik : false, gorunurluk: e.target.checked ? 'kulup' : form.gorunurluk })} className="mt-0.5" />
-          <span>🎤 Tartışmaya ekle <span className="text-kraft">(Zoom Tartışma Modu'nda slayt olarak çıkar)</span></span>
+          <span><SinemaIkon ad="icSes" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Tartışmaya ekle <span className="text-kraft">(Zoom Tartışma Modu'nda slayt olarak çıkar)</span></span>
         </label>
         {form.slaytta && (
           <label className="ml-6 flex items-start gap-2">
@@ -230,8 +231,8 @@ function AltyaziPenceresi({ icerik, p, setP, etiket, kapat, notEkle }) {
               : `Seçili: ${secSon - secBas + 1} satır (${zamanFormatla(icerik[secBas][0])} → ${zamanFormatla(icerik[secSon][1])})`}
           </p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => notEkle(secBas, secSon, false)} className="rounded-full bg-[#7a4a14] px-4 py-1.5 text-sm font-bold text-white">📌 Seçili satırlara not ekle</button>
-            <button type="button" onClick={() => notEkle(secBas, secSon, true)} className="rounded-full bg-[#14141f] px-4 py-1.5 text-sm font-bold text-[#ffd84d]">🎤 Tartışmaya ekle</button>
+            <button type="button" onClick={() => notEkle(secBas, secSon, false)} className="rounded-full bg-[#7a4a14] px-4 py-1.5 text-sm font-bold text-white"><SinemaIkon ad="storyboard" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Seçili satırlara not ekle</button>
+            <button type="button" onClick={() => notEkle(secBas, secSon, true)} className="rounded-full bg-[#14141f] px-4 py-1.5 text-sm font-bold text-[#ffd84d]"><SinemaIkon ad="icSes" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Tartışmaya ekle</button>
           </div>
         </div>
       </div>
@@ -409,7 +410,7 @@ export default function AltyaziAraci({ etkinlik, kullanici, adim, anNotlari, med
 
   return (
     <div>
-      <h2 className="mb-1 mt-6 font-baslik text-lg text-murekkep">💬 Altyazı: Repliği Bul</h2>
+      <h2 className="flex items-center gap-2 mb-1 mt-6 font-baslik text-lg text-murekkep"><SinemaIkon ad="altyazi" className="h-5 w-5 text-gise" /> Altyazı: Repliği Bul</h2>
       <p className="mb-3 text-xs text-kraft">
         Hatırladığın bir kelimeyle sahneyi bul, o ana gözlemini bağla, istersen Zoom tartışmasına taşı. Altyazı dosyası yalnızca kulüp üyelerine açıktır; sitede film oynatılmaz.
       </p>
@@ -435,7 +436,7 @@ export default function AltyaziAraci({ etkinlik, kullanici, adim, anNotlari, med
         )}
         <div className="flex flex-wrap items-center gap-2">
           <label className="cursor-pointer rounded-sm bg-kagit px-3 py-1.5 text-xs text-murekkep ring-1 ring-cizgi">
-            📄 {altyazilar.length ? 'Başka Bir .srt Yükle' : '.srt Altyazı Yükle'}
+            <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{altyazilar.length ? 'Başka Bir .srt Yükle' : '.srt Altyazı Yükle'}
             <input type="file" accept=".srt,text/plain,application/x-subrip" onChange={dosyaSecildi} className="hidden" />
           </label>
           {bekleyen && (
@@ -491,14 +492,14 @@ export default function AltyaziAraci({ etkinlik, kullanici, adim, anNotlari, med
                   </div>
                 ))}
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px]">
-                  <button type="button" onClick={() => satirdanForm(r.bas, r.son)} className="rounded-full bg-gise px-2.5 py-1 text-kagit">📌 Bu ana not ekle</button>
-                  <button type="button" onClick={() => satirdanForm(r.bas, r.son, true)} className="rounded-full bg-murekkep px-2.5 py-1 text-kagit">🎤 Tartışmaya ekle</button>
+                  <button type="button" onClick={() => satirdanForm(r.bas, r.son)} className="rounded-full bg-gise px-2.5 py-1 text-kagit"><SinemaIkon ad="storyboard" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Bu ana not ekle</button>
+                  <button type="button" onClick={() => satirdanForm(r.bas, r.son, true)} className="rounded-full bg-murekkep px-2.5 py-1 text-kagit"><SinemaIkon ad="icSes" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Tartışmaya ekle</button>
                   <button
                     type="button"
                     onClick={() => setPencere({ bas: r.bas, son: r.son, once: 10, sonra: 10, secBas: r.bas, secSon: r.son })}
                     className="rounded-full bg-kagit px-2.5 py-1 text-murekkep ring-1 ring-cizgi"
                   >
-                    📖 İçeriği Göster
+                    <SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />İçeriği Göster
                   </button>
                 </div>
               </div>
@@ -515,7 +516,7 @@ export default function AltyaziAraci({ etkinlik, kullanici, adim, anNotlari, med
       </div>
 
       {/* An notları */}
-      <h3 className="mb-2 font-baslik text-base text-murekkep">🎬 Anlar ({anNotlari.length})</h3>
+      <h3 className="flex items-center gap-2 mb-2 font-baslik text-base text-murekkep"><SinemaIkon ad="klaket" className="h-4 w-4 text-gise" /> Anlar ({anNotlari.length})</h3>
       {anNotlari.length === 0 ? (
         <p className="text-xs text-kraft">Henüz an notu yok.</p>
       ) : (
@@ -541,7 +542,7 @@ export default function AltyaziAraci({ etkinlik, kullanici, adim, anNotlari, med
                   )}
                 </div>
                 {n.replik && <p className="mt-1 whitespace-pre-wrap text-sm italic text-murekkep">“{n.replik}”</p>}
-                {n.soru && <p className="mt-1 text-sm text-murekkep">💬 {n.soru}</p>}
+                {n.soru && <p className="mt-1 text-sm text-murekkep"><SinemaIkon ad="altyazi" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{n.soru}</p>}
                 {n.yorum && <p className="mt-1 whitespace-pre-wrap text-sm text-kraft">{n.yorum}</p>}
                 {m && <p className="mt-1 text-[11px] text-kraft">{m.tur === 'kare' ? '🖼️' : '🎬'} {m.baslik || (m.tur === 'kare' ? 'Kare' : 'Kesit')}</p>}
                 {n.altyaziEtiketi && <p className="mt-1 text-[10px] text-kraft">Kaynak: {n.altyaziEtiketi}</p>}

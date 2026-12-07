@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { anaTurGetir, altTurleriGetir } from '../utils/sinemaTurleri.js'
@@ -100,7 +101,7 @@ export default function SinemaAltTuruListesi() {
             mod === 'sinema' ? 'bg-murekkep text-kagit ring-murekkep' : 'bg-kagitKoyu text-kraft ring-cizgi'
           }`}
         >
-          🎬 Film
+          <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Film
         </button>
         <button
           onClick={() => setAramaParametreleri({ mod: 'dizi' })}
@@ -108,7 +109,7 @@ export default function SinemaAltTuruListesi() {
             mod === 'dizi' ? 'bg-murekkep text-kagit ring-murekkep' : 'bg-kagitKoyu text-kraft ring-cizgi'
           }`}
         >
-          📺 Dizi
+          <SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Dizi
         </button>
       </div>
 
@@ -124,7 +125,7 @@ export default function SinemaAltTuruListesi() {
                   {item.poster_path ? (
                     <img src={`${TMDB_POSTER}${item.poster_path}`} alt={item.title || item.name} className="h-full w-full object-cover" />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">🎬</div>
+                    <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                   )}
                 </div>
                 <p className="mt-1 truncate text-xs text-murekkep">{item.title || item.name}</p>

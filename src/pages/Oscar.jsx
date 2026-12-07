@@ -1,3 +1,4 @@
+import SinemaIkon, { SimgeliMetin } from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -132,7 +133,7 @@ function AdayEkleFormu({ sezonId, kategori, siradakiSira, onEklendi }) {
               mod === m.id ? 'bg-murekkep text-kagit' : 'bg-kagitKoyu text-kraft ring-1 ring-cizgi'
             }`}
           >
-            {m.etiket}
+            <SimgeliMetin metin={m.etiket} />
           </button>
         ))}
       </div>
@@ -155,7 +156,7 @@ function AdayEkleFormu({ sezonId, kategori, siradakiSira, onEklendi }) {
                 filmDiziTuru === t.id ? 'bg-deniz text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi'
               }`}
             >
-              {t.etiket}
+              <SimgeliMetin metin={t.etiket} />
             </button>
           ))}
         </div>
@@ -582,7 +583,7 @@ export default function Oscar({
             <ul className="space-y-2">
               {gecmisSezonlar.map((s) => (
                 <li key={s.id} className="flex items-center justify-between rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
-                  <span className="text-sm text-murekkep">{s.ad}</span>
+                  <span className="text-sm text-murekkep"><SimgeliMetin metin={s.ad} /></span>
                   <span className="flex items-center gap-1 text-sm text-kraft"><OscarHeykelIkon boyut={14} /> {s.kahinAdi}</span>
                 </li>
               ))}
@@ -658,7 +659,7 @@ export default function Oscar({
         </form>
       ) : (
         <p className="mb-1 flex items-center gap-2 text-sm text-kraft">
-          {sezon.ad}
+          <SimgeliMetin metin={sezon.ad} />
           {kullanici && (
             <button
               onClick={() => {
@@ -668,7 +669,7 @@ export default function Oscar({
               }}
               className="text-[11px] text-deniz hover:underline"
             >
-              ✏️ Düzenle
+              <SinemaIkon ad="kalem" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Düzenle
             </button>
           )}
         </p>
@@ -757,7 +758,7 @@ export default function Oscar({
               onClick={() => setTopluAcik((a) => !a)}
               className="rounded-sm bg-kagitKoyu px-3 py-1.5 font-govde text-xs text-kraft ring-1 ring-cizgi"
             >
-              📋 Toplu Ekle
+              <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Toplu Ekle
             </button>
             {kategoriler.length > 0 && (
               <button
@@ -765,14 +766,14 @@ export default function Oscar({
                 className="rounded-sm bg-deniz px-3 py-1.5 font-govde text-xs text-kagit"
                 title="Güncel tahmin listesini yapıştır; kalanlar korunur, yeniler eklenir, düşenler çıkar"
               >
-                🔄 Listeyi Güncelle
+                <SinemaIkon ad="yenile" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Listeyi Güncelle
               </button>
             )}
             <button
               onClick={() => setWikidataAcik((a) => !a)}
               className="rounded-sm bg-kagitKoyu px-3 py-1.5 font-govde text-xs text-kraft ring-1 ring-cizgi"
             >
-              🔗 Wikidata'dan Çek
+              <SinemaIkon ad="baglanti" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Wikidata'dan Çek
             </button>
           </div>
 
@@ -836,7 +837,7 @@ export default function Oscar({
                       topluFilmDiziTuru === t.id ? 'bg-deniz text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi'
                     }`}
                   >
-                    {t.etiket}
+                    <SimgeliMetin metin={t.etiket} />
                   </button>
                 ))}
                 {[
@@ -851,7 +852,7 @@ export default function Oscar({
                     onClick={() => setTopluMod(m.id)}
                     className={`rounded-sm px-2 py-1 text-[11px] ${topluMod === m.id ? 'bg-gise text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi'}`}
                   >
-                    {m.etiket}
+                    <SimgeliMetin metin={m.etiket} />
                   </button>
                 ))}
               </div>
@@ -902,7 +903,7 @@ export default function Oscar({
                 </p>
               )}
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="font-baslik text-lg text-murekkep">{k.ad}</h2>
+                <h2 className="font-baslik text-lg text-murekkep"><SimgeliMetin metin={k.ad} /></h2>
                 <div className="flex items-center gap-2">
                   {sezon.kilitli && !k.kazananAdayId && kullanici && (
                     <span className="flex items-center gap-1 text-[11px] text-kraft"><OscarHeykelIkon boyut={12} /> kazananı işaretlemek için afişe tıkla</span>

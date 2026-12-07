@@ -1,3 +1,4 @@
+import SinemaIkon, { SimgeliMetin } from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import YatayKaydirma from './YatayKaydirma.jsx'
@@ -56,13 +57,13 @@ export default function YakindaGelecekler({ yenilemeTetik, tumunuGorLink, izgara
             {k.posterUrl ? (
               <img src={k.posterUrl} alt={k.baslik} className="h-full w-full object-cover" />
             ) : (
-              <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">🎬</div>
+              <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
             )}
             <span className="absolute bottom-1 left-1 rounded-full bg-murekkep/85 px-1.5 py-0.5 text-[9px] text-kagit">
               {k.hedefTuru === 'platform' ? k.platformAdi : k.hedefTuru === 'sinema' ? '🎥 Sinema' : '💻 Dijital'}
             </span>
           </div>
-          <p className="mt-1 truncate text-[11px] text-murekkep">{k.baslik}</p>
+          <p className="mt-1 truncate text-[11px] text-murekkep"><SimgeliMetin metin={k.baslik} /></p>
         </Link>
         <p className="text-[10px] text-gise">{gun === 0 ? 'Bugün! 🎉' : gun === 1 ? 'Yarın' : `${gun} gün sonra`}</p>
         {kullanici?.uid === k.ekleyenId && (
@@ -78,7 +79,7 @@ export default function YakindaGelecekler({ yenilemeTetik, tumunuGorLink, izgara
     <div className="mb-8">
       {baslikGoster && (
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-baslik text-lg text-murekkep">📅 Yakında Geliyor</h2>
+          <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="takvim" className="h-5 w-5 text-gise" /> Yakında Geliyor</h2>
           {tumunuGorLink && (
             <Link to={tumunuGorLink} className="shrink-0 whitespace-nowrap text-sm text-kraft hover:text-deniz">
               Tümünü Gör ›
@@ -100,7 +101,7 @@ export default function YakindaGelecekler({ yenilemeTetik, tumunuGorLink, izgara
               filtre === f.id ? 'bg-murekkep text-kagit ring-murekkep' : 'bg-kagitKoyu text-kraft ring-cizgi'
             }`}
           >
-            {f.etiket}
+            <SimgeliMetin metin={f.etiket} />
           </button>
         ))}
       </div>

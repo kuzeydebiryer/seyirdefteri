@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -121,7 +122,7 @@ export default function DusunceHavuzuYonetim() {
       <Link to="/" className="text-xs text-kraft hover:text-deniz">
         ← Anasayfa
       </Link>
-      <h1 className="mt-1 font-baslik text-2xl text-murekkep mb-1">🛠 Düşünce Havuzu Yönetimi</h1>
+      <h1 className="flex items-center gap-2 mt-1 font-baslik text-2xl text-murekkep mb-1"><SinemaIkon ad="sandalye" className="h-7 w-7 text-gise" /> Düşünce Havuzu Yönetimi</h1>
       <p className="mb-6 text-sm text-kraft">
         Konular artık periyodik olarak değil, senin seçimlerinle yayınlanıyor. Aşağıdan bir konu seç (ya da özel bir konu yaz),
         kaç gün yayında kalacağını belirle.

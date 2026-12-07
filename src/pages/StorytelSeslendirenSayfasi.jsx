@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { storytelKitaplariSeslendireneGoreGetir } from '../utils/storytelKitaplari.js'
@@ -44,11 +45,11 @@ export default function StorytelSeslendirenSayfasi() {
               {kitap.posterUrl ? (
                 <img src={kitap.posterUrl} alt={kitap.baslik} loading="lazy" className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">📖</div>
+                <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
               )}
             </div>
             <p className="mt-1 truncate text-xs text-murekkep">{kitap.baslik}</p>
-            {kitap.storytelSure && <p className="truncate text-[10px] text-kraft">🎧 {kitap.storytelSure}</p>}
+            {kitap.storytelSure && <p className="truncate text-[10px] text-kraft"><SinemaIkon ad="kulaklik" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{kitap.storytelSure}</p>}
           </Link>
         ))}
       </div>

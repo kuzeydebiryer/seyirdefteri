@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { KIMLER, ODAKLAR, RUHLAR, TEMPOLAR, YUKLER, etiketBilgi, istegiCoz, ruhHaliOzeti, uyumPuani } from '../data/ruhHali.js'
 import { tumRuhHalleriniGetir } from '../utils/ruhHali.js'
 import { izlediklerimiGetir, izleyeceklerimiGetir } from '../utils/izlenenler.js'
+import SinemaIkon from '../components/SinemaIkon.jsx'
 
 // 🎭 "Bu akşam ne izlesem?" — ruh hâli etiketleriyle arama.
 // Yaz ya da seç: "hafif ve umut veren bir şey, eşimle" → etiketlere çevrilir, topluluğun etiketlediği
@@ -76,7 +77,7 @@ export default function RuhHalineGore() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="font-baslik text-2xl text-murekkep">🎭 Bu akşam ne izlesem?</h1>
+      <h1 className="flex items-center gap-2 font-baslik text-2xl text-murekkep"><SinemaIkon ad="secim" className="h-7 w-7 text-gise" /> Bu akşam ne izlesem?</h1>
       <p className="mt-1 text-sm text-kraft">Ruh hâlini yaz ya da seç; topluluğun etiketlerine göre en uygun yapımları sıralayalım.</p>
 
       <input
@@ -148,7 +149,7 @@ export default function RuhHalineGore() {
         <p className="mt-4 text-sm text-kraft">Etiketler yükleniyor…</p>
       ) : !istekVar ? (
         <p className="mt-4 text-sm text-kraft">
-          Toplulukta {new Set(tum.map((b) => `${b.tur}_${b.disId}`)).size} yapım etiketlendi. Film sayfalarındaki “🎭 Ruh hâli” kartından sen de etiket ekleyebilirsin.
+          Toplulukta {new Set(tum.map((b) => `${b.tur}_${b.disId}`)).size} yapım etiketlendi. Film sayfalarındaki “Ruh hâli” kartından sen de etiket ekleyebilirsin.
         </p>
       ) : sonuclar.length === 0 ? (
         <p className="mt-4 text-sm text-kraft">Bu ruh hâline uyan etiketli yapım bulunamadı. Filtreyi “Hepsi” yapmayı ya da daha az seçim yapmayı dene.</p>

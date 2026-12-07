@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -103,7 +104,7 @@ export default function DisListeDetay() {
         ) : liste.stil === 'binbirfilm' ? (
           <BinBirFilmIkon className="px-2 py-1 text-sm" />
         ) : (
-          <span className="text-2xl">🎞️</span>
+          <span className="text-2xl"><SinemaIkon ad="serit" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>
         )}
         <h1 className="font-baslik text-2xl text-murekkep">{liste.ad}</h1>
       </div>

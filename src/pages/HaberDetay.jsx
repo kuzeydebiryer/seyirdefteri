@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { gorunenAdGetir } from '../utils/gorunenAd.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -288,7 +289,7 @@ export default function HaberDetay() {
               onClick={() => setGomuluEserAcik((a) => !a)}
               className="rounded-sm bg-kagit px-3 py-1 font-govde text-xs text-kraft ring-1 ring-cizgi hover:ring-deniz/50"
             >
-              🎬📚 İçeriğe Film/Dizi/Kitap Şeridi Ekle
+              <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />İçeriğe Film/Dizi/Kitap Şeridi Ekle
             </button>
 
             {gomuluEserAcik && (
@@ -423,7 +424,7 @@ export default function HaberDetay() {
           )}
           <div className="mt-1 mb-1 flex items-start justify-between gap-3">
             <h1 className="font-baslik text-2xl text-murekkep">
-              {haber.oneCikan && <span title="Öne çıkan">⭐ </span>}
+              {haber.oneCikan && <span title="Öne çıkan"><SinemaIkon ad="yildiz" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>}
               {haber.baslik}
             </h1>
             <PaylasButonu baslik={haber.baslik} url={`/haber/${id}`} boyut="kucuk" />
@@ -493,7 +494,7 @@ export default function HaberDetay() {
               {haber.ilgiliPosterUrl ? (
                 <img src={haber.ilgiliPosterUrl} alt={haber.ilgiliBaslik} loading="lazy" className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">🎬</div>
+                <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
               )}
             </div>
             <p className="mt-1 truncate text-xs text-murekkep">{haber.ilgiliBaslik}</p>
@@ -516,7 +517,7 @@ export default function HaberDetay() {
       {(kullanici?.uid === haber.ekleyenId || (haber.otomatik && profil?.yonetici)) && !duzenleAcik && (
         <div className="mt-4 flex gap-3 text-xs">
           <button onClick={duzenleyiAc} className="text-deniz hover:underline">
-            ✏️ Düzenle
+            <SinemaIkon ad="kalem" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Düzenle
           </button>
           <button onClick={haberSilTiklandi} className="text-kraft hover:text-muhur">
             Sil
@@ -536,7 +537,7 @@ export default function HaberDetay() {
                     {gorsel ? (
                       <img src={gorsel} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-xl opacity-40">📰</div>
+                      <div className="flex h-full w-full items-center justify-center text-xl opacity-40"><SinemaIkon ad="gazete" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                     )}
                   </div>
                   <p className="mt-1 line-clamp-2 text-xs text-murekkep">{h.baslik}</p>

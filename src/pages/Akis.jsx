@@ -1,3 +1,4 @@
+import { SimgeliMetin } from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -222,7 +223,7 @@ export default function Akis() {
               turFiltre === f.id ? 'bg-murekkep text-kagit ring-murekkep' : 'bg-kagit text-kraft ring-cizgi hover:text-murekkep'
             }`}
           >
-            {f.etiket}
+            <SimgeliMetin metin={f.etiket} />
           </button>
         ))}
       </div>

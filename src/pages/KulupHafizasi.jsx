@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
@@ -112,7 +113,7 @@ export default function KulupHafizasi() {
       <Link to={`/topluluk/${id}`} className="mb-2 inline-block text-xs text-kraft hover:text-deniz">
         ← {topluluk?.ad || 'Topluluk'}
       </Link>
-      <h1 className="font-baslik text-2xl text-murekkep">📚 Kulüp Hafızası</h1>
+      <h1 className="flex items-center gap-2 font-baslik text-2xl text-murekkep"><SinemaIkon ad="arsiv" className="h-7 w-7 text-gise" /> Kulüp Hafızası</h1>
       <p className="mb-4 text-xs text-kraft">Konuştuğumuz filmler, defterlerimiz ve özetlerimiz. {etkinlikler.length} film.</p>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -136,7 +137,7 @@ export default function KulupHafizasi() {
 
       {notEslesen.length > 0 && (
         <div className="mb-6">
-          <h2 className="mb-2 font-baslik text-lg text-murekkep">📝 Notlarda bulunanlar ({notEslesen.length})</h2>
+          <h2 className="flex items-center gap-2 mb-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="senaryo" className="h-5 w-5 text-gise" /> Notlarda bulunanlar ({notEslesen.length})</h2>
           <ul className="space-y-2">
             {notEslesen.map((r, i) => (
               <li key={i} className="rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
@@ -163,7 +164,7 @@ export default function KulupHafizasi() {
               {e.eserPosterUrl ? (
                 <img src={e.eserPosterUrl} alt={e.eserBaslik} className="aspect-[2/3] w-full object-cover" loading="lazy" />
               ) : (
-                <div className="flex aspect-[2/3] w-full items-center justify-center bg-kagit text-3xl">🎬</div>
+                <div className="flex aspect-[2/3] w-full items-center justify-center bg-kagit text-3xl"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
               )}
               <div className="p-2">
                 <p className="line-clamp-2 font-baslik text-sm leading-tight text-murekkep">{e.eserBaslik}</p>
@@ -172,15 +173,15 @@ export default function KulupHafizasi() {
                 </p>
                 {e.kulupOrtalamasi?.puan != null && (
                   <p className="text-[11px] font-bold text-murekkep" title={`${e.kulupOrtalamasi.oySayisi || 0} oy · Sinema Odası puanlama töreni`}>
-                    ⭐ Kulüp: {Number(e.kulupOrtalamasi.puan).toLocaleString('tr-TR', { maximumFractionDigits: 2 })}/10
+                    <SinemaIkon ad="yildiz" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kulüp: {Number(e.kulupOrtalamasi.puan).toLocaleString('tr-TR', { maximumFractionDigits: 2 })}/10
                   </p>
                 )}
                 <div className="mt-1.5 flex flex-wrap gap-1">
                   <Link to={`/inceleme/${e.id}`} className="rounded-full bg-gise px-2 py-0.5 text-[10px] text-kagit">
-                    📓 Defter
+                    <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Defter
                   </Link>
                   <Link to={`/inceleme/${e.id}/ozet`} className="rounded-full bg-kagit px-2 py-0.5 text-[10px] text-murekkep ring-1 ring-cizgi">
-                    📄 Özet
+                    <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Özet
                   </Link>
                 </div>
               </div>

@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
@@ -77,7 +78,7 @@ export default function IncelemeOzeti() {
           ← İnceleme Defteri
         </Link>
         <button onClick={() => window.print()} className="ml-auto rounded-full bg-gise px-4 py-1.5 font-govde text-xs text-kagit">
-          🖨️ Yazdır / PDF Olarak Kaydet
+          <SinemaIkon ad="yazici" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Yazdır / PDF Olarak Kaydet
         </button>
       </div>
       <p className="mb-3 text-xs text-kraft">Özet, defterdeki ve Yakın Okuma kartlarındaki mevcut yazılardan o anda derlenir. Kişisel notlar hiçbir zaman özete girmez.</p>

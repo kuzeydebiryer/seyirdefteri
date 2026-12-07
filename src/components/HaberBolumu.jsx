@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -47,12 +48,12 @@ function HaberSatiri({ haber, kullanici }) {
           {kucukGorsel ? (
             <img src={kucukGorsel} alt="" className="h-full w-full object-cover" />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-lg text-kraft">📰</div>
+            <div className="flex h-full w-full items-center justify-center text-lg text-kraft"><SinemaIkon ad="gazete" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
           )}
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-govde text-sm font-medium text-murekkep line-clamp-2">
-            {haber.oneCikan && <span title="Öne çıkan">⭐ </span>}
+            {haber.oneCikan && <span title="Öne çıkan"><SinemaIkon ad="yildiz" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>}
             {haber.baslik}
           </p>
           {haber.icerik && <p className="mt-0.5 line-clamp-1 text-xs text-kraft">{onizlemeMetniCikar(haber.icerik)}</p>}
@@ -311,14 +312,14 @@ export default function HaberBolumu({
                 onClick={() => setGomuluEserAcik((a) => !a)}
                 className="rounded-sm bg-kagit px-3 py-1 font-govde text-xs text-kraft ring-1 ring-cizgi hover:ring-deniz/50"
               >
-                🎬📚 İçeriğe Film/Dizi/Kitap Şeridi Ekle
+                <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />İçeriğe Film/Dizi/Kitap Şeridi Ekle
               </button>
               <button
                 type="button"
                 onClick={() => setListedenEkleAcik((a) => !a)}
                 className="rounded-sm bg-kagit px-3 py-1 font-govde text-xs text-kraft ring-1 ring-cizgi hover:ring-deniz/50"
               >
-                📋 Listeden Ekle
+                <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Listeden Ekle
               </button>
             </div>
 

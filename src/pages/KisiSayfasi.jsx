@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -415,7 +416,7 @@ export default function KisiSayfasi() {
 
               <div className="relative flex flex-col items-center gap-1">
                 <button onClick={() => setIlgiliEkleAcik((a) => !a)} className="flex flex-col items-center gap-1">
-                  <span className="text-2xl text-cizgi">📚</span>
+                  <span className="text-2xl text-cizgi"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>
                   <span className="text-[10px] uppercase tracking-wide text-kraft">İlgili Kitap</span>
                 </button>
                 {ilgiliEkleAcik && (
@@ -534,7 +535,7 @@ export default function KisiSayfasi() {
 
           {ilgiliKitaplar.length > 0 && (
             <div className="mt-4">
-              <p className="mb-1 text-xs text-kraft">📚 İlgili Kitaplar</p>
+              <p className="mb-1 text-xs text-kraft"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />İlgili Kitaplar</p>
               <div className="flex gap-2 overflow-x-auto pb-1">
                 {ilgiliKitaplar.map((k) => (
                   <div key={k.id || `yeni-${k.digerDisId}`} className="group relative w-16 shrink-0">

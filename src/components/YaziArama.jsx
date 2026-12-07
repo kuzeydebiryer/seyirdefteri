@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useState } from 'react'
 import GonderiKarti from './GonderiKarti.jsx'
 import { yaziAra } from '../utils/yaziArama.js'
@@ -47,7 +48,7 @@ export default function YaziArama() {
         onClick={() => setAcik((a) => !a)}
         className="mb-3 flex w-full items-center justify-between rounded-sm bg-kagitKoyu px-4 py-2 text-left ring-1 ring-cizgi"
       >
-        <span className="font-baslik text-lg text-murekkep">🔍 Yazı Ara</span>
+        <span className="font-baslik text-lg text-murekkep"><SinemaIkon ad="ara" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Yazı Ara</span>
         <span className="text-xs text-kraft">{acik ? '▲ Gizle' : '▼ Göster'}</span>
       </button>
 

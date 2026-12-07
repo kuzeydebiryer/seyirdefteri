@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { Link } from 'react-router-dom'
 
 const OYUNLAR = [
@@ -15,7 +16,7 @@ const OYUNLAR = [
 export default function Oyunlar() {
   return (
     <div>
-      <h1 className="mb-1 font-baslik text-2xl text-murekkep">🎲 Sinema Oyunları</h1>
+      <h1 className="flex items-center gap-2 mb-1 font-baslik text-2xl text-murekkep"><SinemaIkon ad="bilmece" className="h-7 w-7 text-gise" /> Sinema Oyunları</h1>
       <p className="mb-6 text-sm text-kraft">Topluluğun izlediği filmlerden, topluluğun paylaştığı alıntılardan — tamamen size özel sorular.</p>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

@@ -1,3 +1,4 @@
+import SinemaIkon, { SimgeliMetin } from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PlatformYeniEklentiFormu from '../components/PlatformYeniEklentiFormu.jsx'
@@ -47,7 +48,7 @@ export default function Platformlar() {
 
   return (
     <div>
-      <h1 className="mb-1 font-baslik text-2xl text-murekkep">📡 Platformlar</h1>
+      <h1 className="flex items-center gap-2 mb-1 font-baslik text-2xl text-murekkep"><SinemaIkon ad="yayin" className="h-7 w-7 text-gise" /> Platformlar</h1>
       <p className="mb-6 text-sm text-kraft">Bir platform seç, o an abonelikle izlenebilen film ve dizileri keşfet.</p>
 
       <YakindaGelecekler yenilemeTetik={yakindaYenile} tumunuGorLink="/yakinda-geliyor" />
@@ -78,7 +79,7 @@ export default function Platformlar() {
                   dijitalFiltre === f.id ? 'bg-murekkep text-kagit ring-murekkep' : 'bg-kagitKoyu text-kraft ring-cizgi'
                 }`}
               >
-                {f.etiket}
+                <SimgeliMetin metin={f.etiket} />
               </button>
             ))}
           </div>
@@ -99,7 +100,7 @@ export default function Platformlar() {
             {p.logo_path ? (
               <img src={`${TMDB_LOGO}${p.logo_path}`} alt={p.provider_name} className="h-14 w-14 rounded-sm object-cover" />
             ) : (
-              <span className="flex h-14 w-14 items-center justify-center rounded-sm bg-kagit text-2xl">📡</span>
+              <span className="flex h-14 w-14 items-center justify-center rounded-sm bg-kagit text-2xl"><SinemaIkon ad="yayin" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>
             )}
             <p className="text-center text-xs text-murekkep">{p.provider_name}</p>
           </Link>
@@ -112,7 +113,7 @@ export default function Platformlar() {
           to="/platform/dijital"
           className="flex flex-col items-center gap-2 rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi transition hover:ring-deniz/50"
         >
-          <span className="flex h-14 w-14 items-center justify-center rounded-sm bg-kagit text-2xl">💻</span>
+          <span className="flex h-14 w-14 items-center justify-center rounded-sm bg-kagit text-2xl"><SinemaIkon ad="yayin" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>
           <p className="text-center text-xs text-murekkep">Dijital</p>
         </Link>
       </div>

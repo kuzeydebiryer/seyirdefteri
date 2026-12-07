@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useKisiselListeler } from '../hooks/useKisiselListeler.js'
 import { listeOlustur } from '../utils/kisiselListe.js'
+import SinemaIkon from '../components/SinemaIkon.jsx'
 
 export default function Listelerim() {
   const { kullanici, profil } = useAuth()
@@ -39,11 +40,11 @@ export default function Listelerim() {
         </button>
       </div>
       <Link to="/birlikte-ne-izlesek" className="mb-3 mr-2 inline-flex items-center gap-1 rounded-sm bg-kagitKoyu px-3 py-1.5 font-govde text-xs text-murekkep ring-1 ring-cizgi hover:text-deniz">
-        🍿 Birlikte ne izlesek?
+        <SinemaIkon ad="koltuklar" className="h-4 w-4 text-gise" /> Birlikte ne izlesek?
       </Link>
       {profil?.yonetici === true && (
       <Link to="/katalog-eklentisi" className="mb-3 inline-flex items-center gap-1 rounded-sm bg-kagitKoyu px-3 py-1.5 font-govde text-xs text-murekkep ring-1 ring-cizgi hover:text-deniz">
-        📺 Listelerimi Stremio / Nuvio'da kullan
+        <SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Listelerimi Stremio / Nuvio'da kullan
       </Link>
       )}
       <p className="mb-6 text-xs text-kraft">

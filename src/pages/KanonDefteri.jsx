@@ -8,6 +8,7 @@ import { gorunenAdGetir } from '../utils/gorunenAd.js'
 import { izlediklerimiGetir } from '../utils/izlenenler.js'
 import { yapimAra } from '../utils/odaEkrani.js'
 import { KANON_BOYU, kanonBelgeId, kanonKaydet, kanonNotlariniGetir, kanonNotuYaz, kulupKanonlariniGetir } from '../utils/kanon.js'
+import SinemaIkon from '../components/SinemaIkon.jsx'
 
 // 🎞️ Sinematek (eski adıyla Kanon Defteri; koleksiyon adları 'kanon…' olarak kaldı) — küçük kulüp için "en iyi 100" yerine:
 //   • herkesin yıllık 10 filmi + tek cümlelik savunma (yan yana)
@@ -86,7 +87,7 @@ export default function KanonDefteri() {
       </Link>
       <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="font-baslik text-2xl text-murekkep">🎞️ Sinematek</h1>
+          <h1 className="flex items-center gap-2 font-baslik text-2xl text-murekkep"><SinemaIkon ad="projektor" className="h-7 w-7 text-gise" /> Sinematek</h1>
           <p className="text-sm text-kraft">Her yıl herkes kendi “Final Kurgu”sunu seçer: 10 film, her birine tek cümlelik savunma. Kesişenler kulübün Ortak Sinemateği olur.</p>
         </div>
         <div className="flex gap-1">
@@ -121,7 +122,7 @@ export default function KanonDefteri() {
             />
           ) : (
             <button type="button" onClick={() => setDuzenle(true)} className="rounded-sm bg-muhur px-3 py-1.5 font-govde text-xs text-kagit">
-              ✏️ {benimki?.filmler?.length ? `${yil} Final Kurgumu düzenle` : `${yil} Final Kurgumu oluştur`}
+              <SinemaIkon ad="kalem" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{benimki?.filmler?.length ? `${yil} Final Kurgumu düzenle` : `${yil} Final Kurgumu oluştur`}
             </button>
           )}
         </div>
@@ -129,7 +130,7 @@ export default function KanonDefteri() {
 
       {/* Ortak kanon */}
       <section className="mt-6">
-        <h2 className="font-baslik text-lg text-murekkep">🤝 Ortak Sinematek {yil}</h2>
+        <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="kesisim" className="h-5 w-5 text-gise" /> Ortak Sinematek {yil}</h2>
         {ortak.length === 0 ? (
           <p className="mt-1 text-xs text-kraft">
             {buYilinKi.length < 2 ? 'En az iki kişi Final Kurgusunu girince kesişimler burada görünecek.' : 'Bu yıl listeleriniz hiç kesişmedi — ne kadar farklısınız!'}
@@ -155,7 +156,7 @@ export default function KanonDefteri() {
       {/* Birbirinin kanonundan izleme ilerlemesi */}
       {buYilinKi.length > 0 && Object.keys(izlenen).length > 0 && (
         <section className="mt-6">
-          <h2 className="font-baslik text-lg text-murekkep">🎯 Birbirinizin Final Kurgusundan</h2>
+          <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="secim" className="h-5 w-5 text-gise" /> Birbirinizin Final Kurgusundan</h2>
           <p className="text-[11px] text-kraft">Satırdaki kişi, sütundaki kişinin Final Kurgusundan kaç filmi izledi.</p>
           <div className="mt-2 overflow-x-auto">
             <table className="text-xs">
@@ -199,7 +200,7 @@ export default function KanonDefteri() {
 
       {/* Kanonlar yan yana */}
       <section className="mt-6">
-        <h2 className="font-baslik text-lg text-murekkep">✂️ Final Kurgular {yil}</h2>
+        <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="makas" className="h-5 w-5 text-gise" /> Final Kurgular {yil}</h2>
         {buYilinKi.length === 0 ? (
           <p className="mt-1 text-xs text-kraft">Bu yıl için henüz Final Kurgu girilmedi.</p>
         ) : (
@@ -295,7 +296,7 @@ function KanonSutunu({ kanon, renk, sahipAdi, onceki, benimUid, benimIzledikleri
                       }}
                       className="mt-0.5 block text-[10px] text-deniz hover:underline"
                     >
-                      ✍️ {benimNotum ? 'notunu düzenle' : 'not bırak'}
+                      <SinemaIkon ad="kalem" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{benimNotum ? 'notunu düzenle' : 'not bırak'}
                     </button>
                   )
                 )}

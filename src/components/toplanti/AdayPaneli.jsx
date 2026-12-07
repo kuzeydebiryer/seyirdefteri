@@ -1,3 +1,4 @@
+import SinemaIkon from '../SinemaIkon.jsx'
 import { useState } from 'react'
 import { oneriEkle } from '../../utils/etkinlikOnerisi.js'
 import { adayaOyVer, adayOyumuGeriCek, kazananiEtkinlikYap } from '../../utils/odaEkrani.js'
@@ -68,7 +69,7 @@ export default function AdayPaneli({ etkinlik, topluluk, sonuc, oylar, oylama, b
         <div className="mb-3 flex flex-wrap gap-2 rounded-sm bg-white/5 p-2 ring-1 ring-white/10">
           {oylama.durum !== 'acik' && (
             <Dugme birincil disabled={mesgul || sonuc.length === 0} onClick={baslat}>
-              🗳️ {oylama.durum === 'bitti' ? 'Oylamayı yeniden aç' : 'Oylamayı başlat'}
+              <SinemaIkon ad="oy" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{oylama.durum === 'bitti' ? 'Oylamayı yeniden aç' : 'Oylamayı başlat'}
             </Dugme>
           )}
           {oylama.durum === 'acik' && (
@@ -88,7 +89,7 @@ export default function AdayPaneli({ etkinlik, topluluk, sonuc, oylar, oylama, b
         <div className="mb-3 rounded-md bg-[#C9A227]/20 p-3 ring-1 ring-[#ffd84d]/60">
           {kazanan ? (
             <>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#ffd84d]">🏆 Kazanan</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#ffd84d]"><SinemaIkon ad="defne" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kazanan</p>
               <p className="font-baslik text-lg text-white">
                 {kazanan.eserBaslik} <span className="text-sm text-[#d9d2c3]">({kazanan.oy} oy)</span>
               </p>
@@ -115,7 +116,7 @@ export default function AdayPaneli({ etkinlik, topluluk, sonuc, oylar, oylama, b
                       )
                     }
                   >
-                    📅 Kazananı gelecek etkinlik yap
+                    <SinemaIkon ad="takvim" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kazananı gelecek etkinlik yap
                   </Dugme>
                 </div>
               )}
@@ -134,7 +135,7 @@ export default function AdayPaneli({ etkinlik, topluluk, sonuc, oylar, oylama, b
               {a.eserPosterUrl ? (
                 <img src={a.eserPosterUrl} alt="" className="h-14 w-10 shrink-0 rounded-sm object-cover" />
               ) : (
-                <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded-sm bg-white/10 text-xs">🎬</div>
+                <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded-sm bg-white/10 text-xs"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
               )}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold text-white">
@@ -171,7 +172,7 @@ export default function AdayPaneli({ etkinlik, topluluk, sonuc, oylar, oylama, b
                   onClick={() => islem(() => durumYaz({ adayOylamasi: { durum: 'bitti', kazananId: a.id } }))}
                   className="shrink-0 rounded-full bg-white/10 px-2 py-1 text-[10px] text-white ring-1 ring-white/20"
                 >
-                  🏆 Kazanan bu
+                  <SinemaIkon ad="defne" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kazanan bu
                 </button>
               )}
             </li>

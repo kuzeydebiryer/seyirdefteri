@@ -1,3 +1,4 @@
+import SinemaIkon from '../SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { kullaniciListeleriGetir, listeOgeleriGetir } from '../../utils/kisiselListe.js'
 import { yansitilacakEser } from '../../utils/odaEkrani.js'
@@ -110,7 +111,7 @@ export default function YansitPaneli({ etkinlik, benimUid, adim, ekran, yansit, 
       >
         {etkinlik.eserPosterUrl && <img src={etkinlik.eserPosterUrl} alt="" className="h-12 w-8 rounded-sm object-cover" />}
         <span className="flex-1 truncate text-xs text-white">{etkinlik.eserBaslik}</span>
-        <span className="text-[11px] font-bold text-[#ffd84d]">📺 Yansıt</span>
+        <span className="text-[11px] font-bold text-[#ffd84d]"><SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Yansıt</span>
       </button>
 
       <Baslik>Ödül adaylıkları</Baslik>
@@ -120,7 +121,7 @@ export default function YansitPaneli({ etkinlik, benimUid, adim, ekran, yansit, 
         onClick={() => calistir('odul', () => yansit({ tur: 'odul', odul: odulYansitmaVerisi(etkinlik.eserBaslik, adayliklar), vurgu: null }))}
         className="w-full rounded-sm bg-white/10 px-3 py-2 text-left text-xs text-white ring-1 ring-white/20 hover:bg-white/20 disabled:opacity-50"
       >
-        🏆 {etkinlik.eserBaslik}: {adayliklar ? (adayliklar.toplam ? `${adayliklar.toplam} adaylık ve rakipleri` : 'kayıtlı adaylık yok') : 'yükleniyor…'}
+        <SinemaIkon ad="defne" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{etkinlik.eserBaslik}: {adayliklar ? (adayliklar.toplam ? `${adayliklar.toplam} adaylık ve rakipleri` : 'kayıtlı adaylık yok') : 'yükleniyor…'}
       </button>
 
       <Baslik>Senkron oynatıcı</Baslik>
@@ -143,7 +144,7 @@ export default function YansitPaneli({ etkinlik, benimUid, adim, ekran, yansit, 
           onClick={() => tmdbVideolariGetir(etkinlik.eserTmdbId).then(setFragmanlar).catch(() => setFragmanlar([]))}
           className="mb-2 w-full rounded-sm bg-white/10 px-3 py-2 text-xs text-white ring-1 ring-white/20 hover:bg-white/20"
         >
-          🎞️ Fragman ve klipleri getir
+          <SinemaIkon ad="serit" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Fragman ve klipleri getir
         </button>
       ) : fragmanlar.length === 0 ? (
         <p className="mb-2 text-xs text-[#b9b2a3]">TMDB’de fragman bulunamadı.</p>
@@ -186,7 +187,7 @@ export default function YansitPaneli({ etkinlik, benimUid, adim, ekran, yansit, 
                 className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold text-[#0b0b10] disabled:opacity-50"
                 style={{ background: '#C9A227' }}
               >
-                📺 Yansıt
+                <SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Yansıt
               </button>
             </li>
           ))}
@@ -200,7 +201,7 @@ export default function YansitPaneli({ etkinlik, benimUid, adim, ekran, yansit, 
           className="min-w-0 flex-1 rounded-sm bg-white/10 px-2 py-1.5 text-xs text-white placeholder-[#b9b2a3] ring-1 ring-white/20"
         />
         <button type="submit" disabled={!sosyalLink.trim() || !!mesgul} className="shrink-0 rounded-sm px-2.5 text-[11px] font-bold text-[#0b0b10] disabled:opacity-40" style={{ background: '#C9A227' }}>
-          📺
+          <SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />
         </button>
       </form>
 
@@ -216,7 +217,7 @@ export default function YansitPaneli({ etkinlik, benimUid, adim, ekran, yansit, 
         <ul className="space-y-1">
           {listeler.map((l) => (
             <li key={l.id} className="flex items-center gap-2 rounded-sm bg-white/5 p-1.5 ring-1 ring-white/10">
-              {l.kapakUrl ? <img src={l.kapakUrl} alt="" className="h-10 w-7 rounded-sm object-cover" /> : <span className="w-7 text-center">📋</span>}
+              {l.kapakUrl ? <img src={l.kapakUrl} alt="" className="h-10 w-7 rounded-sm object-cover" /> : <span className="w-7 text-center"><SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>}
               <span className="min-w-0 flex-1 truncate text-xs text-white">
                 {l.baslik} <span className="text-[#b9b2a3]">({l.ogeSayisi || 0})</span>
               </span>
@@ -241,7 +242,7 @@ export default function YansitPaneli({ etkinlik, benimUid, adim, ekran, yansit, 
         onClick={() => calistir('aday', () => yansit({ tur: 'aday' }))}
         className="w-full rounded-sm bg-white/10 px-3 py-2 text-xs text-white ring-1 ring-white/20 hover:bg-white/20 disabled:opacity-50"
       >
-        🗳️ Aday oylamasını yansıt
+        <SinemaIkon ad="oy" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Aday oylamasını yansıt
       </button>
 
       {hata && <p className="mt-3 rounded-sm bg-[#9b1c1c]/80 px-3 py-2 text-xs text-white">{hata}</p>}

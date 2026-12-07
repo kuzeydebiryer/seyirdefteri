@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import {
@@ -239,9 +240,9 @@ export default function GonderiDetay() {
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-kraft">
               {gonderi.turler && <span>{gonderi.turler}</span>}
               {gonderi.tur === 'sinema' && gonderi.sureDk && <span>⏱ {gonderi.sureDk} dk</span>}
-              {gonderi.tur === 'dizi' && gonderi.sezonSayisi && <span>📺 {gonderi.sezonSayisi} sezon</span>}
+              {gonderi.tur === 'dizi' && gonderi.sezonSayisi && <span><SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{gonderi.sezonSayisi} sezon</span>}
               {gonderi.tur === 'dizi' && gonderi.bolumSayisi && <span>{gonderi.bolumSayisi} bölüm</span>}
-              {gonderi.tur === 'kitap' && gonderi.sayfaSayisi && <span>📄 {gonderi.sayfaSayisi} sayfa</span>}
+              {gonderi.tur === 'kitap' && gonderi.sayfaSayisi && <span><SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{gonderi.sayfaSayisi} sayfa</span>}
               {gonderi.tur === 'kitap' && gonderi.yayinevi && <span>{gonderi.yayinevi}</span>}
               {gonderi.dbPuan && <span>{gonderi.tur === 'kitap' ? 'Google' : 'TMDB'} {gonderi.dbPuan}</span>}
             </div>
@@ -325,7 +326,7 @@ export default function GonderiDetay() {
             )}
             {gonderi.yapilacaklar && (
               <div>
-                <p className="text-xs uppercase tracking-widest text-gise mb-1">📍 Yapılacaklar / Görülecek Yerler</p>
+                <p className="text-xs uppercase tracking-widest text-gise mb-1"><SinemaIkon ad="konum" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Yapılacaklar / Görülecek Yerler</p>
                 <ul className="list-disc pl-4 text-sm text-murekkep space-y-0.5">
                   {gonderi.yapilacaklar
                     .split('\n')

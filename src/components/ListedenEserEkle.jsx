@@ -1,3 +1,4 @@
+import SinemaIkon, { SimgeliMetin } from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { kullaniciListeleriGetir, listeOgeleriGetir } from '../utils/kisiselListe.js'
@@ -143,7 +144,7 @@ export default function ListedenEserEkle({ onEkle, onKapat }) {
             }}
             className={`rounded-full px-2.5 py-1 text-[11px] ${kaynak === k.id ? 'bg-gise text-kagit' : 'bg-kagitKoyu text-kraft ring-1 ring-cizgi'}`}
           >
-            {k.etiket}
+            <SimgeliMetin metin={k.etiket} />
           </button>
         ))}
       </div>
@@ -271,13 +272,13 @@ export default function ListedenEserEkle({ onEkle, onKapat }) {
                         {oge.posterUrl ? (
                           <img src={oge.posterUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-lg opacity-40">🎬</div>
+                          <div className="flex h-full w-full items-center justify-center text-lg opacity-40"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                         )}
                       </div>
                       {secili && (
                         <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-gise text-[10px] text-kagit">✓</span>
                       )}
-                      <p className="truncate bg-kagitKoyu px-1 py-0.5 text-[10px] text-murekkep">{oge.baslik}</p>
+                      <p className="truncate bg-kagitKoyu px-1 py-0.5 text-[10px] text-murekkep"><SimgeliMetin metin={oge.baslik} /></p>
                     </button>
                   )
                 })}

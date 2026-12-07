@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -159,7 +160,7 @@ export default function GonderiKarti({ gonderi }) {
           >
             {benBegendimMi ? '♥' : '♡'} {begenenler.length > 0 && begenenler.length}
           </button>
-          <span>💬 {gonderi.yorumSayisi || 0} yorum</span>
+          <span><SinemaIkon ad="altyazi" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{gonderi.yorumSayisi || 0} yorum</span>
         </div>
       </div>
     </article>

@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -57,7 +58,7 @@ export default function KitapIstekleri() {
         ← Kitap
       </Link>
       <div className="mt-1 mb-1 flex items-center justify-between">
-        <h1 className="font-baslik text-2xl text-murekkep">📖 Kitap Arıyorum</h1>
+        <h1 className="flex items-center gap-2 font-baslik text-2xl text-murekkep"><SinemaIkon ad="kitap" className="h-7 w-7 text-gise" /> Kitap Arıyorum</h1>
         {kullanici && (
           <button onClick={() => setFormAcik((a) => !a)} className="rounded-full bg-gise px-3 py-1.5 font-govde text-xs text-kagit">
             {formAcik ? 'Vazgeç' : '+ Kitap Ara'}

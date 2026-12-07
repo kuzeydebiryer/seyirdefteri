@@ -1,3 +1,4 @@
+import SinemaIkon, { SimgeliMetin } from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { httpsCallable } from 'firebase/functions'
@@ -97,7 +98,7 @@ export default function DisListeler() {
       <Link to="/diziler" className="text-xs text-kraft hover:text-deniz">
         Dizi
       </Link>
-      <h1 className="mt-1 mb-1 font-baslik text-2xl text-murekkep">🎞️📺 En İyi Listeler</h1>
+      <h1 className="flex items-center gap-2 mt-1 mb-1 font-baslik text-2xl text-murekkep"><SinemaIkon ad="serit" className="h-7 w-7 text-gise" /> En İyi Listeler</h1>
       <p className="mb-6 text-sm text-kraft">
         Sinema ve dizi tarihinin zirvesine çıkan eserler — dünyanın en saygın topluluklarının/yayınlarının oylarıyla
         şekillenen, kuşaktan kuşağa aktarılan başyapıt listeleri.
@@ -116,7 +117,7 @@ export default function DisListeler() {
               filtreTuru === s.id ? 'bg-gise text-kagit' : 'bg-kagitKoyu text-kraft ring-1 ring-cizgi hover:text-murekkep'
             }`}
           >
-            {s.etiket}
+            <SimgeliMetin metin={s.etiket} />
           </button>
         ))}
       </div>
@@ -136,14 +137,14 @@ export default function DisListeler() {
                     onClick={() => setTur('sinema')}
                     className={`rounded-full px-3 py-1 text-xs ${tur === 'sinema' ? 'bg-gise text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi'}`}
                   >
-                    🎬 Film
+                    <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Film
                   </button>
                   <button
                     type="button"
                     onClick={() => setTur('dizi')}
                     className={`rounded-full px-3 py-1 text-xs ${tur === 'dizi' ? 'bg-gise text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi'}`}
                   >
-                    📺 Dizi
+                    <SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Dizi
                   </button>
                 </div>
               </div>
@@ -179,7 +180,7 @@ export default function DisListeler() {
                       onClick={() => setStil(id)}
                       className={`rounded-full px-2.5 py-1 text-[11px] ${ornek.sinif} ${stil === id ? 'ring-2 ring-offset-1 ring-offset-kagitKoyu' : ''}`}
                     >
-                      {ornek.etiket}
+                      <SimgeliMetin metin={ornek.etiket} />
                     </button>
                   ))}
                 </div>
@@ -225,7 +226,7 @@ export default function DisListeler() {
                 {liste.stil === 'letterboxd' && <LetterboxdNoktalarIkon className="h-4 w-9 shrink-0" />}
                 {liste.stil === 'criterion' && <CriterionIkon className="h-4 w-4 shrink-0" />}
                 {liste.stil === 'binbirfilm' && <BinBirFilmIkon className="shrink-0 px-1 py-0.5 text-[10px]" />}
-                {liste.ad}
+                <SimgeliMetin metin={liste.ad} />
               </p>
               <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] ${STIL_ORNEKLERI[liste.stil]?.sinif || ''}`}>
                 {liste.kisaAd}
@@ -233,7 +234,7 @@ export default function DisListeler() {
             </Link>
             {profil?.yonetici && (
               <button onClick={() => silTiklandi(liste)} className="ml-2 shrink-0 text-xs text-kraft hover:text-muhur">
-                🗑️
+                <SinemaIkon ad="cop" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />
               </button>
             )}
           </div>

@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { gorunenAdGetir } from '../utils/gorunenAd.js'
 import { tumAltTurleriGetir } from '../utils/sinemaTurleri.js'
 import { eserinListeSiralariGetir } from '../utils/disariListeler.js'
@@ -1525,7 +1526,7 @@ export default function EserSayfasi({ tur }) {
                 {detay.sertifika && (
                   <span className="rounded-sm bg-black/40 px-1.5 py-0.5 font-medium text-white ring-1 ring-white/30">{detay.sertifika}</span>
                 )}
-                {detay.sezonSayisi && <span>📺 {detay.sezonSayisi} sezon</span>}
+                {detay.sezonSayisi && <span><SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{detay.sezonSayisi} sezon</span>}
                 {detay.bolumSayisi && <span>{detay.bolumSayisi} bölüm</span>}
               </div>
               {detay.fragmanId && (
@@ -1621,11 +1622,11 @@ export default function EserSayfasi({ tur }) {
                     {detay.sertifika}
                   </span>
                 )}
-                {detay.sezonSayisi && <span>📺 {detay.sezonSayisi} sezon</span>}
+                {detay.sezonSayisi && <span><SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{detay.sezonSayisi} sezon</span>}
                 {detay.bolumSayisi && <span>{detay.bolumSayisi} bölüm</span>}
               </>
             )}
-            {detay.sayfaSayisi && <span>📄 {detay.sayfaSayisi} sayfa</span>}
+            {detay.sayfaSayisi && <span><SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{detay.sayfaSayisi} sayfa</span>}
             {detay.yayinevi &&
               (tur === 'kitap' ? (
                 <Link to={`/yayinevi/${encodeURIComponent(detay.yayinevi)}`} className="hover:text-deniz hover:underline">
@@ -1659,7 +1660,7 @@ export default function EserSayfasi({ tur }) {
                   {storytelDetay?.storytelSure && (
                     <div className="min-w-0 flex-1 px-3 py-2 text-center">
                       <p className="text-[10px] uppercase tracking-wide text-kraft">Süre</p>
-                      <p className="mt-0.5 truncate text-sm font-medium text-murekkep">🎧 {storytelDetay.storytelSure}</p>
+                      <p className="mt-0.5 truncate text-sm font-medium text-murekkep"><SinemaIkon ad="kulaklik" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{storytelDetay.storytelSure}</p>
                     </div>
                   )}
                   {storytelDetay?.storytelPuan != null && (
@@ -1804,7 +1805,7 @@ export default function EserSayfasi({ tur }) {
                 <p className="mt-1 text-xs text-kraft">
                   {detay.ulkeler?.length > 0 && (
                     <>
-                      🌍{' '}
+                      <SinemaIkon ad="dunya" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{' '}
                       {detay.ulkeler.map((u, i) => (
                         <span key={u.kod}>
                           <Link to={`/kesfet-filtre/${tur}?ulke=${u.kod}&ad=${encodeURIComponent(u.ad)}`} className="hover:text-deniz hover:underline">
@@ -1836,7 +1837,7 @@ export default function EserSayfasi({ tur }) {
 
           {tur === 'kitap' && kullanici && !duzenleModuAcik && (
             <button onClick={duzenlemeyiAc} className="mt-2 text-[11px] text-kraft hover:text-deniz hover:underline">
-              ✏️ Bilgiyi Düzenle
+              <SinemaIkon ad="kalem" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Bilgiyi Düzenle
             </button>
           )}
 
@@ -2081,7 +2082,7 @@ export default function EserSayfasi({ tur }) {
                   disabled={izlenecekIsleniyor}
                   className="self-center rounded-sm bg-kagitKoyu px-3 py-1.5 font-govde text-xs text-murekkep ring-1 ring-cizgi disabled:opacity-40"
                 >
-                  🎧 {dinlemeFormAcik ? 'Vazgeç' : 'Dinlemeye Başla'}
+                  <SinemaIkon ad="kulaklik" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{dinlemeFormAcik ? 'Vazgeç' : 'Dinlemeye Başla'}
                 </button>
               )}
             </div>
@@ -2246,7 +2247,7 @@ export default function EserSayfasi({ tur }) {
               />
               <span className="text-xs text-kraft">dk</span>
               <button type="submit" disabled={izlenecekIsleniyor} className="rounded-sm bg-muhur px-3 py-1 font-govde text-[11px] text-kagit disabled:opacity-40">
-                🎧 Dinlemeye Başla
+                <SinemaIkon ad="kulaklik" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Dinlemeye Başla
               </button>
             </form>
           )}
@@ -2351,7 +2352,7 @@ export default function EserSayfasi({ tur }) {
               </button>
               <label className="flex items-center gap-1">
                 <input type="checkbox" checked={gunlukTekrar} onChange={(e) => setGunlukTekrar(e.target.checked)} />
-                🔄 Yeniden {tur === 'kitap' ? 'okuma' : 'izleme'}
+                <SinemaIkon ad="yenile" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Yeniden {tur === 'kitap' ? 'okuma' : 'izleme'}
               </label>
               {gunlukTarihi === new Date().toISOString().slice(0, 10) && (
                 <span className="text-[10px] text-kraft opacity-70">— eskiden {tur === 'kitap' ? 'okuduysan' : 'izlediysen'} tarihi değiştir</span>
@@ -2366,7 +2367,7 @@ export default function EserSayfasi({ tur }) {
                 onClick={() => setTriviaAcik((a) => !a)}
                 className="flex w-full items-center justify-between text-xs uppercase tracking-widest text-gise"
               >
-                <span>🔍 İlginç Bilgiler</span>
+                <span><SinemaIkon ad="ara" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />İlginç Bilgiler</span>
                 <span className="text-kraft">{triviaAcik ? '▲' : '▼'}</span>
               </button>
               {triviaAcik && (
@@ -2423,7 +2424,7 @@ export default function EserSayfasi({ tur }) {
 
           {esereAitListeler.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-kraft">
-              <span>📋 Listelerde:</span>
+              <span><SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Listelerde:</span>
               {esereAitListeler.map((l) => (
                 <Link
                   key={l.id}
@@ -2614,7 +2615,7 @@ export default function EserSayfasi({ tur }) {
                                   ) : (
                                     ilgiliHedefTur === 'kitap' && (
                                       <div className="flex h-9 w-6 shrink-0 items-center justify-center rounded-sm bg-kagitKoyu text-[9px]">
-                                        📖
+                                        <SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />
                                       </div>
                                     )
                                   )}
@@ -2772,7 +2773,7 @@ export default function EserSayfasi({ tur }) {
                     />
                   </div>
                   <p className="mt-1.5 text-xs text-kraft">
-                    🎧 {Math.floor((izlenecekKaydi.suankiDakika || 0) / 60)} sa {(izlenecekKaydi.suankiDakika || 0) % 60} dk dinledin
+                    <SinemaIkon ad="kulaklik" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{Math.floor((izlenecekKaydi.suankiDakika || 0) / 60)} sa {(izlenecekKaydi.suankiDakika || 0) % 60} dk dinledin
                   </p>
                   <form onSubmit={dinlemeIlerlemesiniKaydet} className="mt-2 flex flex-wrap items-center gap-2">
                     <input
@@ -2947,7 +2948,7 @@ export default function EserSayfasi({ tur }) {
 
       {detay.koleksiyon && (
         <div className="mt-6 rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
-          <p className="text-sm text-murekkep">🎬 {detay.koleksiyon.ad} serisinin parçası</p>
+          <p className="text-sm text-murekkep"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{detay.koleksiyon.ad} serisinin parçası</p>
           {detay.koleksiyon.filmler.length > 0 && (
             <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
               {detay.koleksiyon.filmler.map((f) => (
@@ -3086,7 +3087,7 @@ export default function EserSayfasi({ tur }) {
 
       {tur === 'kitap' && (
         <>
-          <h2 className="font-baslik text-lg text-murekkep mb-3">📝 İncelemeler</h2>
+          <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep mb-3"><SinemaIkon ad="senaryo" className="h-5 w-5 text-gise" /> İncelemeler</h2>
           {incelemelerYukleniyor && <p className="text-sm text-kraft">Yükleniyor...</p>}
           {!incelemelerYukleniyor && incelemeler.length === 0 && (
             <p className="text-sm text-kraft">Bu kitap hakkında henüz bir inceleme yazılmadı.</p>
@@ -3111,7 +3112,7 @@ export default function EserSayfasi({ tur }) {
           )}
           <div className="defter-cizgi my-6" />
 
-          <h2 className="font-baslik text-lg text-murekkep mb-3">💬 Alıntı Duvarı</h2>
+          <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep mb-3"><SinemaIkon ad="tirnak" className="h-5 w-5 text-gise" /> Alıntı Duvarı</h2>
           {kullanici && (
             <form onSubmit={alintiPaylas} className="mb-4 space-y-2 rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
               <textarea

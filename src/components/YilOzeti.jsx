@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { Link } from 'react-router-dom'
 import { buYilOlaylariHesapla } from '../utils/yilOzeti.js'
 
@@ -64,7 +65,7 @@ export default function YilOzeti({ yil, yukleniyor, gonderiler, eserPuanlarim, g
               className="rounded-sm bg-kagitKoyu p-4 text-center ring-1 ring-cizgi transition enabled:hover:ring-deniz/50 disabled:cursor-default"
             >
               <p className="font-baslik text-3xl text-murekkep">{filmSayisi}</p>
-              <p className="text-xs text-kraft">🎬 Film</p>
+              <p className="text-xs text-kraft"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Film</p>
             </button>
             <button
               onClick={() => onTuruSec?.('dizi')}
@@ -72,7 +73,7 @@ export default function YilOzeti({ yil, yukleniyor, gonderiler, eserPuanlarim, g
               className="rounded-sm bg-kagitKoyu p-4 text-center ring-1 ring-cizgi transition enabled:hover:ring-deniz/50 disabled:cursor-default"
             >
               <p className="font-baslik text-3xl text-murekkep">{diziSayisi}</p>
-              <p className="text-xs text-kraft">📺 Dizi</p>
+              <p className="text-xs text-kraft"><SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Dizi</p>
             </button>
             <button
               onClick={() => onTuruSec?.('kitap')}
@@ -80,7 +81,7 @@ export default function YilOzeti({ yil, yukleniyor, gonderiler, eserPuanlarim, g
               className="rounded-sm bg-kagitKoyu p-4 text-center ring-1 ring-cizgi transition enabled:hover:ring-deniz/50 disabled:cursor-default"
             >
               <p className="font-baslik text-3xl text-murekkep">{kitapSayisi}</p>
-              <p className="text-xs text-kraft">📖 Kitap</p>
+              <p className="text-xs text-kraft"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kitap</p>
             </button>
             <button
               onClick={() => onTuruSec?.('diger')}
@@ -89,7 +90,7 @@ export default function YilOzeti({ yil, yukleniyor, gonderiler, eserPuanlarim, g
               title="Yazılarını görmek için Yazı & Gezi sekmesine gider"
             >
               <p className="font-baslik text-3xl text-murekkep">{yaziSayisi + geziEtkinlikSayisi}</p>
-              <p className="text-xs text-kraft">✍️ Yazı/Gezi/Etkinlik</p>
+              <p className="text-xs text-kraft"><SinemaIkon ad="kalem" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Yazı/Gezi/Etkinlik</p>
             </button>
           </div>
 

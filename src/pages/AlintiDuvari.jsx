@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import KitapSecici from '../components/KitapSecici.jsx'
@@ -67,7 +68,7 @@ export default function AlintiDuvari() {
 
   return (
     <div>
-      <h1 className="font-baslik text-2xl text-murekkep mb-1">💬 Alıntı Duvarı</h1>
+      <h1 className="flex items-center gap-2 font-baslik text-2xl text-murekkep mb-1"><SinemaIkon ad="tirnak" className="h-7 w-7 text-gise" /> Alıntı Duvarı</h1>
       <p className="mb-4 text-sm text-kraft">Topluluğun kitaplardan paylaştığı en son alıntılar.</p>
 
       {kullanici && (

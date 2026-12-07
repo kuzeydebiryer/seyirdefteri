@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useState } from 'react'
 import Papa from 'papaparse'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -200,7 +201,7 @@ export default function PuanIceAktar({ onTamamlandi }) {
                   {s.isim} {s.yil && `(${s.yil})`}
                 </span>
                 {s.izlemeTarihi && <span className="shrink-0 text-[10px] text-kraft">{s.izlemeTarihi}</span>}
-                {s.tekrarMi && <span className="shrink-0 text-[10px] text-kraft">🔄</span>}
+                {s.tekrarMi && <span className="shrink-0 text-[10px] text-kraft"><SinemaIkon ad="yenile" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>}
                 <span className="shrink-0 text-kraft">★ {s.puan}</span>
                 {!s.eslesme && <span className="shrink-0 text-muhur">Eşleşme yok</span>}
               </li>

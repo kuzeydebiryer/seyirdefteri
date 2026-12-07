@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { sonHabercileriGetir, katilimDegistir, habercSil } from '../utils/etkinlikHabercisi.js'
 import HabercKarti from './HabercKarti.jsx'
+import SinemaIkon from './SinemaIkon.jsx'
 
 // Anasayfada Kitap Dünyası'nın altında — elle girilen en son 3 etkinlik
 // duyurusu, /etkinlik-dunyasi'ndaki TAM haliyle aynı kart (HabercKarti)
@@ -41,7 +42,7 @@ export default function EtkinlikHabercisiOnizleme() {
   return (
     <div className="mb-10">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-baslik text-lg text-murekkep">📢 Etkinlik Habercisi</h2>
+        <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="megafon" className="h-5 w-5 text-gise" /> Etkinlik Habercisi</h2>
         <Link to="/etkinlik-dunyasi" className="shrink-0 whitespace-nowrap text-sm text-kraft hover:text-deniz">
           Tümünü Gör ›
         </Link>

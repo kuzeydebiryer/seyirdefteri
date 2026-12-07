@@ -1,3 +1,4 @@
+import SinemaIkon from '../SinemaIkon.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 // 🎬 Senkron oynatıcı: yansıtan kişi (ya da moderatör) oynat/duraklat/sar dediğinde herkesin
@@ -160,7 +161,7 @@ export default function SenkronOynatici({ video, oynatma, yonetenAd, kontrolEdeb
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#ffd84d]">🎬 Senkron oynatıcı</p>
+      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#ffd84d]"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Senkron oynatıcı</p>
       <h2 className="font-baslik text-2xl text-white">{video?.baslik || 'Kesit'}</h2>
       <p className="mb-3 text-xs text-[#d9d2c3]">
         {kontrolEdebilir ? 'Oynat, duraklat ya da sar: herkes aynı saniyeyi görür.' : `${yonetenAd || 'Yansıtan'} yönetiyor; görüntü kendiliğinden eşitlenir.`}

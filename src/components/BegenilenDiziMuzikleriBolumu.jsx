@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { sonBegenilenDiziMuzikleriGetir } from '../utils/diziMuzigiBegeni.js'
@@ -15,7 +16,7 @@ export default function BegenilenDiziMuzikleriBolumu() {
 
   return (
     <div className="mb-10">
-      <h2 className="mb-3 font-baslik text-lg text-murekkep">🎵 Beğenilen Dizi Müzikleri</h2>
+      <h2 className="flex items-center gap-2 mb-3 font-baslik text-lg text-murekkep"><SinemaIkon ad="nota" className="h-5 w-5 text-gise" /> Beğenilen Dizi Müzikleri</h2>
       <div className="flex gap-3 overflow-x-auto pb-1">
         {muzikler.map((m) => (
           <Link key={m.id} to={`/dizi/${m.tmdbId}`} className="shrink-0" style={{ width: 104 }}>
@@ -23,7 +24,7 @@ export default function BegenilenDiziMuzikleriBolumu() {
               {m.posterUrl ? (
                 <img src={m.posterUrl} alt={m.diziBaslik} className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">🎵</div>
+                <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="nota" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
               )}
             </div>
             <p className="mt-1 truncate text-[11px] text-murekkep">{m.diziBaslik}</p>

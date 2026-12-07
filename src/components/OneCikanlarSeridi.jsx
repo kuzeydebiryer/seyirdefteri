@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { oneCikanlariGetir } from '../utils/etkinlikOneCikan.js'
@@ -50,7 +51,7 @@ export default function OneCikanlarSeridi() {
           rel="noreferrer"
           className="flex shrink-0 items-center gap-2 rounded-sm bg-kagitKoyu px-3 py-2 font-govde text-xs text-murekkep ring-1 ring-cizgi hover:text-muhur"
         >
-          <span>🎟️</span>
+          <span><SinemaIkon ad="bilet" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>
           <span className="whitespace-nowrap">{e.baslik}</span>
         </a>
       ))}

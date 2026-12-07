@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { Link } from 'react-router-dom'
 import YildizPuan from './YildizPuan.jsx'
 import DusunceSemboluIkon from './ikonlar/DusunceSemboluIkon.jsx'
@@ -52,7 +53,7 @@ export default function YeniGunlukGridi({ kayitlar, tumunuGorLink, baslik = 'Yen
                           : ''}
               </span>
             )}
-            {k.not && <span className="ml-1 text-[10px] text-kraft">📝</span>}
+            {k.not && <span className="ml-1 text-[10px] text-kraft"><SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>}
           </Link>
         ))}
       </div>

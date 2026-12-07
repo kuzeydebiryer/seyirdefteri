@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useState } from 'react'
 import { kitapAramaSonucundanKaydet, kitapElleEkle } from '../utils/kitapKatalog.js'
 import { turkceKitapAra, turkceKitaptanKaydet } from '../utils/turkceKitapVeriTabani.js'
@@ -218,7 +219,7 @@ export default function KitapSecici({ onSecim, secili, onTemizle }) {
                 {sonuc.kapak ? (
                   <img src={sonuc.kapak} alt={sonuc.ad} className="h-10 w-7 shrink-0 rounded-sm object-cover" />
                 ) : (
-                  <div className="flex h-10 w-7 shrink-0 items-center justify-center rounded-sm bg-kagitKoyu text-[9px] text-kraft">📖</div>
+                  <div className="flex h-10 w-7 shrink-0 items-center justify-center rounded-sm bg-kagitKoyu text-[9px] text-kraft"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-medium text-murekkep">{sonuc.ad}</p>

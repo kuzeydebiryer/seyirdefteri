@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -391,7 +392,7 @@ export default function Festivaller() {
                       </div>
                       <p className="mt-1 truncate text-xs text-murekkep">{f.filmBasligi}</p>
                     </Link>
-                    {f.odul && <p className="truncate text-[11px] text-gise">🏆 {f.odul}</p>}
+                    {f.odul && <p className="truncate text-[11px] text-gise"><SinemaIkon ad="defne" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{f.odul}</p>}
                     {seanslarByFilm.get(f.id)?.length > 0 && (
                       <div className="mt-1 flex flex-wrap gap-0.5">
                         {seanslarByFilm.get(f.id).map((s) => {

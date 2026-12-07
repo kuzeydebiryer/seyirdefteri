@@ -1,3 +1,4 @@
+import SinemaIkon from '../SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { yapimAra } from '../../utils/odaEkrani.js'
 
@@ -52,7 +53,7 @@ export default function YapimArama({ eylemEtiketi, onSec, yerTutucu = 'Film ya d
               {e.eserPosterUrl ? (
                 <img src={e.eserPosterUrl} alt="" className="h-12 w-8 shrink-0 rounded-sm object-cover" />
               ) : (
-                <div className="flex h-12 w-8 shrink-0 items-center justify-center rounded-sm bg-white/10 text-xs">🎬</div>
+                <div className="flex h-12 w-8 shrink-0 items-center justify-center rounded-sm bg-white/10 text-xs"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
               )}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs text-white">{e.eserBaslik}</p>

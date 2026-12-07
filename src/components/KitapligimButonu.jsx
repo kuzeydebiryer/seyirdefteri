@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -42,7 +43,7 @@ export default function KitapligimButonu({ disId, baslik, alt, posterUrl }) {
   return (
     <button onClick={tiklandi} disabled={isleniyor} className="flex flex-col items-center gap-1 disabled:opacity-40">
       <span className={kitaplikta ? 'text-gise' : 'text-cizgi'} style={{ fontSize: 26, lineHeight: 1 }}>
-        📚
+        <SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />
       </span>
       <span className="text-[10px] uppercase tracking-wide text-kraft">{kitaplikta ? 'Kitaplığımda' : 'Kitaplığıma Ekle'}</span>
     </button>

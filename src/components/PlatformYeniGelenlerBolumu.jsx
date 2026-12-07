@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore'
@@ -94,7 +95,7 @@ export default function PlatformYeniGelenlerBolumu({ siki = false }) {
               {g.posterUrl ? (
                 <img src={g.posterUrl} alt={g.baslik} className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">🎬</div>
+                <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
               )}
               <span className="absolute bottom-1 left-1 rounded-full bg-murekkep/85 px-1.5 py-0.5 text-[9px] text-kagit">
                 {g.platformAdi}

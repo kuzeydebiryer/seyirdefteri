@@ -1,3 +1,4 @@
+import SinemaIkon, { SimgeliMetin } from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { sonYorumlariGetir } from '../utils/yorum.js'
@@ -43,7 +44,7 @@ export default function SonYorumlar() {
 
   return (
     <div>
-      <h1 className="mb-1 font-baslik text-2xl text-murekkep">💬 Son Yorumlar</h1>
+      <h1 className="flex items-center gap-2 mb-1 font-baslik text-2xl text-murekkep"><SinemaIkon ad="altyazi" className="h-7 w-7 text-gise" /> Son Yorumlar</h1>
       <p className="mb-6 text-sm text-kraft">Film, dizi ve kitap sayfalarında topluluğun en son yazdığı yorumlar.</p>
 
       <div className="mb-6 flex flex-wrap gap-2">
@@ -55,7 +56,7 @@ export default function SonYorumlar() {
               filtreId === f.id ? 'bg-murekkep text-kagit ring-murekkep' : 'bg-kagitKoyu text-kraft ring-cizgi'
             }`}
           >
-            {f.etiket}
+            <SimgeliMetin metin={f.etiket} />
           </button>
         ))}
       </div>
@@ -74,7 +75,7 @@ export default function SonYorumlar() {
               {y.eserPosterUrl ? (
                 <img src={y.eserPosterUrl} alt={y.eserBaslik} className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-lg opacity-40">💬</div>
+                <div className="flex h-full w-full items-center justify-center text-lg opacity-40"><SinemaIkon ad="altyazi" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
               )}
             </div>
             <div className="min-w-0 flex-1">

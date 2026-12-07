@@ -1,3 +1,4 @@
+import SinemaIkon, { SimgeliMetin } from './SinemaIkon.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { INCELEME_BOLUMLERI } from '../utils/incelemeDefteri.js'
 import { videoGomuGetir } from '../utils/incelemeMedya.js'
@@ -72,7 +73,7 @@ export function SlaytGovdesi({ slayt, etkinlik, kunye, medya, puanlar, olcek = 1
           <img src={etkinlik.eserPosterUrl} alt="" className="h-72 rounded-sm object-cover ring-4 ring-yellow-400/70 md:h-96" />
         )}
         <div>
-          <p className="uppercase tracking-[0.3em] text-[#ffd84d]" style={etiketStil}>🎬 {etkinlik.topluluklAd}</p>
+          <p className="uppercase tracking-[0.3em] text-[#ffd84d]" style={etiketStil}><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{etkinlik.topluluklAd}</p>
           <h1 className="mt-2 font-baslik text-white" style={{ fontSize: `${3 * olcek}rem`, lineHeight: 1.1 }}>
             {etkinlik.eserBaslik}
           </h1>
@@ -111,7 +112,7 @@ export function SlaytGovdesi({ slayt, etkinlik, kunye, medya, puanlar, olcek = 1
         </div>
         {k.soru && (
           <p className="rounded-sm bg-white/15 px-4 py-3 text-white" style={{ fontSize: `${1.1 * olcek}rem` }}>
-            💬 {k.soru}
+            <SinemaIkon ad="altyazi" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{k.soru}
           </p>
         )}
       </div>
@@ -123,11 +124,11 @@ export function SlaytGovdesi({ slayt, etkinlik, kunye, medya, puanlar, olcek = 1
         <img src={m.url} alt={m.baslik || ''} className="max-h-[68vh] max-w-full rounded-sm object-contain ring-2 ring-yellow-400/40" />
         {m.baslik && (
           <p className="mt-3 text-white" style={{ fontSize: `${1.4 * olcek}rem` }}>
-            {m.baslik}
+            <SimgeliMetin metin={m.baslik} />
           </p>
         )}
         <p className="mt-1 text-gray-100" style={etiketStil}>
-          🖼️ Kare {slayt.no}/{slayt.toplam}{m.kaynak !== 'tmdb' && m.ekleyenAd ? ` · ${m.ekleyenAd}` : ''}
+          <SinemaIkon ad="cerceve" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kare {slayt.no}/{slayt.toplam}{m.kaynak !== 'tmdb' && m.ekleyenAd ? ` · ${m.ekleyenAd}` : ''}
         </p>
       </div>
     )
@@ -145,7 +146,7 @@ export function SlaytGovdesi({ slayt, etkinlik, kunye, medya, puanlar, olcek = 1
         )}
         {m.baslik && (
           <p className="mt-3 text-white" style={{ fontSize: `${1.3 * olcek}rem` }}>
-            🎬 {m.baslik}
+            <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /><SimgeliMetin metin={m.baslik} />
           </p>
         )}
       </div>
@@ -171,7 +172,7 @@ export function SlaytGovdesi({ slayt, etkinlik, kunye, medya, puanlar, olcek = 1
         )}
         {n.soru && (
           <p className="mt-5 max-w-4xl rounded-sm bg-white/20 ring-1 ring-white/30 px-5 py-4 text-white" style={{ fontSize: `${1.5 * olcek}rem`, lineHeight: 1.4 }}>
-            💬 {n.soru}
+            <SinemaIkon ad="altyazi" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{n.soru}
           </p>
         )}
         {n.yorumAcik && n.yorum && (
@@ -210,7 +211,7 @@ export function SlaytGovdesi({ slayt, etkinlik, kunye, medya, puanlar, olcek = 1
     icerik = (
       <div className="text-center">
         <p className="uppercase tracking-[0.3em] text-[#ffd84d]" style={etiketStil}>
-          💬 Soru {slayt.no}/{slayt.toplam} · {k.kullaniciAdi || 'Üye'}
+          <SinemaIkon ad="altyazi" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Soru {slayt.no}/{slayt.toplam} · {k.kullaniciAdi || 'Üye'}
         </p>
         <p className="mx-auto mt-5 max-w-4xl font-baslik text-white" style={{ fontSize: `${2.4 * olcek}rem`, lineHeight: 1.3 }}>
           “{k.soru}”
@@ -338,7 +339,7 @@ export default function TartismaModu({ acik, kapat, etkinlik, kunye, sahneKayitl
     >
       {/* Üst çubuk */}
       <div className="flex items-center justify-between gap-2 px-4 py-2 text-sm text-white">
-        <span className="truncate">🎬 {etkinlik.eserBaslik} · {guvenliSira + 1}/{slaytlar.length}</span>
+        <span className="truncate"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{etkinlik.eserBaslik} · {guvenliSira + 1}/{slaytlar.length}</span>
         <div className="flex shrink-0 items-center gap-1">
           <button onClick={() => setOlcek((o) => Math.max(0.7, +(o - 0.1).toFixed(1)))} className="rounded-sm bg-white/20 ring-1 ring-white/30 px-2 py-1" title="Yazıyı küçült (−)">A−</button>
           <button onClick={() => setOlcek((o) => Math.min(1.8, +(o + 0.1).toFixed(1)))} className="rounded-sm bg-white/20 ring-1 ring-white/30 px-2 py-1" title="Yazıyı büyüt (+)">A+</button>

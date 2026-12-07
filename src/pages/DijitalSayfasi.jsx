@@ -1,3 +1,4 @@
+import SinemaIkon, { SimgeliMetin } from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import TavsiyeBolumu from '../components/TavsiyeBolumu.jsx'
@@ -38,7 +39,7 @@ export default function DijitalSayfasi() {
       <Link to="/platformlar" className="text-xs text-kraft hover:text-deniz">
         ← Platformlar
       </Link>
-      <h1 className="mt-1 mb-1 font-baslik text-2xl text-murekkep">💻 Dijital</h1>
+      <h1 className="flex items-center gap-2 mt-1 mb-1 font-baslik text-2xl text-murekkep"><SinemaIkon ad="yayin" className="h-7 w-7 text-gise" /> Dijital</h1>
       <p className="mb-6 text-sm text-kraft">
         Türkiye'de belirli bir platformda değil ama dijital VOD ile (kiralık, satın alma ya da genel dijital erişimle) evde
         izlenebilen film ve diziler.
@@ -46,7 +47,7 @@ export default function DijitalSayfasi() {
 
       {yakindaDijital && yakindaDijital.length > 0 && (
         <div className="mb-8">
-          <h2 className="mb-3 font-baslik text-lg text-murekkep">📅 Yakında Geliyor</h2>
+          <h2 className="flex items-center gap-2 mb-3 font-baslik text-lg text-murekkep"><SinemaIkon ad="takvim" className="h-5 w-5 text-gise" /> Yakında Geliyor</h2>
           <div className="grid grid-cols-3 gap-4 sm:grid-cols-6">
             {yakindaDijital.map((k) => {
               const gun = gunSayisi(k.cikisTarihi)
@@ -56,10 +57,10 @@ export default function DijitalSayfasi() {
                     {k.posterUrl ? (
                       <img src={k.posterUrl} alt={k.baslik} className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">🎬</div>
+                      <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                     )}
                   </div>
-                  <p className="mt-1 truncate text-[11px] text-murekkep">{k.baslik}</p>
+                  <p className="mt-1 truncate text-[11px] text-murekkep"><SimgeliMetin metin={k.baslik} /></p>
                   <p className="text-[10px] text-gise">{gun === 0 ? 'Bugün! 🎉' : gun === 1 ? 'Yarın' : `${gun} gün sonra`}</p>
                 </Link>
               )
@@ -90,7 +91,7 @@ export default function DijitalSayfasi() {
                   filtre === f.id ? 'bg-murekkep text-kagit ring-murekkep' : 'bg-kagitKoyu text-kraft ring-cizgi'
                 }`}
               >
-                {f.etiket}
+                <SimgeliMetin metin={f.etiket} />
               </button>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -81,7 +82,7 @@ export default function StremioKatalog() {
   if (profil && profil.yonetici !== true) {
     return (
       <div className="max-w-2xl">
-        <h1 className="font-baslik text-2xl text-murekkep">📺 Stremio / Nuvio Kataloğu</h1>
+        <h1 className="flex items-center gap-2 font-baslik text-2xl text-murekkep"><SinemaIkon ad="tv" className="h-7 w-7 text-gise" /> Stremio / Nuvio Kataloğu</h1>
         <p className="mt-2 text-sm text-kraft">Bu özellik şu an yalnızca site yöneticisine açık.</p>
       </div>
     )
@@ -92,7 +93,7 @@ export default function StremioKatalog() {
       <Link to="/listelerim" className="mb-2 inline-block text-xs text-kraft hover:text-deniz">
         ← Listelerim
       </Link>
-      <h1 className="font-baslik text-2xl text-murekkep">📺 Stremio / Nuvio Kataloğu</h1>
+      <h1 className="flex items-center gap-2 font-baslik text-2xl text-murekkep"><SinemaIkon ad="tv" className="h-7 w-7 text-gise" /> Stremio / Nuvio Kataloğu</h1>
       <p className="mt-1 text-sm text-kraft">
         Seyirdefteri listelerini Stremio ya da Nuvio'nun ana ekranında raf raf gör. Listelerin sitede güncellendikçe katalog da güncellenir.
       </p>
@@ -180,7 +181,7 @@ export default function StremioKatalog() {
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button onClick={() => olustur(true)} disabled={mesgul} className="rounded-sm bg-kagitKoyu px-3 py-1.5 font-govde text-xs text-murekkep ring-1 ring-cizgi">
-                🔄 Adresi yenile
+                <SinemaIkon ad="yenile" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Adresi yenile
               </button>
               <button onClick={iptal} disabled={mesgul} className="rounded-sm bg-kagitKoyu px-3 py-1.5 font-govde text-xs text-muhur ring-1 ring-cizgi">
                 Adresi iptal et

@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import OscarHeykelIkon from '../components/ikonlar/OscarHeykelIkon.jsx'
@@ -49,7 +50,7 @@ export default function OdulSecimi() {
 
   return (
     <div>
-      <h1 className="mb-1 font-baslik text-2xl text-murekkep">🏆 Ödüller</h1>
+      <h1 className="flex items-center gap-2 mb-1 font-baslik text-2xl text-murekkep"><SinemaIkon ad="defne" className="h-7 w-7 text-gise" /> Ödüller</h1>
       <p className="mb-6 text-sm text-kraft">
         Kategoriler, adaylar, tahminler ve Kahin — hangi ödül törenine bakmak istersin?
       </p>

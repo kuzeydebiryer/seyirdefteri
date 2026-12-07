@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
@@ -72,7 +73,7 @@ export default function TopluluklarBildirimSeridi() {
       <span className="text-kraft">Topluluklarında yaklaşan:</span>
       {yaklasanlar.slice(0, 3).map((e) => (
         <Link key={e.id} to={`/topluluk/${e.topluluklId}`} className="text-murekkep hover:text-deniz hover:underline">
-          🏛 {e.topluluklAd} — {e.baslik} →
+          <SinemaIkon ad="sutun" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{e.topluluklAd} — {e.baslik} →
         </Link>
       ))}
     </div>

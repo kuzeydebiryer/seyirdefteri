@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore'
@@ -1201,7 +1202,7 @@ export default function GonderiEkle({ kompaktMod = false, baslikGizli = false, o
             />
             <label className="flex items-center gap-1">
               <input type="checkbox" checked={gunlukTekrar} onChange={(e) => setGunlukTekrar(e.target.checked)} />
-              🔄 Yeniden {kategori === 'kitap' ? 'okuma' : 'izleme'}
+              <SinemaIkon ad="yenile" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Yeniden {kategori === 'kitap' ? 'okuma' : 'izleme'}
             </label>
           </div>
         )}
@@ -1216,7 +1217,7 @@ export default function GonderiEkle({ kompaktMod = false, baslikGizli = false, o
               onClick={gorselEkle}
               className="rounded-sm bg-kagitKoyu px-3 py-1 font-govde text-xs text-kraft ring-1 ring-cizgi hover:ring-deniz/50"
             >
-              🖼 Görsel Ekle (link)
+              <SinemaIkon ad="cerceve" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Görsel Ekle (link)
             </button>
             <GorselYukleButonu
               klasor="gonderi-gorselleri"
@@ -1229,7 +1230,7 @@ export default function GonderiEkle({ kompaktMod = false, baslikGizli = false, o
               onClick={() => setEserEkleAcik((a) => !a)}
               className="rounded-sm bg-kagitKoyu px-3 py-1 font-govde text-xs text-kraft ring-1 ring-cizgi hover:ring-deniz/50"
             >
-              🎬📚 Eser Ekle
+              <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Eser Ekle
             </button>
             <p className="text-[11px] text-kraft">İpucu: bir görsel linkini kendi satırına yapıştırırsan otomatik resme dönüşür</p>
           </div>
@@ -1365,7 +1366,7 @@ export default function GonderiEkle({ kompaktMod = false, baslikGizli = false, o
           )}
           {kategori === 'yazi' && (
             <div className="mt-3">
-              <label className="block text-xs uppercase tracking-widest text-kraft mb-1">📷 İlgili Instagram / YouTube / X (opsiyonel)</label>
+              <label className="block text-xs uppercase tracking-widest text-kraft mb-1"><SinemaIkon ad="kamera" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />İlgili Instagram / YouTube / X (opsiyonel)</label>
               <input
                 type="text"
                 value={instagramUrl}

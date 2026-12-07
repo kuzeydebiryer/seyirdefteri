@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { Link } from 'react-router-dom'
 import { useTumGelecekEtkinlikler } from '../hooks/useTumGelecekEtkinlikler.js'
 import GelecekEtkinlikKarti from './GelecekEtkinlikKarti.jsx'
@@ -21,7 +22,7 @@ export default function KulupEtkinlikleriOnizleme({ limitSayisi = 3 }) {
   return (
     <div className="mb-10">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-baslik text-lg text-murekkep">🎬📖 Film & Kitap Kulübü</h2>
+        <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="klaket" className="h-5 w-5 text-gise" /> Film & Kitap Kulübü</h2>
         <Link to="/etkinlikler" className="shrink-0 whitespace-nowrap text-sm text-kraft hover:text-deniz">
           Tümünü Gör ›
         </Link>

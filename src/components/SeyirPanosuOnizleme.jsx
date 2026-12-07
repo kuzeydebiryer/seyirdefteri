@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ilhamlariGetir } from '../utils/ilhamPanosu.js'
+import SinemaIkon from './SinemaIkon.jsx'
 
 const KATEGORI_IKONU = { Film: '🎬', Dizi: '📺', Kitap: '📖', Oyuncu: '🎭', Gezi: '🧳', Etkinlik: '🎟️', Sanat: '🎨', Felsefe: '🦉', Psikoloji: '🧠' }
 
@@ -32,7 +33,7 @@ export default function SeyirPanosuOnizleme() {
       className="mb-10 block rounded-sm bg-kagitKoyu p-4 ring-1 ring-cizgi transition hover:ring-deniz/50"
     >
       <div className="flex items-center justify-between">
-        <h2 className="font-baslik text-lg text-murekkep">📌 Seyir Panosu</h2>
+        <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="storyboard" className="h-5 w-5 text-gise" /> Seyir Panosu</h2>
         <span className="shrink-0 whitespace-nowrap text-sm text-kraft">Tümünü Gör ›</span>
       </div>
 

@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { kullaniciAraKullaniciAdiIle, planaOrtakDuzenleyenEkle, plandanOrtakDuzenleyenCikar } from '../utils/geziPlanlari.js'
@@ -49,7 +50,7 @@ export default function GeziPlaniPaylasim({ planId, sahipId, ortakDuzenleyenler,
     <div className="mb-6 rounded-sm bg-kagit p-3 ring-1 ring-cizgi">
       <button onClick={() => setAcik((a) => !a)} className="flex w-full items-center justify-between text-left">
         <span className="text-sm font-medium text-murekkep">
-          👥 Paylaşılanlar {ortakDuzenleyenler.length > 0 && `(${ortakDuzenleyenler.length})`}
+          <SinemaIkon ad="seyirciler" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Paylaşılanlar {ortakDuzenleyenler.length > 0 && `(${ortakDuzenleyenler.length})`}
         </span>
         <span className="text-xs text-kraft">{acik ? '▲' : '▼'}</span>
       </button>

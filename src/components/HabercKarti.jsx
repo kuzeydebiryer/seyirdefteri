@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useState } from 'react'
 import MedyaGomulusu from './MedyaGomulusu.jsx'
 
@@ -28,7 +29,7 @@ export default function HabercKarti({ haberci, kullanici, onKatilimDegistir, onS
         {haberci.gorselUrl ? (
           <img src={haberci.gorselUrl} alt={haberci.baslik} className="h-40 w-full object-cover" />
         ) : (
-          <div className="flex h-40 w-full items-center justify-center bg-kagit text-3xl">🎟️</div>
+          <div className="flex h-40 w-full items-center justify-center bg-kagit text-3xl"><SinemaIkon ad="bilet" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
         )}
         <span className="absolute left-2 top-2 rounded-sm bg-murekkep/90 px-2 py-1 text-[10px] font-medium text-kagit">
           {haberci.tur}
@@ -93,7 +94,7 @@ export default function HabercKarti({ haberci, kullanici, onKatilimDegistir, onS
               rel="noreferrer"
               className="rounded-sm bg-muhur px-3 py-1.5 font-govde text-xs text-kagit hover:opacity-90"
             >
-              🎟️ Bilet Al →
+              <SinemaIkon ad="bilet" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Bilet Al →
             </a>
           )}
           {kullanici && (

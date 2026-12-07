@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -39,7 +40,7 @@ function AltTurSeridi({ anaTurId, altTur, tmdbTurId, mod, yoneticiMi, onSil }) {
         <div className="flex shrink-0 items-center gap-3">
           {yoneticiMi && (
             <button onClick={() => onSil(altTur)} className="whitespace-nowrap text-xs text-kraft hover:text-muhur">
-              🗑️ Sil
+              <SinemaIkon ad="cop" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Sil
             </button>
           )}
           <Link to={`/sinema-turu/${anaTurId}/${altTur.id}?mod=${mod}`} className="whitespace-nowrap text-sm text-kraft hover:text-deniz">
@@ -57,7 +58,7 @@ function AltTurSeridi({ anaTurId, altTur, tmdbTurId, mod, yoneticiMi, onSil }) {
                 {item.poster_path ? (
                   <img src={`${TMDB_POSTER}${item.poster_path}`} alt={item.title || item.name} className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">🎬</div>
+                  <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                 )}
               </div>
               <p className="mt-1 truncate text-xs text-murekkep">{item.title || item.name}</p>
@@ -131,7 +132,7 @@ export default function SinemaAnaTuruDetay() {
         </h1>
         {profil?.yonetici && (
           <button onClick={anaTurSilTiklandi} className="text-xs text-kraft hover:text-muhur">
-            🗑️ Ana Türü Sil
+            <SinemaIkon ad="cop" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Ana Türü Sil
           </button>
         )}
       </div>
@@ -143,7 +144,7 @@ export default function SinemaAnaTuruDetay() {
             mod === 'sinema' ? 'bg-murekkep text-kagit ring-murekkep' : 'bg-kagitKoyu text-kraft ring-cizgi'
           }`}
         >
-          🎬 Film
+          <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Film
         </button>
         <button
           onClick={() => setAramaParametreleri({ mod: 'dizi' })}
@@ -151,7 +152,7 @@ export default function SinemaAnaTuruDetay() {
             mod === 'dizi' ? 'bg-murekkep text-kagit ring-murekkep' : 'bg-kagitKoyu text-kraft ring-cizgi'
           }`}
         >
-          📺 Dizi
+          <SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Dizi
         </button>
       </div>
 

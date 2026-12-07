@@ -1,3 +1,4 @@
+import SinemaIkon from '../SinemaIkon.jsx'
 import { klaketBirak } from '../../utils/sinemaOdasiCanli.js'
 
 // Söz isteme sırası (yan panel). Moderatör konuşması biteni "✓ Konuştu" ile düşürür;
@@ -6,7 +7,7 @@ export default function KlaketSirasi({ etkinlikId, sira, benimUid, moderatorMu }
   if (sira.length === 0) {
     return (
       <div className="rounded-sm bg-white/5 p-4 text-center ring-1 ring-white/10">
-        <p className="text-3xl">🎬</p>
+        <p className="text-3xl"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></p>
         <p className="mt-2 text-sm text-[#d9d2c3]">Sırada kimse yok.</p>
         <p className="mt-1 text-xs text-[#b9b2a3]">Söz almak için üstteki “Söz İste” klaketine bas.</p>
       </div>

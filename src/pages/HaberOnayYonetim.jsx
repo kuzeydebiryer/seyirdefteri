@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -115,7 +116,7 @@ export default function HaberOnayYonetim() {
       <Link to="/" className="text-xs text-kraft hover:text-deniz">
         ← Anasayfa
       </Link>
-      <h1 className="mt-1 mb-1 font-baslik text-2xl text-murekkep">🛠 Haber Yönetimi</h1>
+      <h1 className="flex items-center gap-2 mt-1 mb-1 font-baslik text-2xl text-murekkep"><SinemaIkon ad="sandalye" className="h-7 w-7 text-gise" /> Haber Yönetimi</h1>
       <p className="mb-6 text-sm text-kraft">
         Yönetici olmayan bir hesabın eklediği her haber, burada onaylanana kadar sitede hiçbir yerde görünmez.
       </p>
@@ -163,7 +164,7 @@ export default function HaberOnayYonetim() {
                     {gorsel ? (
                       <img src={gorsel} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-lg text-kraft">📰</div>
+                      <div className="flex h-full w-full items-center justify-center text-lg text-kraft"><SinemaIkon ad="gazete" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -202,7 +203,7 @@ export default function HaberOnayYonetim() {
                   </button>
                   {h.otomatik && (
                     <Link to={`/haber/${h.id}`} className="rounded-sm bg-kagit px-3 py-1 text-xs text-deniz ring-1 ring-cizgi">
-                      ✏️ Önizle / düzenle
+                      <SinemaIkon ad="kalem" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Önizle / düzenle
                     </Link>
                   )}
                 </div>

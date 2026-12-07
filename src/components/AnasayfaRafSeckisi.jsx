@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import RafGorunumu from './RafGorunumu.jsx'
 import { ayAdi, buAy, tumSeckileriGetir } from '../utils/rafSeckisi.js'
+import SinemaIkon from './SinemaIkon.jsx'
 
 // 📚 Ana sayfa: bu ayın rafları (yoksa en son ayın). Birden çok raf varsa üye adlarıyla sekmeler.
 // Altında "🎭 Bu akşam ne izlesem?" kısayolu. Okuma: 1 saat önbellekli tek liste.
@@ -27,7 +28,7 @@ export default function AnasayfaRafSeckisi() {
         <div className="rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
           <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-[10px] uppercase tracking-widest text-gise">
-              📚 Raf Seçkisi · {ayAdi(ay)}
+              <SinemaIkon ad="raf" className="-mt-0.5 mr-1 h-3.5 w-3.5" />Raf Seçkisi · {ayAdi(ay)}
               {raflar.length > 1 && ` · ${raflar.length} raf`}
             </p>
             <Link to={sayfa} className="shrink-0 text-[11px] text-deniz hover:underline">
@@ -55,14 +56,14 @@ export default function AnasayfaRafSeckisi() {
         </div>
       ) : (
         <Link to="/raf-seckisi" className="block rounded-sm bg-kagitKoyu p-3 text-sm text-murekkep ring-1 ring-cizgi hover:text-deniz">
-          📚 Raf Seçkisi: bu ay rafından 5 yapım seç ve paylaş →
+          <SinemaIkon ad="raf" className="-mt-0.5 mr-1.5 h-5 w-5 text-gise" />Raf Seçkisi: bu ay rafından 5 yapım seç ve paylaş →
         </Link>
       )}
       <Link
         to="/ruh-haline-gore"
         className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-kagitKoyu px-3 py-1.5 text-xs text-murekkep ring-1 ring-cizgi hover:text-deniz"
       >
-        🎭 Bu akşam ne izlesem? <span className="text-kraft">Ruh hâline göre ara</span>
+        <SinemaIkon ad="secim" className="h-4 w-4 text-gise" /> Bu akşam ne izlesem? <span className="text-kraft">Ruh hâline göre ara</span>
       </Link>
     </section>
   )

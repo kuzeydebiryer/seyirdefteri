@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -55,7 +56,7 @@ function BilincAkisiKarti({ yazi }) {
           {benBegendimMi ? '♥' : '♡'} {begenenler.length > 0 && begenenler.length}
         </button>
         <Link to={`/gonderi/${yazi.id}`} className="hover:text-deniz">
-          💬 {yazi.yorumSayisi || 0} yorum · kendi sayfasında aç →
+          <SinemaIkon ad="altyazi" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{yazi.yorumSayisi || 0} yorum · kendi sayfasında aç →
         </Link>
       </div>
     </article>
@@ -83,7 +84,7 @@ export default function DusunceKonuSayfasi() {
       <Link to="/" className="text-xs text-kraft hover:text-deniz">
         ← Anasayfa
       </Link>
-      <p className="mt-2 text-xs uppercase tracking-widest text-gise">💭 Bugünün Düşüncesi</p>
+      <p className="mt-2 text-xs uppercase tracking-widest text-gise"><SinemaIkon ad="icSes" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Bugünün Düşüncesi</p>
       <h1 className="mt-1 font-baslik text-2xl leading-snug text-murekkep">{konuMetni}</h1>
       <p className="mb-6 mt-1 text-sm text-kraft">
         {yazilar === null ? 'Yükleniyor...' : yazilar.length > 0 ? `${yazilar.length} kişi bu konu üzerine yazdı.` : ''}
@@ -94,7 +95,7 @@ export default function DusunceKonuSayfasi() {
           to={`/gonderi-ekle?tur=yazi&altTur=bilinc-akisi&konu=${encodeURIComponent(konuMetni)}`}
           className="mb-6 inline-block rounded-full bg-gise px-4 py-2 font-govde text-xs text-kagit"
         >
-          ✍️ Sen de Yaz
+          <SinemaIkon ad="kalem" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Sen de Yaz
         </Link>
       )}
 

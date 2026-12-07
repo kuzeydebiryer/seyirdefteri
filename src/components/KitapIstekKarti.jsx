@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { gorunenAdGetir } from '../utils/gorunenAd.js'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -86,7 +87,7 @@ export default function KitapIstekKarti({ istek, onDegisti }) {
           {istek.posterUrl ? (
             <img src={istek.posterUrl} alt={istek.baslik} className="h-24 w-16 rounded-sm object-cover ring-1 ring-cizgi" />
           ) : (
-            <div className="flex h-24 w-16 items-center justify-center rounded-sm bg-kagit text-xl ring-1 ring-cizgi">📖</div>
+            <div className="flex h-24 w-16 items-center justify-center rounded-sm bg-kagit text-xl ring-1 ring-cizgi"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
           )}
         </Link>
         <div className="min-w-0 flex-1">
@@ -160,7 +161,7 @@ export default function KitapIstekKarti({ istek, onDegisti }) {
               onClick={() => setOduncFormAcik(true)}
               className="rounded-sm bg-kagit px-3 py-1.5 text-xs font-govde text-murekkep ring-1 ring-cizgi hover:ring-deniz/50"
             >
-              📚 Bende var, ödünç veriyorum
+              <SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Bende var, ödünç veriyorum
             </button>
           )}
         </div>

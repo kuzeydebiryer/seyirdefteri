@@ -6,6 +6,7 @@ import { useTema } from '../context/TemaContext.jsx'
 import { bildirimDurumu, bildirimleriEtkinlestir, bildirimleriKapat } from '../utils/bildirim.js'
 import BildirimZili from './BildirimZili.jsx'
 import TiyatroMaskeleriIkon from './ikonlar/TiyatroMaskeleriIkon.jsx'
+import SinemaIkon from './SinemaIkon.jsx'
 import OscarHeykelIkon from './ikonlar/OscarHeykelIkon.jsx'
 import Avatar from './Avatar.jsx'
 import Logo from './Logo.jsx'
@@ -18,19 +19,19 @@ import Logo from './Logo.jsx'
 // Film sayfasına, kitap alıntı oyunu Kitap sayfasına taşındı (kendi rotası
 // ve /oyunlar hub sayfası hâlâ duruyor, sadece üst menüde değil).
 const LINKLER = [
-  { yol: '/filmler', etiket: 'Film', ikon: '🎬' },
-  { yol: '/diziler', etiket: 'Dizi', ikon: '📺' },
-  { yol: '/platformlar', etiket: 'Platformlar', ikon: '📡' },
-  { yol: '/oyuncular', etiket: 'Oyuncu', ikon: '🎭' },
-  { yol: '/odul-toreni', etiket: 'Ödüller', ikon: '🏆' },
-  { yol: '/festival', etiket: 'Festival', ikon: '🎪' },
-  { yol: '/kitaplar', etiket: 'Kitap', ikon: '📚' },
-  { yol: '/yazilar', etiket: 'Yazı', ikon: '📝' },
-  { yol: '/gezi', etiket: 'Gezi', ikon: '✈️' },
-  { yol: '/etkinlik-dunyasi', etiket: 'Etkinlik', ikon: '🎟️' },
-  { yol: '/seyir-panosu', etiket: 'Seyir Panosu', ikon: '📌' },
+  { yol: '/filmler', etiket: 'Film', ikon: 'klaket' },
+  { yol: '/diziler', etiket: 'Dizi', ikon: 'tv' },
+  { yol: '/platformlar', etiket: 'Platformlar', ikon: 'yayin' },
+  { yol: '/oyuncular', etiket: 'Oyuncu', ikon: 'maske' },
+  { yol: '/odul-toreni', etiket: 'Ödüller', ikon: 'defne' },
+  { yol: '/festival', etiket: 'Festival', ikon: 'festival' },
+  { yol: '/kitaplar', etiket: 'Kitap', ikon: 'kitap' },
+  { yol: '/yazilar', etiket: 'Yazı', ikon: 'daktilo' },
+  { yol: '/gezi', etiket: 'Gezi', ikon: 'valiz' },
+  { yol: '/etkinlik-dunyasi', etiket: 'Etkinlik', ikon: 'bilet' },
+  { yol: '/seyir-panosu', etiket: 'Seyir Panosu', ikon: 'storyboard' },
 ]
-const TOPLULUK_LINKLERI = [{ yol: '/topluluklar', etiket: 'Topluluk', ikon: '👥' }]
+const TOPLULUK_LINKLERI = [{ yol: '/topluluklar', etiket: 'Topluluk', ikon: 'seyirciler' }]
 
 export default function Nav() {
   const { kullanici, profil, cikisYap } = useAuth()
@@ -136,7 +137,7 @@ export default function Nav() {
                   title={bildirimIzni === 'granted' ? 'Push bildirimlerini kapat' : 'Push bildirimlerini aç'}
                   aria-label={bildirimIzni === 'granted' ? 'Push bildirimlerini kapat' : 'Push bildirimlerini aç'}
                 >
-                  {bildirimIzni === 'granted' ? '📳' : '🔕'}
+                  <SinemaIkon ad={bildirimIzni === 'granted' ? 'zil' : 'zilKapali'} className="h-5 w-5" />
                 </button>
               )}
               <button onClick={temaDegistir} className="text-kraft hover:text-murekkep" title={tema === 'koyu' ? 'Aydınlık moda geç' : 'Karanlık moda geç'} aria-label={tema === 'koyu' ? 'Aydınlık moda geç' : 'Karanlık moda geç'}>
@@ -212,7 +213,7 @@ export default function Nav() {
               onClick={() => setMenuAcik(false)}
               className={({ isActive }) => `flex items-center gap-3 rounded-sm px-2 py-2 ${isActive ? 'text-muhur' : 'text-kraft'}`}
             >
-              <span className="w-5 text-center">📨</span>
+              <span className="w-5 text-center"><SinemaIkon ad="zarf" className="h-[18px] w-[18px]" /></span>
               Üyelik Başvuruları
             </NavLink>
 
@@ -225,7 +226,7 @@ export default function Nav() {
                 onClick={() => setMenuAcik(false)}
                 className={({ isActive }) => `flex items-center gap-3 rounded-sm px-2 py-2 ${isActive ? 'text-muhur' : 'text-kraft'}`}
               >
-                <span className="w-5 text-center">{l.yol === '/oscar' ? <OscarHeykelIkon boyut={16} className="inline-block" /> : l.ikon}</span>
+                <span className="w-5 text-center">{l.yol === '/oscar' ? <OscarHeykelIkon boyut={16} className="inline-block" /> : <SinemaIkon ad={l.ikon} className="h-[18px] w-[18px]" />}</span>
                 {l.etiket}
               </NavLink>
             ))}
@@ -239,7 +240,7 @@ export default function Nav() {
                 onClick={() => setMenuAcik(false)}
                 className={({ isActive }) => `flex items-center gap-3 rounded-sm px-2 py-2 ${isActive ? 'text-muhur' : 'text-kraft'}`}
               >
-                <span className="w-5 text-center">{l.yol === '/oscar' ? <OscarHeykelIkon boyut={16} className="inline-block" /> : l.ikon}</span>
+                <span className="w-5 text-center">{l.yol === '/oscar' ? <OscarHeykelIkon boyut={16} className="inline-block" /> : <SinemaIkon ad={l.ikon} className="h-[18px] w-[18px]" />}</span>
                 {l.etiket}
               </NavLink>
             ))}
@@ -252,7 +253,7 @@ export default function Nav() {
                 disabled={bildirimIsleniyor}
                 className="flex w-full items-center gap-3 rounded-sm px-2 py-2 text-left text-kraft disabled:opacity-40"
               >
-                <span className="w-5 text-center">{bildirimIzni === 'granted' ? '📳' : '🔕'}</span>
+                <span className="w-5 text-center"><SinemaIkon ad={bildirimIzni === 'granted' ? 'zil' : 'zilKapali'} className="h-[18px] w-[18px]" /></span>
                 {bildirimIzni === 'granted' ? 'Push Bildirimlerini Kapat' : 'Push Bildirimlerini Aç'}
               </button>
             )}

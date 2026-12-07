@@ -1,3 +1,4 @@
+import SinemaIkon from '../SinemaIkon.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import {
   benimOyumuGetir,
@@ -119,7 +120,7 @@ export default function PuanlamaToreni({ etkinlik, puanlama, oyVerenler, oylar, 
   if (durum === 'bos') {
     govde = (
       <div className="text-center">
-        <p className="text-5xl">⭐</p>
+        <p className="text-5xl"><SinemaIkon ad="yildiz" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></p>
         <h3 className="mt-2 font-baslik text-2xl text-white">Puanlama Töreni</h3>
         {moderatorMu ? (
           <>
@@ -128,7 +129,7 @@ export default function PuanlamaToreni({ etkinlik, puanlama, oyVerenler, oylar, 
             </p>
             <div className="mt-4">
               <Dugme birincil disabled={mesgul} onClick={() => islem(() => durumYaz({ puanlama: { durum: 'oylama', turId: Date.now() } }))}>
-                ⭐ Puanlamayı Başlat
+                <SinemaIkon ad="yildiz" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Puanlamayı Başlat
               </Dugme>
             </div>
           </>
@@ -246,7 +247,7 @@ export default function PuanlamaToreni({ etkinlik, puanlama, oyVerenler, oylar, 
               {ilkPuan(o.uid) != null &&
                 (Math.abs(o.puan - ilkPuan(o.uid)) >= 1.5 ? (
                   <p className="mt-0.5 text-[10px] font-bold text-[#4da3ff]" title="Toplantı öncesi puanı → törendeki puanı">
-                    🔄 {puanYaz(ilkPuan(o.uid))} → {puanYaz(o.puan)}
+                    <SinemaIkon ad="yenile" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{puanYaz(ilkPuan(o.uid))} → {puanYaz(o.puan)}
                   </p>
                 ) : (
                   <p className="mt-0.5 text-[10px] text-[#b9b2a3]">ilk: {puanYaz(ilkPuan(o.uid))}</p>
@@ -265,7 +266,7 @@ export default function PuanlamaToreni({ etkinlik, puanlama, oyVerenler, oylar, 
               {acilanlar.length} oy · en yüksek {puanYaz(enYuksek)} · en düşük {puanYaz(enDusuk)}
             </p>
             {degisenler.length > 0 && (
-              <p className="mt-2 text-sm font-bold text-[#4da3ff]">🔄 Tartışma {degisenler.length} kişinin fikrini değiştirdi</p>
+              <p className="mt-2 text-sm font-bold text-[#4da3ff]"><SinemaIkon ad="yenile" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Tartışma {degisenler.length} kişinin fikrini değiştirdi</p>
             )}
           </div>
         ) : (
@@ -301,7 +302,7 @@ export default function PuanlamaToreni({ etkinlik, puanlama, oyVerenler, oylar, 
                 {arsivlendi ? '✓ Arşive kaydedildi' : '💾 Ortalamayı arşive kaydet'}
               </Dugme>
               <Dugme disabled={mesgul} onClick={() => islem(() => durumYaz({ puanlama: { durum: 'oylama', turId: Date.now() } }))}>
-                🔄 Yeni tur
+                <SinemaIkon ad="yenile" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Yeni tur
               </Dugme>
               <Dugme tehlike disabled={mesgul} onClick={() => islem(() => durumYaz({ puanlama: { durum: 'bos', turId: 0 } }))}>
                 Töreni bitir

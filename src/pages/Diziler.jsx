@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { topluluktaPopulerEserler } from '../hooks/useEser.js'
 import { useTavsiyeler } from '../hooks/useTavsiyeler.js'
@@ -63,7 +64,7 @@ export default function Diziler() {
         to="/dis-listeler"
         className="mb-6 flex items-center gap-3 rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi transition hover:ring-deniz/50"
       >
-        <span className="text-xl">📺</span>
+        <span className="text-xl"><SinemaIkon ad="tv" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>
         <div>
           <p className="text-sm text-murekkep">En İyi Listeler</p>
           <p className="text-xs text-kraft">NYT'nin En İyi 100 Dizisi ve diğer saygın dizi sıralamaları →</p>

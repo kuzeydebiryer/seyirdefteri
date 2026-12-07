@@ -1,3 +1,4 @@
+import SinemaIkon from '../../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { stildeListeFilmleriGetir } from '../../utils/disariListeler.js'
@@ -117,11 +118,11 @@ export default function OMuBuMu() {
                     {film.posterUrl ? (
                       <img src={film.posterUrl} alt={film.baslik} className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-3xl opacity-40">🎬</div>
+                      <div className="flex h-full w-full items-center justify-center text-3xl opacity-40"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                     )}
                     {i === 0 && tur > 1 && (
                       <span className="absolute left-1 top-1 rounded-full bg-gise px-2 py-0.5 text-[10px] font-medium text-kagit">
-                        🏆 {tur - 1} tur galibi
+                        <SinemaIkon ad="defne" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{tur - 1} tur galibi
                       </span>
                     )}
                   </div>
@@ -152,7 +153,7 @@ export default function OMuBuMu() {
 
       {oyunBitti && sampiyon && (
         <div className="rounded-sm bg-kagitKoyu p-6 text-center ring-1 ring-cizgi">
-          <p className="mb-3 text-sm text-kraft">🏆 {TOPLAM_TUR} turu da atlatan galip:</p>
+          <p className="mb-3 text-sm text-kraft"><SinemaIkon ad="defne" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{TOPLAM_TUR} turu da atlatan galip:</p>
           <div className="mx-auto w-32">
             <div className="aspect-[2/3] overflow-hidden rounded-sm ring-1 ring-cizgi">
               {sampiyon.posterUrl && <img src={sampiyon.posterUrl} alt={sampiyon.baslik} className="h-full w-full object-cover" />}
@@ -164,7 +165,7 @@ export default function OMuBuMu() {
           </Link>
           <div className="mt-4">
             <button onClick={yenidenBasla} className="rounded-sm bg-muhur px-4 py-2 font-govde text-xs text-kagit">
-              🔄 Yeniden Oyna
+              <SinemaIkon ad="yenile" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Yeniden Oyna
             </button>
           </div>
         </div>
@@ -188,12 +189,12 @@ export default function OMuBuMu() {
                     {film.posterUrl ? (
                       <img src={film.posterUrl} alt={film.baslik} className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">🎬</div>
+                      <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                     )}
                     <span className="absolute left-1 top-1 rounded-full bg-gise px-1.5 py-0.5 text-[10px] font-medium text-kagit">#{i + 1}</span>
                   </div>
                   <p className="mt-1 truncate text-xs text-murekkep">{film.baslik}</p>
-                  <p className="truncate text-[10px] text-kraft">🏆 {film.kazanma || 0} kez galip</p>
+                  <p className="truncate text-[10px] text-kraft"><SinemaIkon ad="defne" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{film.kazanma || 0} kez galip</p>
                 </Link>
               ))}
             </YatayKaydirma>

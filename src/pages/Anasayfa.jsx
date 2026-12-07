@@ -24,6 +24,7 @@ import RastgeleOneriWidget from '../components/RastgeleOneriWidget.jsx'
 import SonAlintilarBolumu from '../components/SonAlintilarBolumu.jsx'
 import SonYorumlarBolumu from '../components/SonYorumlarBolumu.jsx'
 import AnasayfaRafSeckisi from '../components/AnasayfaRafSeckisi.jsx'
+import SinemaIkon from '../components/SinemaIkon.jsx'
 
 // Anasayfa artık sitenin temel mantığını (günlük tutma) en üstte, doğrudan
 // karşılıyor — "Günce Ekle" formu /gonderi-ekle sayfasından AYNEN (kod
@@ -177,18 +178,18 @@ export default function Anasayfa() {
 
       <GunlukKesif />
 
-      <AcilirKapanirBolum etiket="🏆 Yaklaşan Ödül Törenleri">
+      <AcilirKapanirBolum etiket={<><SinemaIkon ad="defne" className="h-5 w-5 text-gise" /> Yaklaşan Ödül Törenleri</>}>
         <OdullerVitrini />
       </AcilirKapanirBolum>
 
-      <AcilirKapanirBolum etiket="🎬📖 Film & Kitap Kulübü">
+      <AcilirKapanirBolum etiket={<><SinemaIkon ad="klaket" className="h-5 w-5 text-gise" /> Film & Kitap Kulübü</>}>
         <KulupEtkinlikleriOnizleme />
       </AcilirKapanirBolum>
 
       <EtkinlikHabercisiOnizleme />
 
       <div className="mb-3">
-        <h2 className="font-baslik text-lg text-murekkep">⭐ Öne Çıkan Etkinlikler</h2>
+        <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="bilet" className="h-5 w-5 text-gise" /> Öne Çıkan Etkinlikler</h2>
       </div>
       <EtkinlikOneCikanlar />
 

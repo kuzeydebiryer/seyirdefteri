@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { sanatEseriAra, rastgeleEserGetir } from '../utils/sanatEserleri.js'
@@ -10,7 +11,7 @@ function EserKarti({ eser, kaydedildiMi, onKoleksiyonDegistir }) {
       <a href={eser.sourceUrl} target="_blank" rel="noreferrer" className="block">
         <div className="relative aspect-[3/4] overflow-hidden rounded-sm bg-kagit ring-1 ring-cizgi">
           {gorselYok ? (
-            <div className="flex h-full w-full items-center justify-center text-xl">🖼️</div>
+            <div className="flex h-full w-full items-center justify-center text-xl"><SinemaIkon ad="cerceve" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
           ) : (
             <img
               src={eser.imageUrl}
@@ -122,7 +123,7 @@ export default function SanatEserleriKesfet() {
 
   return (
     <div className="mb-10">
-      <h2 className="font-baslik text-lg text-murekkep mb-1">🖼️ Sanat Eserleri Keşfet</h2>
+      <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep mb-1"><SinemaIkon ad="cerceve" className="h-5 w-5 text-gise" /> Sanat Eserleri Keşfet</h2>
       <p className="mb-3 text-xs text-kraft">The Met ve Art Institute of Chicago'nun açık erişim koleksiyonlarından.</p>
 
       {!gununEseriYukleniyor && gununEseri && (
@@ -136,7 +137,7 @@ export default function SanatEserleriKesfet() {
                 className="h-28 w-20 rounded-sm object-cover ring-1 ring-cizgi"
               />
             ) : (
-              <div className="flex h-28 w-20 items-center justify-center rounded-sm bg-kagit text-2xl ring-1 ring-cizgi">🖼️</div>
+              <div className="flex h-28 w-20 items-center justify-center rounded-sm bg-kagit text-2xl ring-1 ring-cizgi"><SinemaIkon ad="cerceve" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
             )}
           </a>
           <div className="min-w-0 flex-1">
@@ -155,7 +156,7 @@ export default function SanatEserleriKesfet() {
             </p>
             <div className="mt-2 flex items-center gap-3">
               <button onClick={gununEseriniYenile} className="text-[11px] text-kraft hover:text-deniz hover:underline">
-                🔄 Başka Bir Eser Göster
+                <SinemaIkon ad="yenile" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Başka Bir Eser Göster
               </button>
               {kullanici && (
                 <button onClick={() => koleksiyonDegistir(gununEseri)} className="text-[11px] text-kraft hover:text-muhur">

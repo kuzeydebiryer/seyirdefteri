@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { doc, getDoc, collection, getDocs } from 'firebase/firestore'
@@ -360,11 +361,11 @@ export default function GelecekEtkinlikKarti({ etkinlik }) {
           <div className="min-w-0 flex-1">
             <p className="font-govde text-sm text-murekkep">
               {etkinlik.baslik}
-              {etkinlik.tekrarSeriId && <span title="Tekrarlayan etkinlik"> 🔁</span>}
+              {etkinlik.tekrarSeriId && <span title="Tekrarlayan etkinlik"><SinemaIkon ad="yenile" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>}
             </p>
             {etkinlik.topluluklAd && (
               <Link to={`/topluluk/${etkinlik.topluluklId}`} className="text-[11px] text-deniz hover:underline">
-                🏛 {etkinlik.topluluklAd}
+                <SinemaIkon ad="sutun" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{etkinlik.topluluklAd}
               </Link>
             )}
             {etkinlik.eserBaslik && (
@@ -425,7 +426,7 @@ export default function GelecekEtkinlikKarti({ etkinlik }) {
               rel="noreferrer"
               className="rounded-sm bg-murekkep px-3 py-1.5 font-govde text-xs text-kagit"
             >
-              🔗 Toplantıya Katıl
+              <SinemaIkon ad="baglanti" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Toplantıya Katıl
             </a>
           )}
           {gunceYazLinki && (
@@ -578,17 +579,17 @@ export default function GelecekEtkinlikKarti({ etkinlik }) {
 
       {etkinlik.eserBaslik && etkinlik.eserTur === 'sinema' && etkinlik.topluluklId && odaAcikMi(etkinlik) && (
         <Link to={`/toplanti/${etkinlik.id}`} className="mr-2 mt-3 inline-block rounded-full px-3 py-1 font-govde text-[11px] font-bold text-[#0b0b10]" style={{ background: '#C9A227' }}>
-          🎬 Sinema Odasına Gir
+          <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Sinema Odasına Gir
         </Link>
       )}
       {etkinlik.eserBaslik && etkinlik.eserTur === 'sinema' && (
         <Link to={`/inceleme/${etkinlik.id}`} className="mt-3 inline-block rounded-full bg-gise px-3 py-1 font-govde text-[11px] text-kagit">
-          📓 İnceleme Defteri
+          <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />İnceleme Defteri
         </Link>
       )}
       {etkinlik.eserBaslik && etkinlik.eserTur === 'sinema' && gectiMi && (
         <Link to={`/inceleme/${etkinlik.id}/ozet`} className="ml-2 mt-3 inline-block rounded-full bg-kagitKoyu px-3 py-1 font-govde text-[11px] text-murekkep ring-1 ring-cizgi">
-          📄 Kulüp Özeti
+          <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kulüp Özeti
         </Link>
       )}
       {etkinlik.eserBaslik && etkinlik.eserTur !== 'kitap' && <ElestirmenIzgarasi etkinlik={etkinlik} />}

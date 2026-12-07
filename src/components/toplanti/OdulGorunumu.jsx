@@ -1,3 +1,4 @@
+import SinemaIkon from '../SinemaIkon.jsx'
 // 🏆 Ortak ekranda bir filmin ödül adaylıkları: her kategori bir kart, içinde rakip adaylar.
 // Bu filmin adaylığı altın çerçeveli; kulübün tahmin sayısı 🔮, sonuç girildiyse kazanan 🏆.
 // Bir kategoriye dokunan, o kategoriyi herkesin ekranında büyütür (vurgu = kategoriId).
@@ -10,7 +11,7 @@ function Gorsel({ a, buyuk }) {
   return src ? (
     <img src={src} alt="" loading="lazy" className={`${boyut} shrink-0 rounded-sm object-cover`} />
   ) : (
-    <div className={`${boyut} flex shrink-0 items-center justify-center rounded-sm bg-white/10 text-xs`}>🎬</div>
+    <div className={`${boyut} flex shrink-0 items-center justify-center rounded-sm bg-white/10 text-xs`}><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
   )
 }
 
@@ -49,7 +50,7 @@ export default function OdulGorunumu({ odul, vurgu, onVurgu }) {
   if (!odul || odul.toplam === 0) {
     return (
       <div className="py-10 text-center">
-        <p className="text-4xl">🏆</p>
+        <p className="text-4xl"><SinemaIkon ad="defne" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></p>
         <p className="mt-2 text-white">{odul?.filmBaslik} için sitede kayıtlı bir ödül adaylığı yok.</p>
         <p className="mt-1 text-xs text-[#d9d2c3]">Adaylar “Ödül Yolculuğu” sayfasındaki sezonlardan gelir.</p>
       </div>
@@ -58,7 +59,7 @@ export default function OdulGorunumu({ odul, vurgu, onVurgu }) {
   return (
     <div>
       <p className="text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: SARI }}>
-        🏆 Ödül adaylıkları
+        <SinemaIkon ad="defne" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Ödül adaylıkları
       </p>
       <h2 className="mt-1 font-baslik text-3xl text-white">
         {odul.filmBaslik} <span className="text-xl text-[#d9d2c3]">· {odul.toplam} adaylık</span>

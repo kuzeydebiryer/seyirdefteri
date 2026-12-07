@@ -5,6 +5,7 @@ import { db } from '../firebase.js'
 import { gorunenAdGetir } from '../utils/gorunenAd.js'
 import { topluluktaSuankiOkunanlariGetir } from '../utils/izlenecek.js'
 import Avatar from './Avatar.jsx'
+import SinemaIkon from './SinemaIkon.jsx'
 
 // Sırayla dönen kart renkleri — referans görseldeki gibi her karta farklı bir
 // vurgu rengi verir ama site paletinden (muhur/deniz/gise) taşmaz.
@@ -53,7 +54,7 @@ export default function KitapDunyasiWidget() {
   return (
     <div className="mb-10">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-baslik text-lg text-murekkep">📖 Kitap Dünyası</h2>
+        <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="kitap" className="h-5 w-5 text-gise" /> Kitap Dünyası</h2>
         <Link to="/kitaplar" className="shrink-0 whitespace-nowrap rounded-full bg-kagitKoyu px-3 py-1 font-govde text-xs text-kraft ring-1 ring-cizgi">
           Tümünü Gör →
         </Link>

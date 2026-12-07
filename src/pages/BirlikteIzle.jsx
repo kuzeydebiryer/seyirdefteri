@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { izlediklerimiGetir, izleyeceklerimiGetir, kulupArkadaslariniGetir } from '../utils/izlenenler.js'
+import SinemaIkon, { SimgeliMetin } from '../components/SinemaIkon.jsx'
 
 // 🍿 Birlikte Ne İzlesek? — seçilen üyelerin "izleyeceklerim" listelerinin kesişimi.
 // Sıralama: kaç kişinin listesinde olduğu (çoktan aza) → seçilenlerden kimsenin izlemediği önce.
@@ -85,7 +86,7 @@ export default function BirlikteIzle() {
           {e.isteyenler.length}/{secili.size}
         </span>
       </div>
-      <p className="mt-1 truncate text-xs text-murekkep">{e.baslik}</p>
+      <p className="mt-1 truncate text-xs text-murekkep"><SimgeliMetin metin={e.baslik} /></p>
       <p className="truncate text-[10px] text-kraft">{e.isteyenler.map(ad).join(', ')}</p>
       {e.izleyenler.length > 0 && <p className="truncate text-[10px] text-muhur">✓ {e.izleyenler.map(ad).join(', ')} izledi</p>}
     </Link>
@@ -94,7 +95,7 @@ export default function BirlikteIzle() {
   if (!kullanici) return null
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="font-baslik text-2xl text-murekkep">🍿 Birlikte Ne İzlesek?</h1>
+      <h1 className="flex items-center gap-2 font-baslik text-2xl text-murekkep"><SinemaIkon ad="koltuklar" className="h-7 w-7 text-gise" /> Birlikte Ne İzlesek?</h1>
       <p className="mt-1 text-sm text-kraft">
         Seçtiğin kişilerin "İzleyeceklerim" listelerinde ortak olan ve hiçbirinizin henüz izlemediği yapımlar. Kulüp toplantısına ya da ikili seyre film
         seçmek için.
@@ -112,7 +113,7 @@ export default function BirlikteIzle() {
               onClick={() => setTur(t.id)}
               className={`rounded-sm px-3 py-1 text-xs ${tur === t.id ? 'bg-deniz text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi'}`}
             >
-              {t.ad}
+              <SimgeliMetin metin={t.ad} />
             </button>
           ))}
         </div>

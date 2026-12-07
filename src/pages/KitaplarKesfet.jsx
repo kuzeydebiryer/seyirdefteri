@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { topluluktaPopulerEserler } from '../hooks/useEser.js'
@@ -99,7 +100,7 @@ function SuankiKitapWidget() {
   if (!kitap) {
     return (
       <div className="mb-6 rounded-sm bg-kagitKoyu p-4 ring-1 ring-cizgi">
-        <p className="mb-2 font-baslik text-sm text-murekkep">📖 Şu An Ne Okuyorsun?</p>
+        <p className="mb-2 font-baslik text-sm text-murekkep"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Şu An Ne Okuyorsun?</p>
         <p className="mb-3 text-xs text-kraft">Bir kitap seç, doğrudan "okunuyor" olarak işaretlensin.</p>
         <KitapSecici secili={seciliKitap} onSecim={setSeciliKitap} onTemizle={() => setSeciliKitap(null)} />
         {seciliKitap && (
@@ -123,7 +124,7 @@ function SuankiKitapWidget() {
         <img src={kitap.posterUrl} alt={kitap.baslik} className="h-28 w-20 shrink-0 rounded-sm object-cover ring-1 ring-kagit/30" />
       )}
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] uppercase tracking-widest opacity-80">📖 Şu An Okuduğun Kitap</p>
+        <p className="text-[11px] uppercase tracking-widest opacity-80"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Şu An Okuduğun Kitap</p>
         <Link to={`/kitap/${kitap.disId}`} className="mt-1 block font-baslik text-lg hover:underline">
           {kitap.baslik}
         </Link>
@@ -160,7 +161,7 @@ function SuankiKitapWidget() {
           <div className="mt-2">
             <p className="text-xs opacity-80">Sayfa bilgisi yok, ilerleme yüzde olarak takip edilemiyor.</p>
             <Link to={`/kitap/${kitap.disId}`} className="text-xs underline opacity-90 hover:opacity-100">
-              ✏️ Kitap sayfasından sayfa sayısını elle girebilirsin
+              <SinemaIkon ad="kalem" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kitap sayfasından sayfa sayısını elle girebilirsin
             </Link>
           </div>
         )}
@@ -210,13 +211,13 @@ export default function KitaplarKesfet() {
       <h1 className="font-baslik text-2xl text-murekkep mb-1">Kitap</h1>
       <div className="mb-4 flex gap-3">
         <Link to="/kitaplar/bakim" className="text-[11px] text-kraft hover:text-deniz hover:underline">
-          📋 Kitap Kataloğu Bakımı
+          <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kitap Kataloğu Bakımı
         </Link>
         <Link to="/kitap-kategorileri" className="text-[11px] text-kraft hover:text-deniz hover:underline">
           🗂️ Kategoriler
         </Link>
         <Link to="/alintilar" className="text-[11px] text-kraft hover:text-deniz hover:underline">
-          💬 Alıntı Duvarı
+          <SinemaIkon ad="altyazi" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Alıntı Duvarı
         </Link>
       </div>
 
@@ -243,7 +244,7 @@ export default function KitaplarKesfet() {
                   {k.posterUrl ? (
                     <img src={k.posterUrl} alt={k.baslik} loading="lazy" className="h-full w-full object-cover" />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">📖</div>
+                    <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                   )}
                 </div>
                 <p className="mt-1 truncate text-xs text-murekkep">{k.baslik}</p>

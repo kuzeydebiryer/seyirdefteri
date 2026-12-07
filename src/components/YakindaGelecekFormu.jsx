@@ -1,3 +1,4 @@
+import SinemaIkon, { SimgeliMetin } from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { yakindaGelenEkle } from '../utils/yakindaGelecek.js'
@@ -102,7 +103,7 @@ export default function YakindaGelecekFormu({ platformlar, onEklendi }) {
                     tur === t.id ? 'bg-murekkep text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi'
                   }`}
                 >
-                  {t.etiket}
+                  <SimgeliMetin metin={t.etiket} />
                 </button>
               ))}
             </div>
@@ -124,7 +125,7 @@ export default function YakindaGelecekFormu({ platformlar, onEklendi }) {
                   hedefTuru === 'sinema' ? 'bg-murekkep text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi'
                 }`}
               >
-                🎬 Sinema (Vizyon)
+                <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Sinema (Vizyon)
               </button>
               <button
                 type="button"
@@ -133,7 +134,7 @@ export default function YakindaGelecekFormu({ platformlar, onEklendi }) {
                   hedefTuru === 'platform' ? 'bg-murekkep text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi'
                 }`}
               >
-                📡 Belirli Platform
+                <SinemaIkon ad="yayin" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Belirli Platform
               </button>
               <button
                 type="button"
@@ -142,7 +143,7 @@ export default function YakindaGelecekFormu({ platformlar, onEklendi }) {
                   hedefTuru === 'dijital' ? 'bg-murekkep text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi'
                 }`}
               >
-                💻 Genel Dijital
+                <SinemaIkon ad="yayin" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Genel Dijital
               </button>
             </div>
             {hedefTuru === 'sinema' && (

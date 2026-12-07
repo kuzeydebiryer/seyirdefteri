@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -168,7 +169,7 @@ export default function IlhamPanosu() {
         ← Anasayfa
       </Link>
       <div className="mt-1 mb-1 flex items-center justify-between">
-        <h1 className="font-baslik text-2xl text-murekkep">📌 Seyir Panosu</h1>
+        <h1 className="flex items-center gap-2 font-baslik text-2xl text-murekkep"><SinemaIkon ad="storyboard" className="h-7 w-7 text-gise" /> Seyir Panosu</h1>
         {kullanici && (
           <button
             onClick={() => setFormAcik((a) => !a)}

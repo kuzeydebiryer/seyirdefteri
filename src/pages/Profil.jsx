@@ -1,3 +1,4 @@
+import SinemaIkon, { SimgeliMetin } from '../components/SinemaIkon.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore'
@@ -548,7 +549,7 @@ export default function Profil() {
                   title={s.ad}
                   className="flex items-center gap-1 rounded-full bg-gise/15 px-2.5 py-1 text-xs font-medium text-gise ring-1 ring-gise/40"
                 >
-                  <OscarHeykelIkon boyut={12} /> {s.ad} Kahini
+                  <OscarHeykelIkon boyut={12} /> <SimgeliMetin metin={s.ad} /> Kahini
                 </span>
               ))}
             </div>
@@ -581,7 +582,7 @@ export default function Profil() {
             </div>
           )}
           {!duzenlemeAcik && hedefProfil.bio && <p className="mt-2 text-sm text-murekkep">{hedefProfil.bio}</p>}
-          {!duzenlemeAcik && hedefProfil.sehir && <p className="mt-0.5 text-xs text-kraft">📍 {hedefProfil.sehir}</p>}
+          {!duzenlemeAcik && hedefProfil.sehir && <p className="mt-0.5 text-xs text-kraft"><SinemaIkon ad="konum" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{hedefProfil.sehir}</p>}
 
 
 
@@ -602,7 +603,7 @@ export default function Profil() {
                         gorunumTercihiTaslak === s.id ? 'bg-murekkep text-kagit' : 'bg-kagit text-kraft ring-1 ring-cizgi'
                       }`}
                     >
-                      {s.etiket}
+                      <SimgeliMetin metin={s.etiket} />
                     </button>
                   ))}
                 </div>
@@ -741,7 +742,7 @@ export default function Profil() {
         {!duzenlemeAcik && (favoriFilmler.length > 0 || benimProfilimMi) && (
           <div className="mt-3">
             <div className="mb-1.5 flex items-center justify-between">
-              <p className="text-[11px] uppercase tracking-widest text-kraft">🎬 Favori Filmlerim</p>
+              <p className="text-[11px] uppercase tracking-widest text-kraft"><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Favori Filmlerim</p>
               {benimProfilimMi && (
                 <button onClick={() => setFilmEkleAcik((a) => !a)} className="text-[11px] text-deniz hover:underline">
                   {filmEkleAcik ? 'Vazgeç' : '+ Ekle'}
@@ -783,7 +784,7 @@ export default function Profil() {
         {!duzenlemeAcik && (favoriKitaplar.length > 0 || benimProfilimMi) && (
           <div className="mt-4">
             <div className="mb-1.5 flex items-center justify-between">
-              <p className="text-[11px] uppercase tracking-widest text-kraft">📖 Favori Kitaplarım</p>
+              <p className="text-[11px] uppercase tracking-widest text-kraft"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Favori Kitaplarım</p>
               {benimProfilimMi && (
                 <button onClick={() => setKitapEkleAcik((a) => !a)} className="text-[11px] text-deniz hover:underline">
                   {kitapEkleAcik ? 'Vazgeç' : '+ Ekle'}
@@ -833,14 +834,14 @@ export default function Profil() {
             to="/kullanicilar"
             className="rounded-sm bg-[#14181c] p-3 text-center ring-1 ring-white/10 transition hover:ring-white/25"
           >
-            <p className="text-lg">👥</p>
+            <p className="text-lg"><SinemaIkon ad="seyirciler" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></p>
             <p className="mt-1 text-xs text-white">Kişileri Keşfet</p>
           </Link>
           <Link
             to={`/profil/${uid}/takip-edilenler`}
             className="rounded-sm bg-[#14181c] p-3 text-center ring-1 ring-white/10 transition hover:ring-white/25"
           >
-            <p className="text-lg">🔗</p>
+            <p className="text-lg"><SinemaIkon ad="baglanti" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></p>
             <p className="mt-1 text-xs text-white">Takip Ettikleri ({takipEdilenSayisi})</p>
           </Link>
         </div>
@@ -853,7 +854,7 @@ export default function Profil() {
               onClick={() => setDavetAcik((a) => !a)}
               className="flex w-full items-center justify-between px-3 py-2 text-xs text-murekkep"
             >
-              <span>🎟️ Davet ({hedefProfil.kalanDavetHakki})</span>
+              <span><SinemaIkon ad="bilet" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Davet ({hedefProfil.kalanDavetHakki})</span>
               <span className="text-kraft">{davetAcik ? '▲' : '▼'}</span>
             </button>
 
@@ -919,7 +920,7 @@ export default function Profil() {
                   : 'bg-kagitKoyu text-kraft ring-1 ring-cizgi hover:ring-murekkep/50'
               }`}
             >
-              {s.etiket}
+              <SimgeliMetin metin={s.etiket} />
             </button>
           )
         })}
@@ -933,7 +934,7 @@ export default function Profil() {
         <div className="mb-6 space-y-5">
           {PROFIL_GRUPLARI.map((grup) => (
             <div key={grup.baslik}>
-              <h3 className="mb-1.5 text-xs uppercase tracking-widest text-kraft">{grup.baslik}</h3>
+              <h3 className="mb-1.5 text-xs uppercase tracking-widest text-kraft"><SimgeliMetin metin={grup.baslik} /></h3>
               <div className="overflow-hidden rounded-sm ring-1 ring-cizgi">
                 {grup.satirlar.map((satir, i) => (
                   <button
@@ -943,7 +944,7 @@ export default function Profil() {
                       i > 0 ? 'border-t border-cizgi' : ''
                     }`}
                   >
-                    <span className="text-murekkep">{satir.etiket}</span>
+                    <span className="text-murekkep"><SimgeliMetin metin={satir.etiket} /></span>
                     <span className="flex items-center gap-1.5 text-kraft">
                       {satir.sayi != null && <span className="font-baslik text-base text-murekkep">{satir.sayi}</span>}
                       <span className="text-xs">›</span>
@@ -1032,7 +1033,7 @@ export default function Profil() {
                   gunlukTurFiltresi === f.id ? 'bg-murekkep text-kagit ring-murekkep' : 'bg-kagitKoyu text-kraft ring-cizgi hover:text-murekkep'
                 }`}
               >
-                {f.etiket}
+                <SimgeliMetin metin={f.etiket} />
               </button>
             ))}
           </div>
@@ -1555,7 +1556,7 @@ export default function Profil() {
               <Link key={i.id} to={`/kitap/${i.disId}`} className="flex items-center gap-2 rounded-sm bg-kagitKoyu p-2.5 ring-1 ring-cizgi">
                 {i.posterUrl && <img src={i.posterUrl} alt={i.baslik} className="h-12 w-8 shrink-0 rounded-sm object-cover" />}
                 <div className="min-w-0">
-                  <p className="truncate text-sm text-murekkep">{i.baslik}</p>
+                  <p className="truncate text-sm text-murekkep"><SimgeliMetin metin={i.baslik} /></p>
                   <p className="text-xs text-kraft">
                     {i.isteyenAdi}'e verildi{i.durum === 'tamamlandi' ? ' · ✓ iade edildi' : ` · iade: ${new Date(i.iadeTarihi).toLocaleDateString('tr-TR')}`}
                   </p>
@@ -1572,7 +1573,7 @@ export default function Profil() {
               <Link key={i.id} to={`/kitap/${i.disId}`} className="flex items-center gap-2 rounded-sm bg-kagitKoyu p-2.5 ring-1 ring-cizgi">
                 {i.posterUrl && <img src={i.posterUrl} alt={i.baslik} className="h-12 w-8 shrink-0 rounded-sm object-cover" />}
                 <div className="min-w-0">
-                  <p className="truncate text-sm text-murekkep">{i.baslik}</p>
+                  <p className="truncate text-sm text-murekkep"><SimgeliMetin metin={i.baslik} /></p>
                   <p className="text-xs text-kraft">
                     {i.oduncVerenAdi}'den alındı{i.durum === 'tamamlandi' ? ' · ✓ iade edildi' : ` · iade: ${new Date(i.iadeTarihi).toLocaleDateString('tr-TR')}`}
                   </p>
@@ -1652,7 +1653,7 @@ export default function Profil() {
                   favoriSekmesi === t.id ? 'bg-deniz text-kagit' : 'bg-kagitKoyu text-kraft ring-1 ring-cizgi'
                 }`}
               >
-                {t.etiket}
+                <SimgeliMetin metin={t.etiket} />
               </button>
             ))}
           </div>
@@ -1718,7 +1719,7 @@ export default function Profil() {
             {raflar.map((r) => (
               <li key={r.id} className="flex items-center justify-between rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
                 <Link to={`/raf/${r.id}`} className="flex-1">
-                  <p className="font-govde text-sm text-murekkep">{r.baslik}</p>
+                  <p className="font-govde text-sm text-murekkep"><SimgeliMetin metin={r.baslik} /></p>
                   {r.aciklama && <p className="text-xs text-kraft">{r.aciklama}</p>}
                   <p className="mt-0.5 text-[11px] text-kraft">{r.ogeSayisi || 0} eser</p>
                 </Link>
@@ -1779,10 +1780,10 @@ export default function Profil() {
                     {d.posterUrl ? (
                       <img src={d.posterUrl} alt={d.baslik} className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">📖</div>
+                      <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                     )}
                   </div>
-                  <p className="mt-1 truncate text-xs text-murekkep">{d.baslik}</p>
+                  <p className="mt-1 truncate text-xs text-murekkep"><SimgeliMetin metin={d.baslik} /></p>
                   {yuzde != null && <p className="text-[10px] text-kraft">%{yuzde}</p>}
                 </Link>
               )
@@ -1855,7 +1856,7 @@ export default function Profil() {
                 <Link to={`/film/${m.tmdbId}`} className="block">
                   <div className="relative aspect-[2/3] overflow-hidden rounded-sm bg-kagitKoyu ring-1 ring-cizgi">
                     {m.posterUrl && <img src={m.posterUrl} alt={m.filmBaslik} loading="lazy" className="h-full w-full object-cover" />}
-                    <span className="absolute bottom-1 left-1 text-sm">🎵</span>
+                    <span className="absolute bottom-1 left-1 text-sm"><SinemaIkon ad="nota" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></span>
                   </div>
                   <p className="mt-1 truncate text-xs text-murekkep">{m.filmBaslik}</p>
                   {m.filmYil && <p className="truncate text-[11px] text-kraft">{m.filmYil}</p>}

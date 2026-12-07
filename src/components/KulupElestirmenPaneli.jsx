@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
@@ -161,7 +162,7 @@ export default function KulupElestirmenPaneli({ tur, tmdbId, detay, className = 
         <Delikler />
         <span className="flex items-center justify-between gap-3 px-4 py-2">
           <span className="font-baslik text-base tracking-wide" style={{ color: '#ffd84d' }}>
-            🎞️ Kulüp Eleştirmenleri
+            <SinemaIkon ad="serit" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Kulüp Eleştirmenleri
           </span>
           <span className="text-sm font-bold text-white">{acik ? '▴ Kapat' : '▾ Aç'}</span>
         </span>
@@ -185,7 +186,7 @@ export default function KulupElestirmenPaneli({ tur, tmdbId, detay, className = 
               ))}
             </select>
           )}
-          {topluluklar.length === 1 && <p className="text-xs text-kraft">🏛 {topluluk?.ad}</p>}
+          {topluluklar.length === 1 && <p className="text-xs text-kraft"><SinemaIkon ad="sutun" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />{topluluk?.ad}</p>}
 
           {!etkinlik && (
             <div className="flex flex-wrap items-center gap-2">
@@ -252,14 +253,14 @@ export default function KulupElestirmenPaneli({ tur, tmdbId, detay, className = 
               {tur === 'sinema' && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Link to={`/inceleme/${etkinlik.id}`} className="inline-block rounded-full bg-gise px-3 py-1 font-govde text-[11px] text-kagit">
-                    📓 İnceleme Defterini Aç
+                    <SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />İnceleme Defterini Aç
                   </Link>
                   <Link
                     to={`/toplanti/${etkinlik.id}`}
                     className="inline-block rounded-full px-3 py-1 font-govde text-[11px] font-bold text-[#0b0b10]"
                     style={{ background: '#C9A227' }}
                   >
-                    🎬 Sinema Odası
+                    <SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Sinema Odası
                   </Link>
                 </div>
               )}

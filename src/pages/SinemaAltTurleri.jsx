@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -24,7 +25,7 @@ export default function SinemaAltTurleri() {
       <Link to="/filmler" className="text-xs text-kraft hover:text-deniz">
         ← Filmler
       </Link>
-      <h1 className="mt-1 mb-1 font-baslik text-2xl text-murekkep">🎭 Sinemasal Alt Türler</h1>
+      <h1 className="flex items-center gap-2 mt-1 mb-1 font-baslik text-2xl text-murekkep"><SinemaIkon ad="maske" className="h-7 w-7 text-gise" /> Sinemasal Alt Türler</h1>
       <p className="mb-6 text-sm text-kraft">
         Ana türlerin altındaki incelikli akımlar — Folk Horror'dan Giallo'ya, film ve dizi dünyasının alt kültürleri.
       </p>

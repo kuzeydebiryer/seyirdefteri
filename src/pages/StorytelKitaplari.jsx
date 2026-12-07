@@ -1,3 +1,4 @@
+import SinemaIkon from '../components/SinemaIkon.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { doc, getDoc } from 'firebase/firestore'
@@ -44,7 +45,7 @@ function KucukPosterKart({ kitap, yenile }) {
           {kitap.posterUrl ? (
             <img src={kitap.posterUrl} alt={kitap.baslik} loading="lazy" className="h-full w-full object-cover" />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">📖</div>
+            <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
           )}
         </div>
         <p className="mt-1 truncate text-xs text-murekkep">{kitap.baslik}</p>
@@ -139,7 +140,7 @@ export default function StorytelKitaplari() {
                   {kitap.posterUrl ? (
                     <img src={kitap.posterUrl} alt={kitap.baslik} loading="lazy" className="h-full w-full object-cover" />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-2xl opacity-40">📖</div>
+                    <div className="flex h-full w-full items-center justify-center text-2xl opacity-40"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                   )}
                 </div>
                 <p className="mt-1 truncate text-xs text-murekkep">{kitap.baslik}</p>
@@ -165,7 +166,7 @@ export default function StorytelKitaplari() {
       {populerler === null && <p className="text-sm text-kraft">Yükleniyor...</p>}
       {populerler !== null && populerler.length > 0 && (
         <div className="mb-8">
-          <h2 className="mb-2 font-baslik text-lg text-murekkep">🔥 Storytel'de Popüler</h2>
+          <h2 className="flex items-center gap-2 mb-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="kulaklik" className="h-5 w-5 text-gise" /> Storytel'de Popüler</h2>
           <YatayKaydirma>
             {populerler.map((k) => (
               <KucukPosterKart key={k.id} kitap={k} yenile={() => setYenile((n) => n + 1)} />
@@ -228,7 +229,7 @@ export default function StorytelKitaplari() {
                       {k.posterUrl ? (
                         <img src={k.posterUrl} alt="" className="h-full w-full object-cover" />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-kagit text-sm opacity-40">📖</div>
+                        <div className="flex h-full w-full items-center justify-center bg-kagit text-sm opacity-40"><SinemaIkon ad="kitap" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" /></div>
                       )}
                     </div>
                   ))}

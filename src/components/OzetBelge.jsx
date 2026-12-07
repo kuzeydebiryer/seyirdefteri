@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { INCELEME_BOLUMLERI, SAHNE_ALANLARI } from '../utils/incelemeDefteri.js'
 import { zamanFormatla } from '../utils/altyazi.js'
 
@@ -43,7 +44,7 @@ export default function OzetBelge({ etkinlik, kunye, puanlar, sahneKayitlari, bo
       <div className="oz-bant">
         <div className="oz-delik" style={{ marginBottom: 6 }} />
         <div style={{ display: 'flex', justifyContent: 'space-between', font: 'bold 12px Arial, sans-serif', letterSpacing: 1 }}>
-          <span>🎬 KULÜP İNCELEME ÖZETİ</span>
+          <span><SinemaIkon ad="klaket" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />KULÜP İNCELEME ÖZETİ</span>
           <span style={{ color: '#f5f0e1', fontWeight: 'normal' }}>
             {etkinlik.topluluklAd} {tarih && `· ${tarih}`}
           </span>
@@ -85,7 +86,7 @@ export default function OzetBelge({ etkinlik, kunye, puanlar, sahneKayitlari, bo
       )}
 
       {/* Yakın okuma */}
-      {sahneliler.length > 0 && <div className="oz-baslik">🎞️ YAKIN OKUMA: ÜYELERİN SAHNELERİ</div>}
+      {sahneliler.length > 0 && <div className="oz-baslik"><SinemaIkon ad="serit" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />YAKIN OKUMA: ÜYELERİN SAHNELERİ</div>}
       {sahneliler.map((k) => (
         <div key={k.id} className="oz-kutu" style={{ borderColor: '#7a1f3d' }}>
           <div className="oz-kutu-b" style={{ background: '#7a1f3d' }}>
@@ -129,7 +130,7 @@ export default function OzetBelge({ etkinlik, kunye, puanlar, sahneKayitlari, bo
       ))}
 
       {/* Kareler */}
-      {kareler.length > 0 && <div className="oz-baslik">🖼️ KARELER</div>}
+      {kareler.length > 0 && <div className="oz-baslik"><SinemaIkon ad="cerceve" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />KARELER</div>}
       {kareler.length > 0 && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
           {kareler.map((m) => (
@@ -142,7 +143,7 @@ export default function OzetBelge({ etkinlik, kunye, puanlar, sahneKayitlari, bo
       )}
 
       {/* Eklenen kaynaklar (kesit / müzik / paylaşım) */}
-      {kaynaklar.length > 0 && <div className="oz-baslik">🔗 EKLENEN KAYNAKLAR</div>}
+      {kaynaklar.length > 0 && <div className="oz-baslik"><SinemaIkon ad="baglanti" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />EKLENEN KAYNAKLAR</div>}
       {kaynaklar.map((m) => (
         <div key={m.id} style={{ fontSize: 11, margin: '3px 0', breakInside: 'avoid', overflowWrap: 'anywhere' }}>
           {KAYNAK_IKON[m.tur]} <b>{m.baslik || 'Bağlantı'}</b> <span style={{ color: '#6b7280' }}>({m.ekleyenAd || 'Üye'})</span>
@@ -151,7 +152,7 @@ export default function OzetBelge({ etkinlik, kunye, puanlar, sahneKayitlari, bo
       ))}
 
       {/* Ortak defter */}
-      {doluBolumler.length > 0 && <div className="oz-baslik">📓 ORTAK DEFTER</div>}
+      {doluBolumler.length > 0 && <div className="oz-baslik"><SinemaIkon ad="senaryo" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />ORTAK DEFTER</div>}
       {doluBolumler.map((b) => (
         <div key={b.id} className="oz-kutu" style={{ borderColor: b.renk }}>
           <div className="oz-kutu-b" style={{ background: b.renk }}>

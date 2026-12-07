@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { httpsCallable } from 'firebase/functions'
 import { functions } from '../firebase.js'
@@ -95,7 +96,7 @@ export default function FilmMuzigiWidget({ tmdbId, filmAdi, yil, posterUrl, best
   return (
     <div className="mt-6">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="font-baslik text-lg text-murekkep">🎵 Film Müziği</h2>
+        <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="nota" className="h-5 w-5 text-gise" /> Film Müziği</h2>
         <div className="flex items-center gap-3">
           {kullanici && (
             <button

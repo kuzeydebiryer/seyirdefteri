@@ -1,3 +1,4 @@
+import SinemaIkon from './SinemaIkon.jsx'
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -172,7 +173,7 @@ export default function GunlukListesi({ kayitlar, kendiProfiliMi, onDegisti }) {
                       {k.puan != null && <YildizPuan puan={k.puan} boyut="text-xs" onluGoster={false} />}
                       {k.tekrarMi && (
                         <span className="text-xs text-kraft" title="Yeniden izleme/okuma">
-                          🔄
+                          <SinemaIkon ad="yenile" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />
                         </span>
                       )}
                       {!gercekGunlukKaydiMi && k.kaynak === 'puan' && (
