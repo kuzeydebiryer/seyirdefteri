@@ -1672,3 +1672,7 @@ exports.gunlukHatirlatmalar = onSchedule(
     ])
   }
 )
+
+// ==================== 🛑 OKUMA FRENİ (v349) ====================
+// Ayrıntı: okumaFreni.js — saatlik okuma ölçümü, sistem/fren seviyesi, yöneticiye bildirim.
+Object.assign(exports, require('./okumaFreni.js')({ db, FieldValue, bildirimleriYazVeGonder }))

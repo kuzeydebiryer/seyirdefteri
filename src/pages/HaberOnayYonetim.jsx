@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { httpsCallable } from 'firebase/functions'
 import { functions } from '../firebase.js'
-import { onayBekleyenHaberleriGetir, haberOnayla, haberReddet, haberOneCikarDegistir, haberSayfasiGetir } from '../utils/haber.js'
+import { haberTaslaklariniGetir, haberTaslaginiYayinla, haberTaslaginiSil, onayBekleyenHaberleriGetir, haberOnayla, haberReddet, haberOneCikarDegistir, haberSayfasiGetir } from '../utils/haber.js'
 
 function tarihGoster(deger) {
   if (!deger) return ''
@@ -23,13 +23,15 @@ const haberAkisiniCalistir = httpsCallable(functions, 'haberAkisiniCalistir', { 
 // 2) En yeni onaylı haberler — hangilerinin Anasayfa vitrininde "öne çıkan"
 //    olarak önceliklendirileceğini işaretlemek için (oneCikan toggle).
 export default function HaberOnayYonetim() {
-  const { profil } = useAuth()
+  const { kullanici, profil } = useAuth()
   const [bekleyenler, setBekleyenler] = useState(null)
   const [islenenId, setIslenenId] = useState(null)
   const [onayliHaberler, setOnayliHaberler] = useState(null)
   const [oneCikarDegisenId, setOneCikarDegisenId] = useState(null)
   const [akisDurumu, setAkisDurumu] = useState('')
   const [tumunuReddet, setTumunuReddet] = useState(false)
+  const [duzenlenen, setDuzenlenen] = useState({}) // taslak id → { baslik, icerik }
+  const [acikDuzenleme, setAcikDuzenleme] = useState(null)
 
   // 🤖 Otomatik haber akışını elle tetikle (normalde günde 3 kez kendiliğinden çalışır).
   async function simdiTopla() {
@@ -40,7 +42,7 @@ export default function HaberOnayYonetim() {
         `✓ ${r.eklenen} yeni taslak · ${r.hassasElenen + r.yzElenen} elendi · ${r.tekrar} zaten görülmüş` +
           (r.kaynakHatalari?.length ? ` · ⚠ ${r.kaynakHatalari.join(' | ')}` : '')
       )
-      onayBekleyenHaberleriGetir().then(setBekleyenler)
+      bekleyenleriYukle()
     } catch (e) {
       setAkisDurumu(`Hata: ${e.message}`)
     }
@@ -52,22 +54,34 @@ export default function HaberOnayYonetim() {
     if (!liste.length || !window.confirm(`${liste.length} otomatik taslak silinsin mi?`)) return
     setTumunuReddet(true)
     try {
-      for (const h of liste) await haberReddet(h.id)
+      for (const h of liste) await (h.taslak ? haberTaslaginiSil(h.id) : haberReddet(h.id))
       setBekleyenler((l) => l.filter((h) => !h.otomatik))
     } finally {
       setTumunuReddet(false)
     }
   }
 
+  // Üyelerin gönderdiği onaysız haberler + otomatik akış taslakları tek listede
+  function bekleyenleriYukle() {
+    Promise.all([onayBekleyenHaberleriGetir(), haberTaslaklariniGetir().catch(() => [])]).then(([a, b]) => setBekleyenler([...b, ...a]))
+  }
+
   useEffect(() => {
     if (!profil?.yonetici) return
-    onayBekleyenHaberleriGetir().then(setBekleyenler)
+    bekleyenleriYukle()
     haberSayfasiGetir(null).then((sonuc) => setOnayliHaberler(sonuc.liste))
   }, [profil?.yonetici])
 
   async function onaylaTiklandi(haber) {
     setIslenenId(haber.id)
     try {
+      if (haber.taslak) {
+        const eskiId = haber.id
+        const yeniId = await haberTaslaginiYayinla(haber, kullanici, duzenlenen[eskiId] || {})
+        setBekleyenler((liste) => liste.filter((h) => h.id !== eskiId))
+        setOnayliHaberler((liste) => [{ ...haber, ...(duzenlenen[eskiId] || {}), id: yeniId, taslak: false, onayli: true }, ...(liste || [])])
+        return
+      }
       await haberOnayla(haber.id)
       setBekleyenler((liste) => liste.filter((h) => h.id !== haber.id))
       setOnayliHaberler((liste) => [{ ...haber, onayli: true }, ...(liste || [])])
@@ -80,7 +94,8 @@ export default function HaberOnayYonetim() {
     if (!window.confirm(`"${haber.baslik}" haberini kalıcı olarak reddedip silmek istediğine emin misin?`)) return
     setIslenenId(haber.id)
     try {
-      await haberReddet(haber.id)
+      if (haber.taslak) await haberTaslaginiSil(haber.id)
+      else await haberReddet(haber.id)
       setBekleyenler((liste) => liste.filter((h) => h.id !== haber.id))
     } finally {
       setIslenenId(null)
@@ -169,10 +184,35 @@ export default function HaberOnayYonetim() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[10px] uppercase tracking-widest text-kraft">{KATEGORI_ETIKETI[h.kategori] || '📰 Haber'}</p>
-                    <Link to={`/haber/${h.id}`} className="font-govde text-sm font-medium text-murekkep hover:text-deniz">
-                      {h.baslik}
-                    </Link>
-                    {h.otomatik && h.icerik && <p className="mt-1 text-xs leading-snug text-murekkep">{h.icerik}</p>}
+                    {h.taslak ? (
+                      acikDuzenleme === h.id ? (
+                        <div className="mt-1 space-y-1">
+                          <input
+                            value={duzenlenen[h.id]?.baslik ?? h.baslik}
+                            onChange={(e) => setDuzenlenen((d) => ({ ...d, [h.id]: { baslik: h.baslik, icerik: h.icerik, ...d[h.id], baslik: e.target.value } }))}
+                            className="w-full rounded-sm bg-kagit px-2 py-1 text-sm text-murekkep ring-1 ring-cizgi"
+                          />
+                          <textarea
+                            rows={4}
+                            value={duzenlenen[h.id]?.icerik ?? h.icerik}
+                            onChange={(e) => setDuzenlenen((d) => ({ ...d, [h.id]: { baslik: h.baslik, icerik: h.icerik, ...d[h.id], icerik: e.target.value } }))}
+                            className="w-full rounded-sm bg-kagit px-2 py-1 text-xs text-murekkep ring-1 ring-cizgi"
+                          />
+                        </div>
+                      ) : (
+                        <>
+                          <p className="font-govde text-sm font-medium text-murekkep">{duzenlenen[h.id]?.baslik ?? h.baslik}</p>
+                          <p className="mt-1 text-xs leading-snug text-murekkep">{duzenlenen[h.id]?.icerik ?? h.icerik}</p>
+                        </>
+                      )
+                    ) : (
+                      <>
+                        <Link to={`/haber/${h.id}`} className="font-govde text-sm font-medium text-murekkep hover:text-deniz">
+                          {h.baslik}
+                        </Link>
+                        {h.otomatik && h.icerik && <p className="mt-1 text-xs leading-snug text-murekkep">{h.icerik}</p>}
+                      </>
+                    )}
                     <p className="mt-1 text-[11px] text-kraft">
                       {h.ekleyenAdi} · {tarihGoster(h.tarih)}
                       {h.kaynakUrl && (
@@ -201,7 +241,12 @@ export default function HaberOnayYonetim() {
                   >
                     ✕ Reddet
                   </button>
-                  {h.otomatik && (
+                  {h.taslak && (
+                    <button type="button" onClick={() => setAcikDuzenleme((a) => (a === h.id ? null : h.id))} className="rounded-sm bg-kagit px-3 py-1 text-xs text-deniz ring-1 ring-cizgi">
+                      {acikDuzenleme === h.id ? 'Düzenlemeyi kapat' : 'Düzenle'}
+                    </button>
+                  )}
+                  {h.otomatik && !h.taslak && (
                     <Link to={`/haber/${h.id}`} className="rounded-sm bg-kagit px-3 py-1 text-xs text-deniz ring-1 ring-cizgi">
                       <SinemaIkon ad="kalem" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Önizle / düzenle
                     </Link>

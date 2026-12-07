@@ -1135,6 +1135,19 @@ service cloud.firestore {
       allow delete: if yoneticiMi() || (request.auth != null && resource.data.secenId == request.auth.uid);
     }
 
+    // 🛑 Okuma freni (v349) — functions/okumaFreni.js saatte bir yazar; üyeler okur; yönetici elle
+    // seviye/eşik değiştirebilir. sistem/ altındaki diğer belgeler (haber akışı, bildirim sınırı) kapalı kalır.
+    match /sistem/fren {
+      allow read: if request.auth != null;
+      allow create, update: if yoneticiMi()
+        && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().hasOnly(['seviye', 'otomatik', 'esikler']);
+    }
+
+    // 🤖 Otomatik haber taslakları (v349) — yalnızca fonksiyon yazar (yönetici SDK); yönetici okur/düzenler/siler.
+    match /haberTaslaklari/{taslakId} {
+      allow read, update, delete: if yoneticiMi();
+    }
+
     match /tartismaEtkinlikleri/{etkinlikId} {
       allow read: if true;
       allow create: if request.auth != null && request.resource.data.olusturanId == request.auth.uid;

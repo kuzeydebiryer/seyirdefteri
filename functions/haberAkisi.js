@@ -1,7 +1,7 @@
 // 📰 Otomatik haber akışı (v332)
 // Günde 3 kez RSS kaynaklarını tarar → hassas konuları eler → Gemini ile Türkçe başlık + özgün
 // kısa özet + kategori üretir → TMDB ile film/dizi/kişi kartı, görsel ve fragman eşler →
-// haberler koleksiyonuna onayli:false olarak yazar. Hiçbir haber kendiliğinden yayına girmez;
+// haberTaslaklari koleksiyonuna yazar (v349; önceden haberler'e onayli:false yazıyordu). Hiçbir haber kendiliğinden yayına girmez;
 // yönetici Haber Yönetimi sayfasından düzenler/onaylar/reddeder.
 //
 // Okuma maliyeti: her çalışma yalnızca 1 belge okur (sistem/haberAkisi: daha önce görülen
@@ -282,7 +282,8 @@ module.exports = function haberAkisi({ db, FieldValue, TMDB_API_KEY }) {
     const KATEGORILER = ['sinema', 'dizi', 'kitap', 'kisi', 'kultur-sanat']
     for (const { h, o } of secilenler) {
       const t = await tmdbEslestir(TMDB_API_KEY.value(), o).catch(() => ({}))
-      await db.collection('haberler').add({
+      // v349: taslaklar ayrı koleksiyonda — haber vitrinleri onları boşuna okumasın
+      await db.collection('haberTaslaklari').add({
         kategori: KATEGORILER.includes(o.kategori) ? o.kategori : h.varsayilanKategori,
         baslik: String(o.baslik).slice(0, 140),
         icerik: String(o.icerik).slice(0, 1200),
@@ -305,6 +306,18 @@ module.exports = function haberAkisi({ db, FieldValue, TMDB_API_KEY }) {
         kaynakBaslik: h.baslik.slice(0, 200),
       })
       rapor.eklenen++
+    }
+
+    // 3b) v349 geçişi: eski sürümde haberler'e onaysız yazılmış otomatik taslakları taşı (yoksa 1 okuma)
+    try {
+      const eskiler = await db.collection('haberler').where('otomatik', '==', true).where('onayli', '==', false).limit(100).get()
+      for (const d of eskiler.docs) {
+        await db.collection('haberTaslaklari').doc(d.id).set(d.data())
+        await d.ref.delete()
+      }
+      if (eskiler.size) rapor.tasinan = eskiler.size
+    } catch (e) {
+      console.warn('eski taslak taşıma:', e.message)
     }
 
     // 4) Görülenleri sakla (en yeni 3000 karma)

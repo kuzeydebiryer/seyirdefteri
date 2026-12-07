@@ -8,6 +8,11 @@
 // Veri JSON'a çevrilerek saklanır: Firestore Timestamp'leri { toMillis } biçimine geri döndürülür.
 
 const BELLEK = new Map()
+// 🛑 Okuma freni (utils/fren.js) devredeyken tüm süreler bu katsayıyla uzar (sarı 4×, kırmızı 12×).
+let CARPAN = 1
+export function onbellekCarpaniAyarla(n) {
+  CARPAN = Math.max(1, Number(n) || 1)
+}
 const UCUSTA = new Map()
 const ONEK = 'sureliOnbellek_'
 
@@ -58,7 +63,7 @@ export async function onbellekli(adAlani, anahtar, sureMs, uret) {
   const istek = (async () => {
     try {
       const veri = await uret()
-      const bitis = Date.now() + sureMs
+      const bitis = Date.now() + sureMs * CARPAN
       BELLEK.set(tam, { veri, bitis })
       try {
         localStorage.setItem(ONEK + tam, JSON.stringify({ veri: paketle(veri), bitis }))

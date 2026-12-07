@@ -25,6 +25,7 @@ import SonAlintilarBolumu from '../components/SonAlintilarBolumu.jsx'
 import SonYorumlarBolumu from '../components/SonYorumlarBolumu.jsx'
 import AnasayfaRafSeckisi from '../components/AnasayfaRafSeckisi.jsx'
 import SinemaIkon from '../components/SinemaIkon.jsx'
+import { useFren } from '../utils/fren.js'
 
 // Anasayfa artık sitenin temel mantığını (günlük tutma) en üstte, doğrudan
 // karşılıyor — "Günce Ekle" formu /gonderi-ekle sayfasından AYNEN (kod
@@ -61,6 +62,7 @@ function AcilirKapanirBolum({ etiket, children }) {
 }
 
 export default function Anasayfa() {
+  const { agirKapali } = useFren() // 🛑 okuma freni kırmızıyken ağır vitrinler gizlenir
   const { kullanici } = useAuth()
   const [takipEdilenler, setTakipEdilenler] = useState(null) // null = henüz yüklenmedi
   const [gunceFormAcik, setGunceFormAcik] = useState(false)
@@ -148,7 +150,7 @@ export default function Anasayfa() {
         siki
       />
 
-      <PlatformYeniGelenlerBolumu siki />
+      {!agirKapali && <PlatformYeniGelenlerBolumu siki />}
 
       <AnasayfaRafSeckisi />
 
@@ -172,11 +174,11 @@ export default function Anasayfa() {
 
       <KitapAriyorumWidget />
 
-      <KitapDunyasiWidget />
+      {!agirKapali && <KitapDunyasiWidget />}
 
-      <SeyirPanosuOnizleme />
+      {!agirKapali && <SeyirPanosuOnizleme />}
 
-      <GunlukKesif />
+      {!agirKapali && <GunlukKesif />}
 
       <AcilirKapanirBolum etiket={<><SinemaIkon ad="defne" className="h-5 w-5 text-gise" /> Yaklaşan Ödül Törenleri</>}>
         <OdullerVitrini />
@@ -186,14 +188,14 @@ export default function Anasayfa() {
         <KulupEtkinlikleriOnizleme />
       </AcilirKapanirBolum>
 
-      <EtkinlikHabercisiOnizleme />
+      {!agirKapali && <EtkinlikHabercisiOnizleme />}
 
-      <div className="mb-3">
+      {!agirKapali && <div className="mb-3">
         <h2 className="flex items-center gap-2 font-baslik text-lg text-murekkep"><SinemaIkon ad="bilet" className="h-5 w-5 text-gise" /> Öne Çıkan Etkinlikler</h2>
-      </div>
-      <EtkinlikOneCikanlar />
+      </div>}
+      {!agirKapali && <EtkinlikOneCikanlar />}
 
-      <BugunAktifOlanlarBolumu />
+      {!agirKapali && <BugunAktifOlanlarBolumu />}
     </div>
   )
 }

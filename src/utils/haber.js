@@ -208,3 +208,33 @@ export async function benzerHaberleriGetir(kategori, haricTutulanId, limitSayisi
   liste.sort((a, b) => (b.tarih?.toMillis?.() || 0) - (a.tarih?.toMillis?.() || 0))
   return liste.slice(0, limitSayisi)
 }
+
+// 🤖 Otomatik haber taslakları (v349): haber akışı taslakları artık `haberTaslaklari`nda duruyor.
+// Önceden `haberler` içinde onaysız bekliyorlardı; ana sayfa ve Haberler sayfası en yeni haberleri
+// okurken bu taslakları da okuyup atıyordu (günde ~36 taslak → her vitrin açılışında boşa okuma).
+// Yönetici yayınlayınca taslak `haberler`e onaylı olarak kopyalanır ve taslak silinir.
+export async function haberTaslaklariniGetir() {
+  const s = await getDocs(query(collection(db, 'haberTaslaklari'), orderBy('tarih', 'desc'), limit(60)))
+  return s.docs.map((d) => ({ id: d.id, ...d.data(), taslak: true }))
+}
+
+export async function haberTaslaginiYayinla(taslak, yonetici, degisiklik = {}) {
+  onbellegiTemizle('haberler')
+  const { id, taslak: _t, ...veri } = taslak
+  const yeni = await addDoc(collection(db, 'haberler'), {
+    ...veri,
+    ...degisiklik,
+    ekleyenId: yonetici.uid,
+    ekleyenAdi: veri.ekleyenAdi || 'Haber Akışı 🤖',
+    onayli: true,
+    oneCikan: false,
+    begenenler: [],
+    tarih: serverTimestamp(),
+  })
+  await deleteDoc(doc(db, 'haberTaslaklari', id))
+  return yeni.id
+}
+
+export async function haberTaslaginiSil(id) {
+  await deleteDoc(doc(db, 'haberTaslaklari', id))
+}

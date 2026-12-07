@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { izlediklerimiGetir, kulupArkadaslariniGetir } from '../utils/izlenenler.js'
 import SinemaIkon from './SinemaIkon.jsx'
+import { useFren } from '../utils/fren.js'
 
 // 🎞️ Yönetmen/oyuncu dosyası: kişinin (vizyona girmiş) filmlerinden kaçını izledin + sıradaki
 // öneriler + istenirse kulüp arkadaşlarının ilerlemesi (isteğe bağlı: okuma maliyeti yalnızca
@@ -32,6 +33,7 @@ function Cubuk({ oran, renk = 'rgb(var(--gise))' }) {
 
 export default function FilmografiIlerlemesi({ isler, rol, izlenenler, kullanici, kisiAdi }) {
   const [kulup, setKulup] = useState(null) // null | 'yukleniyor' | [{ad, sayi}]
+  const { agirKapali } = useFren()
   const filmler = sayilanFilmler(isler, rol)
   if (!kullanici || filmler.length < 2 || !izlenenler) return null
 
@@ -93,7 +95,7 @@ export default function FilmografiIlerlemesi({ isler, rol, izlenenler, kullanici
       )}
 
       <div className="mt-2">
-        {kulup === null && (
+        {kulup === null && !agirKapali && (
           <button type="button" onClick={kulubuGoster} className="text-[11px] text-deniz hover:underline">
             <SinemaIkon ad="koltuklar" className="-mt-0.5 mr-1 h-3.5 w-3.5" />Kulüpte bu dosya ne durumda?
           </button>

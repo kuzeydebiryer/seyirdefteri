@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { EN_FAZLA_RUH, KIMLER, ODAKLAR, RUHLAR, TEMPOLAR, YUKLER, etiketBilgi, ruhBenzerligi, ruhHaliOzeti } from '../data/ruhHali.js'
 import { ruhHaliKaydet, tumRuhHalleriniGetir, yapimRuhHalleriniGetir } from '../utils/ruhHali.js'
 import SinemaIkon from './SinemaIkon.jsx'
+import { useFren } from '../utils/fren.js'
 
 // 🎭 Film/dizi sayfası: topluluğun ruh hâli özeti + benim etiketlerim + "bu ruh hâlinde başka yapımlar".
 function Cip({ secili, onClick, children, kucuk = false, devre = false }) {
@@ -26,6 +27,7 @@ export default function RuhHaliKarti({ tur, disId, kullanici, meta }) {
   const [benim, setBenim] = useState({ ruhlar: [], tempo: '', odak: '', yuk: '', kimle: [] })
   const [durum, setDurum] = useState('')
   const [benzerler, setBenzerler] = useState([])
+  const { agirKapali } = useFren()
 
   useEffect(() => {
     let iptal = false
@@ -132,7 +134,7 @@ export default function RuhHaliKarti({ tur, disId, kullanici, meta }) {
           <button type="button" onClick={() => setAcik((a) => !a)} className="text-[11px] text-deniz hover:underline">
             {acik ? '▴ Kapat' : benim.ruhlar.length || benim.tempo ? '✏️ Etiketlerimi düzenle' : '＋ Ben etiketleyeyim'}
           </button>
-          {ozet && benzerler.length === 0 && (
+          {ozet && benzerler.length === 0 && !agirKapali && (
             <button type="button" onClick={benzerleriBul} className="text-[11px] text-deniz hover:underline">
               <SinemaIkon ad="ara" className="-mt-0.5 mr-1 inline h-[1.1em] w-[1.1em]" />Bu ruh hâlinde başka yapımlar
             </button>

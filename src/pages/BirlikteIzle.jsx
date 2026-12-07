@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { izlediklerimiGetir, izleyeceklerimiGetir, kulupArkadaslariniGetir } from '../utils/izlenenler.js'
 import SinemaIkon, { SimgeliMetin } from '../components/SinemaIkon.jsx'
+import { useFren } from '../utils/fren.js'
 
 // 🍿 Birlikte Ne İzlesek? — seçilen üyelerin "izleyeceklerim" listelerinin kesişimi.
 // Sıralama: kaç kişinin listesinde olduğu (çoktan aza) → seçilenlerden kimsenin izlemediği önce.
@@ -10,6 +11,7 @@ import SinemaIkon, { SimgeliMetin } from '../components/SinemaIkon.jsx'
 // Okuma maliyeti: seçilen her üyenin izlenecek + izleme kayıtları, 6 saat önbellekli.
 
 export default function BirlikteIzle() {
+  const { agirKapali } = useFren()
   const { kullanici } = useAuth()
   const [uyeler, setUyeler] = useState(null)
   const [secili, setSecili] = useState(new Set())
@@ -92,6 +94,12 @@ export default function BirlikteIzle() {
     </Link>
   )
 
+  if (agirKapali)
+    return (
+      <p className="mx-auto max-w-md py-16 text-center text-sm text-kraft">
+        Site bugün okuma tasarrufu modunda; bu sayfa çok veri okuduğu için geçici olarak kapalı. Yarın (ya da fren kalkınca) yeniden açılır.
+      </p>
+    )
   if (!kullanici) return null
   return (
     <div className="mx-auto max-w-4xl">

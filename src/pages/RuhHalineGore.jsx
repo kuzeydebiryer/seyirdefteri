@@ -5,6 +5,7 @@ import { KIMLER, ODAKLAR, RUHLAR, TEMPOLAR, YUKLER, etiketBilgi, istegiCoz, ruhH
 import { tumRuhHalleriniGetir } from '../utils/ruhHali.js'
 import { izlediklerimiGetir, izleyeceklerimiGetir } from '../utils/izlenenler.js'
 import SinemaIkon from '../components/SinemaIkon.jsx'
+import { useFren } from '../utils/fren.js'
 
 // 🎭 "Bu akşam ne izlesem?" — ruh hâli etiketleriyle arama.
 // Yaz ya da seç: "hafif ve umut veren bir şey, eşimle" → etiketlere çevrilir, topluluğun etiketlediği
@@ -13,6 +14,7 @@ const ORNEKLER = ['Bu akşam hafif ve umut veren bir şey', 'Yorgunum, güldüre
 const BOS = { ruhlar: [], kacin: [], tempo: null, odak: null, yuk: null, kimle: null }
 
 export default function RuhHalineGore() {
+  const { agirKapali } = useFren()
   const { kullanici } = useAuth()
   const [metin, setMetin] = useState('')
   const [istek, setIstek] = useState(BOS)
@@ -75,6 +77,12 @@ export default function RuhHalineGore() {
     </button>
   )
 
+  if (agirKapali)
+    return (
+      <p className="mx-auto max-w-md py-16 text-center text-sm text-kraft">
+        Site bugün okuma tasarrufu modunda; bu sayfa çok veri okuduğu için geçici olarak kapalı. Yarın (ya da fren kalkınca) yeniden açılır.
+      </p>
+    )
   return (
     <div className="mx-auto max-w-4xl">
       <h1 className="flex items-center gap-2 font-baslik text-2xl text-murekkep"><SinemaIkon ad="secim" className="h-7 w-7 text-gise" /> Bu akşam ne izlesem?</h1>

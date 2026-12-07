@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { yenidenDeneyenLazy as lazy } from './utils/yenidenDeneyenLazy.js'
 import SayfaHataSiniri, { BaglantiSeridi } from './components/SayfaHataSiniri.jsx'
+import FrenSeridi from './components/FrenSeridi.jsx'
 import { Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom'
 import Nav from './components/Nav.jsx'
 import OzelRota from './components/OzelRota.jsx'
@@ -66,6 +67,7 @@ const BirlikteIzle = lazy(() => import('./pages/BirlikteIzle.jsx'))
 const KanonDefteri = lazy(() => import('./pages/KanonDefteri.jsx'))
 const RuhHalineGore = lazy(() => import('./pages/RuhHalineGore.jsx'))
 const RafSeckisi = lazy(() => import('./pages/RafSeckisi.jsx'))
+const OkumaFreni = lazy(() => import('./pages/OkumaFreni.jsx'))
 const Oscar = lazy(() => import('./pages/Oscar.jsx'))
 const OdulSecimi = lazy(() => import('./pages/OdulSecimi.jsx'))
 const Bafta = lazy(() => import('./pages/Bafta.jsx'))
@@ -136,6 +138,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-kagit">
       <BaglantiSeridi />
+      <FrenSeridi />
       <Nav />
       <main className="mx-auto max-w-3xl px-4 py-8">
         <SayfaHataSiniri>
@@ -187,6 +190,7 @@ export default function App() {
             <Route path="/listelerim" element={<OzelRota><Listelerim /></OzelRota>} />
             <Route path="/katalog-eklentisi" element={<OzelRota><StremioKatalog /></OzelRota>} />
             <Route path="/birlikte-ne-izlesek" element={<OzelRota><BirlikteIzle /></OzelRota>} />
+            <Route path="/okuma-freni" element={<OzelRota><OkumaFreni /></OzelRota>} />
             <Route path="/ruh-haline-gore" element={<OzelRota><RuhHalineGore /></OzelRota>} />
             <Route path="/raf-seckisi" element={<OzelRota><RafSeckisi /></OzelRota>} />
             <Route path="/raf-seckisi/:ay" element={<OzelRota><RafSeckisi /></OzelRota>} />

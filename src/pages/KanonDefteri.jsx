@@ -9,6 +9,7 @@ import { izlediklerimiGetir } from '../utils/izlenenler.js'
 import { yapimAra } from '../utils/odaEkrani.js'
 import { KANON_BOYU, kanonBelgeId, kanonKaydet, kanonNotlariniGetir, kanonNotuYaz, kulupKanonlariniGetir } from '../utils/kanon.js'
 import SinemaIkon from '../components/SinemaIkon.jsx'
+import { useFren } from '../utils/fren.js'
 
 // 🎞️ Sinematek (eski adıyla Kanon Defteri; koleksiyon adları 'kanon…' olarak kaldı) — küçük kulüp için "en iyi 100" yerine:
 //   • herkesin yıllık 10 filmi + tek cümlelik savunma (yan yana)
@@ -28,6 +29,7 @@ function Afis({ url, baslik, sinif = 'w-10' }) {
 }
 
 export default function KanonDefteri() {
+  const frenDurumu = useFren()
   const { id } = useParams()
   const { kullanici, profil } = useAuth()
   const [topluluk, setTopluluk] = useState(null)
@@ -45,6 +47,7 @@ export default function KanonDefteri() {
       .then(async (l) => {
         const liste = l.map((u) => ({ uid: u.uid, ad: gorunenAdGetir(u, 'Üye') }))
         setUyeler(liste)
+        if (frenDurumu.agirKapali) return
         const ciftler = await Promise.all(liste.map(async (u) => [u.uid, new Set(await izlediklerimiGetir(u.uid, 'sinema').catch(() => []))]))
         setIzlenen(Object.fromEntries(ciftler))
       })

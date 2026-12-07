@@ -4,46 +4,51 @@ import { onbellekli, SAAT } from './sureliOnbellek.js'
 import { kulupUyeleriniGetir } from './kulupPuanlari.js'
 import { gorunenAdGetir } from './gorunenAd.js'
 
-// 🎞️ Bir üyenin İZLEDİĞİ yapımlar (film: 'sinema', dizi: 'dizi'). Tek bir "izledim" koleksiyonu
-// olmadığı için üç kaynaktan derlenir:
+// 🎞️ Bir üyenin izleme kayıtları — TEK seferde okunur, sıkıştırılıp 12 saat önbellekte tutulur.
+// Tek bir "izledim" koleksiyonu olmadığı için üç kaynaktan derlenir:
 //   • gunlukKayitlari (günce/izleme kaydı; dizide yalnızca "başladım" olanlar sayılmaz)
 //   • eserPuanlari (puan ya da ölçütlü puan verdiyse izlemiştir)
-//   • izlenecekler (durum: 'tamamlandi')
-// Okuma maliyeti: üyenin kayıt sayısı kadar; 6 saat önbellekte (sayfa açılışlarında tekrar okunmaz).
+//   • izlenecekler (durum: 'tamamlandi' → izlendi; diğerleri → izleyeceklerim)
+// v349 okuma düzeltmesi: önceden film ve dizi için AYRI AYRI (ve izleyeceklerim için bir kez daha)
+// aynı üç koleksiyon okunuyordu → kişi başına 2–3 kat okuma. Artık hepsi bu tek özetten türetiliyor.
 // Puan/günce/izlenecek yazan fonksiyonlar 'izlenenler'i temizler.
-export function izlediklerimiGetir(uid, tur = 'sinema') {
-  return onbellekli('izlenenler', `${uid}_${tur}`, 6 * SAAT, async () => {
+function kayitOzeti(uid) {
+  return onbellekli('izlenenler', `ozet_${uid}`, 12 * SAAT, async () => {
     const [g, p, i] = await Promise.all([
       getDocs(query(collection(db, 'gunlukKayitlari'), where('kullaniciId', '==', uid))),
       getDocs(query(collection(db, 'eserPuanlari'), where('kullaniciId', '==', uid))),
       getDocs(query(collection(db, 'izlenecekler'), where('kullaniciId', '==', uid))),
     ])
-    const kume = new Set()
-    g.docs.forEach((d) => {
-      const v = d.data()
-      if (v.tur === tur && v.disId != null && v.olayTuru !== 'baslama') kume.add(String(v.disId))
-    })
-    p.docs.forEach((d) => {
-      const v = d.data()
-      if (v.tur === tur && v.disId != null && (v.puan != null || (v.olcutler && Object.keys(v.olcutler).length))) kume.add(String(v.disId))
-    })
-    i.docs.forEach((d) => {
-      const v = d.data()
-      if (v.tur === tur && v.disId != null && v.durum === 'tamamlandi') kume.add(String(v.disId))
-    })
-    return [...kume]
+    const filmDizi = (v) => (v.tur === 'sinema' || v.tur === 'dizi') && v.disId != null
+    return {
+      g: g.docs.map((d) => d.data()).filter((v) => filmDizi(v) && v.olayTuru !== 'baslama').map((v) => [v.tur, String(v.disId)]),
+      p: p.docs
+        .map((d) => d.data())
+        .filter((v) => filmDizi(v) && (v.puan != null || (v.olcutler && Object.keys(v.olcutler).length)))
+        .map((v) => [v.tur, String(v.disId)]),
+      i: i.docs
+        .map((d) => d.data())
+        .filter(filmDizi)
+        .map((v) => [v.tur, String(v.disId), v.durum === 'tamamlandi' ? 1 : 0, v.baslik || '', v.posterUrl || '', v.alt || '', v.yil || '']),
+    }
   })
 }
 
-// Üyenin "izleyeceklerim" listesi (henüz izlenmemiş: planlanan / izleniyor) — Birlikte Ne İzlesek? için.
-export function izleyeceklerimiGetir(uid, tur = 'sinema') {
-  return onbellekli('izlenenler', `plan_${uid}_${tur}`, 6 * SAAT, async () => {
-    const s = await getDocs(query(collection(db, 'izlenecekler'), where('kullaniciId', '==', uid)))
-    return s.docs
-      .map((d) => d.data())
-      .filter((v) => v.tur === tur && v.disId != null && v.durum !== 'tamamlandi')
-      .map((v) => ({ disId: String(v.disId), baslik: v.baslik || '', posterUrl: v.posterUrl || '', alt: v.alt || '', yil: v.yil || '' }))
-  })
+export async function izlediklerimiGetir(uid, tur = 'sinema') {
+  const o = await kayitOzeti(uid)
+  const kume = new Set()
+  o.g.forEach(([t, id]) => t === tur && kume.add(id))
+  o.p.forEach(([t, id]) => t === tur && kume.add(id))
+  o.i.forEach(([t, id, bitti]) => t === tur && bitti && kume.add(id))
+  return [...kume]
+}
+
+// Üyenin "izleyeceklerim" listesi (henüz izlenmemiş) — Birlikte Ne İzlesek? için.
+export async function izleyeceklerimiGetir(uid, tur = 'sinema') {
+  const o = await kayitOzeti(uid)
+  return o.i
+    .filter(([t, , bitti]) => t === tur && !bitti)
+    .map(([, disId, , baslik, posterUrl, alt, yil]) => ({ disId, baslik, posterUrl, alt, yil }))
 }
 
 // Kullanıcının üye olduğu topluluklar: [{ id, ad }] — 6 saat önbellek.

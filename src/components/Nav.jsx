@@ -217,6 +217,17 @@ export default function Nav() {
               Üyelik Başvuruları
             </NavLink>
 
+            {profil?.yonetici === true && (
+              <NavLink
+                to="/okuma-freni"
+                onClick={() => setMenuAcik(false)}
+                className={({ isActive }) => `flex items-center gap-3 rounded-sm px-2 py-2 ${isActive ? 'text-muhur' : 'text-kraft'}`}
+              >
+                <span className="w-5 text-center"><SinemaIkon ad="kilit" className="h-[18px] w-[18px]" /></span>
+                Okuma Freni
+              </NavLink>
+            )}
+
             <div className="defter-cizgi my-1" />
 
             {LINKLER.map((l) => (
