@@ -92,9 +92,17 @@ export async function listedenFilmSil(listeId, tmdbId) {
   uzunSureliOnbellegiTemizle('disListe')
 }
 
+// v352: liste sayfası her açılışta listenin TÜM öğelerini okuyordu (IMDb 250 → 250, 1001 Film → 1001 okuma).
+// Liste içerikleri neredeyse hiç değişmediği için 30 günlük önbellekte tutuluyor; yönetici listeyi
+// düzenleyince / içe aktarınca ('disListe' temizlenir) hemen yenilenir.
 export async function listeFilmleriGetir(listeId) {
+  const anahtar = `filmler_${listeId}`
+  const onbellekteki = uzunSureliOnbellektenOku('disListe', anahtar)
+  if (onbellekteki !== undefined) return onbellekteki
   const snap = await getDocs(query(collection(db, 'disariListeler', listeId, 'filmler'), orderBy('siraNo', 'asc')))
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  const sonuc = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  uzunSureliOnbellegeYaz('disListe', anahtar, sonuc)
+  return sonuc
 }
 
 // Anasayfa'daki "🎲 Ne İzlesem?" widget'ı için — Dış Listeler'den (kalite

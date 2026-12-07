@@ -184,7 +184,7 @@ export async function haberSayfasiGetir(kategori, sonBelge = null) {
 }
 
 // Onaylı haberleri sayfa sayfa toplar (onaysız taslaklar aradan çıkarılır).
-async function gorunurHaberleriTopla(kosullar, adet, sayfaBoyutu = 40, enCokTur = 5) {
+async function gorunurHaberleriTopla(kosullar, adet, sayfaBoyutu = adet, enCokTur = 5) {
   let liste = []
   let son = null
   for (let tur = 0; tur < enCokTur && liste.length < adet; tur++) {
