@@ -347,7 +347,7 @@ exports.diziMuzigiGetir = onCall({ secrets: [SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_S
 // küçük bir topluluk için zaten çok az olduğundan (günde birkaç doküman
 // okuması), tüm koleksiyonu çekip JS tarafında filtrelemek — özel bir
 // composite index gerektiren bir sorgu kurmaktan daha basit ve güvenilir.
-exports.etkinlikHatirlatmasi = onSchedule({ schedule: '0 9 * * *', timeZone: 'Europe/Istanbul' }, async () => {
+async function etkinlikHatirlatmasiGorevi() {
   const yarinBaslangic = new Date()
   yarinBaslangic.setDate(yarinBaslangic.getDate() + 1)
   yarinBaslangic.setHours(0, 0, 0, 0)
@@ -381,7 +381,7 @@ exports.etkinlikHatirlatmasi = onSchedule({ schedule: '0 9 * * *', timeZone: 'Eu
       url: filmMi ? `/inceleme/${etkinlik.id}` : etkinlik.topluluklId ? `/topluluk/${etkinlik.topluluklId}` : '/etkinlikler',
     })
   }
-})
+}
 
 // --- Gezi Planı Uçuş Check-in Hatırlatması ------------------------------
 // Her gün 09:00'da (İstanbul saati), gidiş tarihi TAM 7 gün sonrası olan
@@ -436,7 +436,7 @@ async function platformKataloguGetir(apiKey, providerId, tmdbTuru) {
   return sonuclar
 }
 
-exports.platformYeniEklenenleriTespitEt = onSchedule({ schedule: '0 6 * * *', timeZone: 'Europe/Istanbul', secrets: [TMDB_API_KEY] }, async () => {
+async function platformYeniEklenenleriTespitEtGorevi() {
   const apiKey = TMDB_API_KEY.value()
   const platformlar = await platformListesiGetir(apiKey)
 
@@ -488,7 +488,7 @@ exports.platformYeniEklenenleriTespitEt = onSchedule({ schedule: '0 6 * * *', ti
     parca.forEach((d) => batch.delete(d.ref))
     await batch.commit()
   }
-})
+}
 
 // "Ne İzlesem?" (RastgeleOneriWidget) — ÖNCEDEN her tıklamada rastgele
 // seçilen BİR dış listenin TÜM öğelerini okuyordu (Letterboxd 500 seçilirse
@@ -531,9 +531,9 @@ async function rastgeleOneriHavuzunuDoldur() {
 
 // Ayda bir otomatik yenileme — dış listeler zaten nadiren değişiyor, 30
 // günlük bir gecikme kabul edilebilir bir maliyet/tazelik dengesi.
-exports.rastgeleOneriHavuzunuGuncelle = onSchedule({ schedule: '0 5 1 * *', timeZone: 'Europe/Istanbul' }, async () => {
+async function rastgeleOneriHavuzunuGuncelleGorevi() {
   await rastgeleOneriHavuzunuDoldur()
-})
+}
 
 // Yeni bir dış liste eklendiğinde/değiştirildiğinde 30 gün beklemeden elle
 // tetiklemek için — Dış Listeler sayfasındaki "🔄 Öneri Havuzunu Şimdi
@@ -551,7 +551,7 @@ exports.rastgeleOneriHavuzunuGuncelleManuel = onCall(async (request) => {
 // eskisini siliyor. Kullanıcı elle silmek zorunda kalmıyor, "Yakında
 // Geliyor" listesi kendiliğinden temizleniyor ve içerik doğru yerde
 // (platform sayfası / Dijitalde Yeni Çıkanlar) belirmeye devam ediyor.
-exports.yakindaGelenleriGecisYap = onSchedule({ schedule: '10 6 * * *', timeZone: 'Europe/Istanbul' }, async () => {
+async function yakindaGelenleriGecisYapGorevi() {
   const bugunISO = new Date().toISOString().slice(0, 10)
   const snap = await db.collection('yakindaGelecekler').where('cikisTarihi', '<=', bugunISO).get()
 
@@ -588,9 +588,9 @@ exports.yakindaGelenleriGecisYap = onSchedule({ schedule: '10 6 * * *', timeZone
     // eklenmesi gerekiyor — otomatik bağlanmıyor.
     await belge.ref.delete()
   }
-})
+}
 
-exports.geziUcusCheckInHatirlatmasi = onSchedule({ schedule: '0 9 * * *', timeZone: 'Europe/Istanbul' }, async () => {
+async function geziUcusCheckInHatirlatmasiGorevi() {
   const hedefGunBaslangic = new Date()
   hedefGunBaslangic.setDate(hedefGunBaslangic.getDate() + 7)
   hedefGunBaslangic.setHours(0, 0, 0, 0)
@@ -624,7 +624,7 @@ exports.geziUcusCheckInHatirlatmasi = onSchedule({ schedule: '0 9 * * *', timeZo
       await belge.ref.update({ ucuslar })
     }
   }
-})
+}
 
 // ortakDuzenleyenler dizisine YENİ eklenen kişi(ler) — genelde tek seferde
 // bir kişi — plana davet edildiğine dair bildirim alır. Diziyi öncesi/
@@ -675,7 +675,7 @@ exports.kitapIstegiBildirimi = onDocumentCreated('kitapIstekleri/{istekId}', asy
 // gönderiyor. Gezi Planı'ndaki uçuş check-in hatırlatmasıyla aynı kalıp —
 // aynı gün tekrar bildirim gitmesin diye iadeHatirlatmaGonderildi bayrağı
 // kullanılıyor.
-exports.kitapIadeHatirlatmasi = onSchedule({ schedule: '0 9 * * *', timeZone: 'Europe/Istanbul' }, async () => {
+async function kitapIadeHatirlatmasiGorevi() {
   const yarin = new Date()
   yarin.setDate(yarin.getDate() + 1)
   const yarinISO = yarin.toISOString().slice(0, 10)
@@ -698,7 +698,7 @@ exports.kitapIadeHatirlatmasi = onSchedule({ schedule: '0 9 * * *', timeZone: 'E
     })
     await belge.ref.update({ iadeHatirlatmaGonderildi: true })
   }
-})
+}
 
 // --- Ödül Tahmin Kilidi Hatırlatması -------------------------------------
 // Her gün 09:00'da, tören tarihine TAM 3 gün kalan ve henüz kilitlenmemiş
@@ -706,7 +706,7 @@ exports.kitapIadeHatirlatmasi = onSchedule({ schedule: '0 9 * * *', timeZone: 'E
 // herkese "tahminlerini tamamla, kilit yaklaşıyor" hatırlatması gönderiyor.
 // Aynı sezon için iki kez bildirim gitmesin diye tahminHatirlatmaGonderildi
 // bayrağı kullanılıyor — Gezi Planı uçuş hatırlatmasıyla aynı kalıp.
-exports.odulTahminHatirlatmasi = onSchedule({ schedule: '0 9 * * *', timeZone: 'Europe/Istanbul' }, async () => {
+async function odulTahminHatirlatmasiGorevi() {
   const ucGunSonra = new Date()
   ucGunSonra.setDate(ucGunSonra.getDate() + 3)
   const ucGunSonraISO = ucGunSonra.toISOString().slice(0, 10)
@@ -730,14 +730,14 @@ exports.odulTahminHatirlatmasi = onSchedule({ schedule: '0 9 * * *', timeZone: '
     })
     await belge.ref.update({ tahminHatirlatmaGonderildi: true })
   }
-})
+}
 
 // Dizi Bölüm Hatırlatması — her gün 09:00'da, "izliyorum"/"izleyeceğim"
 // işaretlenmiş dizilerin bir sonraki bölümü bugün ya da yarınsa hatırlatma
 // gönderiyor. TMDB isteklerini boşa harcamamak için her dizi (disId) için
 // TEK sorgu yapılıyor — o diziyi izleyen/izleyecek olan HERKESE aynı
 // sonuçla bildirim gönderiliyor, kullanıcı başına ayrı TMDB isteği yok.
-exports.diziBolumHatirlatmasi = onSchedule({ schedule: '0 9 * * *', timeZone: 'Europe/Istanbul', secrets: [TMDB_API_KEY] }, async () => {
+async function diziBolumHatirlatmasiGorevi() {
   const apiKey = TMDB_API_KEY.value()
   const snap = await db.collection('izlenecekler').where('tur', '==', 'dizi').where('durum', 'in', ['okunuyor', 'planlanan']).get()
 
@@ -776,7 +776,7 @@ exports.diziBolumHatirlatmasi = onSchedule({ schedule: '0 9 * * *', timeZone: 'E
       // Tek bir dizinin TMDB isteği başarısız olursa diğerlerini etkilemesin.
     }
   }
-})
+}
 
 // --- Instagram Gömme --------------------------------------------------
 // 15 Haziran 2026'dan beri Meta'nın oEmbed uç noktası TOKEN GEREKTİRMİYOR
@@ -1629,3 +1629,46 @@ exports.kulupElestiriBildirimi = onDocumentWritten('gelecekEtkinlikler/{etkinlik
     url: eserUrl(e.eserTur || 'sinema', e.eserTmdbId),
   })
 })
+
+
+// ==================== ⏰ BİRLEŞİK ZAMANLANMIŞ GÖREVLER (v347) ====================
+// Cloud Scheduler hesap başına 3 göreve kadar ücretsiz, sonrası görev başına aylık ~0,10 $.
+// 9 ayrı zamanlanmış fonksiyon vardı → 3'e indirildi (sabah işleri, 09:00 hatırlatmaları,
+// haber akışı). Görevler sırayla çalışır; biri hata verirse diğerleri yine çalışır.
+async function sirayla(etiket, gorevler) {
+  for (const [ad, fn] of gorevler) {
+    try {
+      await fn()
+    } catch (e) {
+      console.error(`${etiket} › ${ad} hata:`, e)
+    }
+  }
+}
+
+// 06:00 — platformlarda yeni eklenenler, yakında gelenlerin geçişi; ayın 1'inde rastgele öneri havuzu
+exports.sabahGorevleri = onSchedule(
+  { schedule: '0 6 * * *', timeZone: 'Europe/Istanbul', secrets: [TMDB_API_KEY], timeoutSeconds: 540, memory: '512MiB' },
+  async () => {
+    const gorevler = [
+      ['platformYeniEklenenler', platformYeniEklenenleriTespitEtGorevi],
+      ['yakindaGelenlerGecis', yakindaGelenleriGecisYapGorevi],
+    ]
+    const bugunAyinBiri = new Date().toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric' }) === '1'
+    if (bugunAyinBiri) gorevler.push(['rastgeleOneriHavuzu', rastgeleOneriHavuzunuGuncelleGorevi])
+    await sirayla('sabahGorevleri', gorevler)
+  }
+)
+
+// 09:00 — günlük hatırlatmalar
+exports.gunlukHatirlatmalar = onSchedule(
+  { schedule: '0 9 * * *', timeZone: 'Europe/Istanbul', secrets: [TMDB_API_KEY], timeoutSeconds: 540 },
+  async () => {
+    await sirayla('gunlukHatirlatmalar', [
+      ['etkinlik', etkinlikHatirlatmasiGorevi],
+      ['geziUcusCheckIn', geziUcusCheckInHatirlatmasiGorevi],
+      ['kitapIade', kitapIadeHatirlatmasiGorevi],
+      ['odulTahmin', odulTahminHatirlatmasiGorevi],
+      ['diziBolum', diziBolumHatirlatmasiGorevi],
+    ])
+  }
+)
