@@ -48,9 +48,25 @@ export async function aktifSezonuGetir(torenTuru = 'oscar', { taze = false } = {
   return tum.find((s) => (s.torenTuru || 'oscar') === torenTuru) || null
 }
 
-export async function kategoriEkle(sezonId, { ad, sira }) {
-  const ref = await addDoc(collection(db, 'oscarKategorileri'), { sezonId, ad, sira: sira ?? 0 })
+export async function kategoriEkle(sezonId, { ad, sira, tur }) {
+  const ref = await addDoc(collection(db, 'oscarKategorileri'), { sezonId, ad, sira: sira ?? 0, ...(tur ? { tur } : {}) })
   return { id: ref.id }
+}
+
+// 🎬/📺 Altın Küre gibi hem film hem dizi ödülü veren törenlerde kategori hangi bölüme ait?
+// Öncelik: elle/toplu eklemede kaydedilen kategori.tur → kategori adı → adayların çoğunluğu.
+const DIZI_DESENI = /dizi|tv|televizyon|mini ?seri|antoloji|series|television|podcast|stand-?up|talk show|reality/
+export function kategoriTuruTahmin(ad) {
+  return DIZI_DESENI.test(String(ad || '').toLocaleLowerCase('tr-TR')) ? 'dizi' : 'film'
+}
+export function kategoriTuru(kategori, adaylari = []) {
+  if (kategori?.tur === 'film' || kategori?.tur === 'dizi') return kategori.tur
+  if (kategoriTuruTahmin(kategori?.ad) === 'dizi') return 'dizi'
+  const dizi = adaylari.filter((a) => a.tur === 'dizi').length
+  return adaylari.length > 0 && dizi > adaylari.length / 2 ? 'dizi' : 'film'
+}
+export async function kategoriTurunuAyarla(kategoriId, tur) {
+  await updateDoc(doc(db, 'oscarKategorileri', kategoriId), { tur })
 }
 
 export async function kategoriSil(kategoriId) {

@@ -25,6 +25,10 @@ import {
   sonucuTemizle,
   skorTablosuHesapla,
   sezonuBitir,
+  adayGuncelle,
+  kategoriTuru,
+  kategoriTuruTahmin,
+  kategoriTurunuAyarla,
 } from '../utils/oscar.js'
 
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY
@@ -39,7 +43,7 @@ function gunSayisi(torenTarihi) {
 
 function AdayEkleFormu({ sezonId, kategori, siradakiSira, onEklendi }) {
   const [mod, setMod] = useState('film') // 'film' | 'kisi'
-  const [filmDiziTuru, setFilmDiziTuru] = useState('film') // 'film' | 'dizi' — hem 'film' modunda hem 'kisi' modunun 2. adımında kullanılıyor
+  const [filmDiziTuru, setFilmDiziTuru] = useState(kategori?.bolum === 'dizi' ? 'dizi' : 'film') // 'film' | 'dizi' — hem 'film' modunda hem 'kisi' modunun 2. adımında kullanılıyor
   const [arama, setArama] = useState('')
   const [kisiAdi, setKisiAdi] = useState('') // 'film' modunda: aday filmle ilişkili kişi adı (opsiyonel)
   const [kisiSecili, setKisiSecili] = useState(null) // 'kisi' modunda 1. adımda seçilen kişi
@@ -261,7 +265,11 @@ export default function Oscar({
   const [sezonDuzenleAdi, setSezonDuzenleAdi] = useState('')
   const [sezonDuzenleTarihi, setSezonDuzenleTarihi] = useState('')
   const [topluMetin, setTopluMetin] = useState('')
-  const [topluFilmDiziTuru, setTopluFilmDiziTuru] = useState('film')
+  // 'otomatik': her kategori bloğu adına göre film ya da dizi olarak aranır (Altın Küre gibi karışık
+  // törenlerde tek yapıştırma yeter). 'film' / 'dizi': tüm yapıştırma için zorla.
+  const [topluFilmDiziTuru, setTopluFilmDiziTuru] = useState('otomatik')
+  const [bolum, setBolum] = useState('film') // karışık törende görünen bölüm: 'film' | 'dizi'
+  const [onarimDurumu, setOnarimDurumu] = useState('')
   // 'otomatik': kategori adına bakar — oyuncu/yönetmen kategorilerinde kişi birincil (fotoğraf + altında
   // film), diğerlerinde eser birincil. 'kisi' / 'eser': tüm yapıştırma için zorla.
   const [topluMod, setTopluMod] = useState('otomatik')
@@ -320,18 +328,24 @@ export default function Oscar({
       .trim()
   }
 
+  // Sonuç `_tur` alanıyla döner ('film' | 'dizi'). Dizi kategorisinde dizi bulunamazsa film olarak da
+  // denenir (TV filmleri, stand-up gösterileri TMDB'de çoğunlukla "film" kaydıdır).
   async function tmdbdeFilmAra(isim, tur = 'film') {
     if (!TMDB_API_KEY) return null
     const temizIsim = parantezTemizle(isim)
-    const uc = tur === 'dizi' ? 'tv' : 'movie'
-    const url = `https://api.themoviedb.org/3/search/${uc}?api_key=${TMDB_API_KEY}&language=tr-TR&query=${encodeURIComponent(temizIsim)}`
-    try {
-      const res = await fetch(url)
-      const data = await res.json()
-      return data.results?.[0] || null
-    } catch {
-      return null
+    const ara = async (t) => {
+      const uc = t === 'dizi' ? 'tv' : 'movie'
+      const url = `https://api.themoviedb.org/3/search/${uc}?api_key=${TMDB_API_KEY}&language=tr-TR&query=${encodeURIComponent(temizIsim)}`
+      try {
+        const res = await fetch(url)
+        const data = await res.json()
+        const ilk = data.results?.[0]
+        return ilk ? { ...ilk, _tur: t } : null
+      } catch {
+        return null
+      }
     }
+    return (await ara(tur)) || (tur === 'dizi' ? await ara('film') : null)
   }
 
   async function tmdbdeKisiAra(isim) {
@@ -376,9 +390,9 @@ export default function Oscar({
     setTopluCalisiyor(true)
     setTopluBulunamayanlar([])
     const bulunamayanlar = []
-    const filmBilgisi = (film, yedekAd) => ({
+    const filmBilgisi = (film, yedekAd, blokTuru) => ({
       tmdbId: film?.id ?? null,
-      tur: topluFilmDiziTuru,
+      tur: film?._tur || blokTuru,
       filmBasligi: film?.title || film?.name || yedekAd,
       filmYili: film && (film.release_date || film.first_air_date) ? (film.release_date || film.first_air_date).slice(0, 4) : '',
       posterUrl: film?.poster_path ? `${TMDB_POSTER}${film.poster_path}` : '',
@@ -389,7 +403,8 @@ export default function Oscar({
       for (const blok of bloklar) {
         const [kategoriAdi, ...filmSatirlari] = blok
         setTopluIlerleme(`"${kategoriAdi}" kategorisi oluşturuluyor...`)
-        await kategoriEkle(sezon.id, { ad: kategoriAdi, sira: kategoriler.length })
+        const blokTuru = topluFilmDiziTuru === 'otomatik' ? kategoriTuruTahmin(kategoriAdi) : topluFilmDiziTuru
+        await kategoriEkle(sezon.id, { ad: kategoriAdi, sira: kategoriler.length, tur: blokTuru })
         const guncelKategoriler = await kategorilerGetir(sezon.id)
         const kategori = guncelKategoriler.find((k) => k.ad === kategoriAdi)
         if (!kategori) continue
@@ -421,11 +436,11 @@ export default function Oscar({
             setTopluIlerleme(`(${islenen}/${toplamFilm}) "${isimler[0]}" aranıyor...`)
             const [kisi, film] = await Promise.all([
               tmdbdeKisiAra(isimler[0]),
-              eserAdi ? tmdbdeFilmAra(eserAdi, topluFilmDiziTuru) : Promise.resolve(null),
+              eserAdi ? tmdbdeFilmAra(eserAdi, blokTuru) : Promise.resolve(null),
             ])
             if (kisi) {
               await adayEkle(sezon.id, kategori.id, {
-                ...filmBilgisi(film, eserAdi),
+                ...filmBilgisi(film, eserAdi, blokTuru),
                 kisiTmdbId: kisi.id,
                 kisiAdi: isimler.length > 1 ? kisiMetni : kisi.name,
                 kisiFotoUrl: kisi.profile_path ? `${TMDB_PROFIL}${kisi.profile_path}` : '',
@@ -440,9 +455,9 @@ export default function Oscar({
 
           // Eser birincil: afiş + (varsa) kişi adları etiket olarak.
           setTopluIlerleme(`(${islenen}/${toplamFilm}) "${eserAdi}" aranıyor...`)
-          const film = await tmdbdeFilmAra(eserAdi, topluFilmDiziTuru)
+          const film = await tmdbdeFilmAra(eserAdi, blokTuru)
           if (film) {
-            await adayEkle(sezon.id, kategori.id, { ...filmBilgisi(film, eserAdi), kisiAdi: kisiMetni || '', sira: sira++ })
+            await adayEkle(sezon.id, kategori.id, { ...filmBilgisi(film, eserAdi, blokTuru), kisiAdi: kisiMetni || '', sira: sira++ })
           } else {
             bulunamayanlar.push(`${kategoriAdi}: "${eserAdi}" (bulunamadı, eklenmedi)`)
           }
@@ -458,10 +473,37 @@ export default function Oscar({
     }
   }
 
+  // 📺 Onarım: dizi bölümündeki kategorilerde film olarak eşleşmiş adayları TMDB'de dizi olarak yeniden arar
+  // (eski "tek tür" toplu eklemede dizi adayları film aramasına düşüyordu). Kişi bilgisi korunur.
+  async function dizileriOnar(onarilacaklar) {
+    let duzelen = 0
+    const kalan = []
+    for (const [i, a] of onarilacaklar.entries()) {
+      setOnarimDurumu(`(${i + 1}/${onarilacaklar.length}) "${a.filmBasligi}" dizi olarak aranıyor…`)
+      const dizi = await tmdbdeFilmAra(a.filmBasligi, 'dizi')
+      if (dizi && dizi._tur === 'dizi') {
+        await adayGuncelle(a.id, {
+          tmdbId: dizi.id,
+          tur: 'dizi',
+          filmBasligi: dizi.name || a.filmBasligi,
+          filmYili: (dizi.first_air_date || '').slice(0, 4),
+          posterUrl: dizi.poster_path ? `${TMDB_POSTER}${dizi.poster_path}` : a.posterUrl || '',
+        })
+        duzelen++
+      } else {
+        kalan.push(a.filmBasligi)
+        await adayGuncelle(a.id, { turOnaylandi: true }).catch(() => {}) // gerçekten film (TV filmi, stand-up): bir daha sorma
+      }
+    }
+    for (const k of kategoriler) if (!k.tur) await kategoriTurunuAyarla(k.id, kategoriTuru(k, adaylar.filter((a) => a.kategoriId === k.id))).catch(() => {})
+    setOnarimDurumu(`✓ ${duzelen} aday diziye çevrildi.${kalan.length ? ` Dizi olarak bulunamayanlar (film kaydı kaldı): ${kalan.join(', ')}` : ''}`)
+    hepsiniYukle()
+  }
+
   async function kategoriEkleTiklandi(e) {
     e.preventDefault()
     if (!yeniKategoriAdi.trim() || !sezon) return
-    await kategoriEkle(sezon.id, { ad: yeniKategoriAdi, sira: kategoriler.length })
+    await kategoriEkle(sezon.id, { ad: yeniKategoriAdi, sira: kategoriler.length, tur: karisik ? bolum : undefined })
     setYeniKategoriAdi('')
     hepsiniYukle()
   }
@@ -595,10 +637,15 @@ export default function Oscar({
   }
 
   const gun = gunSayisi(sezon.torenTarihi)
-  const kategoriliAdaylar = kategoriler.map((k) => ({
-    ...k,
-    adaylar: adaylar.filter((a) => a.kategoriId === k.id).sort((a, b) => a.sira - b.sira),
-  }))
+  const tumKategoriliAdaylar = kategoriler.map((k) => {
+    const ka = adaylar.filter((a) => a.kategoriId === k.id).sort((a, b) => a.sira - b.sira)
+    return { ...k, adaylar: ka, bolum: kategoriTuru(k, ka) }
+  })
+  // Altın Küre gibi karışık törenlerde iki bölüm: 🎬 Sinema / 📺 Dizi & TV
+  const bolumSayisi = { film: tumKategoriliAdaylar.filter((k) => k.bolum === 'film').length, dizi: tumKategoriliAdaylar.filter((k) => k.bolum === 'dizi').length }
+  const karisik = bolumSayisi.film > 0 && bolumSayisi.dizi > 0
+  const kategoriliAdaylar = karisik ? tumKategoriliAdaylar.filter((k) => k.bolum === bolum) : tumKategoriliAdaylar
+  const onarilacaklar = tumKategoriliAdaylar.filter((k) => k.bolum === 'dizi').flatMap((k) => k.adaylar.filter((a) => a.tur !== 'dizi' && a.filmBasligi && !a.turOnaylandi))
 
   const kendiTahminlerim = {} // kategoriId -> adayId
   const dusenTahminlerim = {} // kategoriId -> true (tahmin ettiğin aday listeden çıktı)
@@ -826,8 +873,9 @@ export default function Oscar({
               </p>
               <div className="flex flex-wrap gap-1">
                 {[
-                  { id: 'film', etiket: '🎬 Bunlar Film' },
-                  { id: 'dizi', etiket: '📺 Bunlar Dizi' },
+                  { id: 'otomatik', etiket: '🎬📺 Kategoriye göre' },
+                  { id: 'film', etiket: '🎬 Hepsi Film' },
+                  { id: 'dizi', etiket: '📺 Hepsi Dizi' },
                 ].map((t) => (
                   <button
                     key={t.id}
@@ -888,6 +936,38 @@ export default function Oscar({
         </div>
       )}
 
+      {karisik && (
+        <div className="mb-4 flex gap-1">
+          {[
+            ['film', '🎬 Sinema'],
+            ['dizi', '📺 Dizi & TV'],
+          ].map(([id, ad]) => {
+            const bekleyen = tumKategoriliAdaylar.filter((k) => k.bolum === id && !kendiTahminlerim[k.id]).length
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setBolum(id)}
+                className={`flex-1 rounded-sm px-3 py-2 text-sm font-semibold ${bolum === id ? 'bg-murekkep text-kagit' : 'bg-kagitKoyu text-kraft ring-1 ring-cizgi hover:text-murekkep'}`}
+              >
+                <SimgeliMetin metin={ad} /> <span className="font-normal opacity-80">({bolumSayisi[id]})</span>
+                {kullanici && !sezon.kilitli && bekleyen > 0 && <span className="ml-1 text-[11px] font-normal opacity-80">· {bekleyen} tahmin bekliyor</span>}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {kullanici && onarilacaklar.length > 0 && (
+        <div className="mb-4 rounded-sm bg-muhur/10 p-2 text-xs text-murekkep ring-1 ring-muhur/30">
+          ⚠ Dizi kategorilerinde film olarak eşleşmiş {onarilacaklar.length} aday var (afiş/bağlantı yanlış filme gidiyor olabilir).{' '}
+          <button type="button" disabled={!!onarimDurumu && !onarimDurumu.startsWith('✓')} onClick={() => dizileriOnar(onarilacaklar)} className="font-semibold text-deniz hover:underline disabled:opacity-50">
+            📺 Dizi olarak yeniden eşleştir
+          </button>
+        </div>
+      )}
+      {onarimDurumu && <p className="mb-4 text-xs text-kraft">{onarimDurumu}</p>}
+
       {kategoriliAdaylar.length === 0 && <p className="text-sm text-kraft">Henüz kategori eklenmedi.</p>}
 
       <div className="space-y-8">
@@ -910,6 +990,18 @@ export default function Oscar({
                   )}
                   {!sezon.kilitli && kullanici && (
                     <span className="text-[11px] text-kraft">👆 tahmin etmek için afişe tıkla</span>
+                  )}
+                  {kullanici && (
+                    <button
+                      onClick={async () => {
+                        await kategoriTurunuAyarla(k.id, k.bolum === 'dizi' ? 'film' : 'dizi')
+                        hepsiniYukle()
+                      }}
+                      title="Bu kategoriyi diğer bölüme taşı"
+                      className="text-[11px] text-kraft hover:text-deniz"
+                    >
+                      {k.bolum === 'dizi' ? '→ 🎬 Sinemaya taşı' : '→ 📺 Diziye taşı'}
+                    </button>
                   )}
                   {kullanici && (
                     <button onClick={() => kategoriSilTiklandi(k.id)} className="text-[11px] text-kraft hover:text-muhur">
