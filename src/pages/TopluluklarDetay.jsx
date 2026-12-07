@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { collection, doc, getDoc, getDocs, updateDoc } from 'firebase/firestore'
-import { db } from '../firebase.js'
+import { db, functions } from '../firebase.js'
+import { httpsCallable } from 'firebase/functions'
 import { useAuth } from '../context/AuthContext.jsx'
 import {
   topluluğaKatil,
@@ -68,7 +69,17 @@ function tekrarTarihiEkle(isoTarih, tur, kacinciTekrar) {
 
 export default function TopluluklarDetay() {
   const { id } = useParams()
-  const { kullanici } = useAuth()
+  const { kullanici, profil } = useAuth()
+  const [takipEsitleme, setTakipEsitleme] = useState('')
+  async function takipleriEsitle() {
+    setTakipEsitleme('calisiyor')
+    try {
+      const { data } = await httpsCallable(functions, 'kulupTakipleriniEsitle')()
+      setTakipEsitleme(`✓ ${data.yeniTakip} yeni takip eklendi`)
+    } catch (e) {
+      setTakipEsitleme(`Hata: ${e.message}`)
+    }
+  }
   const { listeler, yukleniyor: listelerYukleniyor, yenidenYukle: listeleriYenile } = useListeler(id)
   const { etkinlikler, yukleniyor: etkinliklerYukleniyor, hata: etkinliklerHatasi, yenidenYukle: etkinlikleriYenile } = useGelecekEtkinlikler(id)
 
@@ -582,6 +593,17 @@ export default function TopluluklarDetay() {
               🎞️ Sinematek
             </Link>
             </>
+          )}
+          {profil?.yonetici === true && (
+            <button
+              type="button"
+              onClick={takipleriEsitle}
+              disabled={takipEsitleme === 'calisiyor'}
+              title="Tüm toplulukların üyelerini karşılıklı takipleştirir (bir kerelik; yeni üyeler artık otomatik)"
+              className="shrink-0 whitespace-nowrap rounded-full bg-kagitKoyu px-3 py-1 font-govde text-xs text-murekkep ring-1 ring-cizgi disabled:opacity-50"
+            >
+              {takipEsitleme === 'calisiyor' ? 'Eşitleniyor…' : takipEsitleme || '👥 Üyeleri takipleştir'}
+            </button>
           )}
           {uyeMi && (
             <button

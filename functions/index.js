@@ -1,7 +1,7 @@
 const { initializeApp } = require('firebase-admin/app')
 const { getFirestore, FieldValue } = require('firebase-admin/firestore')
 const { getMessaging } = require('firebase-admin/messaging')
-const { onDocumentCreated, onDocumentUpdated } = require('firebase-functions/v2/firestore')
+const { onDocumentCreated, onDocumentUpdated, onDocumentWritten } = require('firebase-functions/v2/firestore')
 const { onCall, HttpsError } = require('firebase-functions/v2/https')
 const { onSchedule } = require('firebase-functions/v2/scheduler')
 const { defineSecret } = require('firebase-functions/params')
@@ -364,13 +364,21 @@ exports.etkinlikHatirlatmasi = onSchedule({ schedule: '0 9 * * *', timeZone: 'Eu
     })
 
   for (const etkinlik of yarinkiEtkinlikler) {
-    const aliciUidler = etkinlik.katilacaklar || []
+    // v343: film/dizi incelemesi olan kulüp etkinliklerinde "katılacağım" diyen olmasa da
+    // kulübün TÜM üyelerine hatırlatma gider (küçük kulüplerde kimse işaretlemiyordu).
+    const filmMi = etkinlik.eserTmdbId && etkinlik.eserTur !== 'kitap'
+    const uyeler = filmMi && etkinlik.topluluklId ? await topluluklarUyeUidleriGetir(etkinlik.topluluklId, null) : []
+    const aliciUidler = [...new Set([...(etkinlik.katilacaklar || []), ...uyeler])]
     if (aliciUidler.length === 0) continue
     await bildirimleriYazVeGonder(aliciUidler, {
       tur: 'etkinlik_hatirlatma',
-      baslik: `⏰ Yarın: ${etkinlik.baslik}`,
-      govde: etkinlik.topluluklAd ? `${etkinlik.topluluklAd} buluşması yarın` : 'Katılacağın bir etkinlik yarın',
-      url: etkinlik.topluluklId ? `/topluluk/${etkinlik.topluluklId}` : '/etkinlikler',
+      baslik: filmMi ? `🎬 Yarın film incelemesi: ${etkinlik.eserBaslik || etkinlik.baslik}` : `⏰ Yarın: ${etkinlik.baslik}`,
+      govde: filmMi
+        ? `${etkinlik.topluluklAd || 'Kulüp'} buluşması yarın. İzlemediysen bugün tam zamanı; puanını ve ölçütlerini toplantıdan önce girebilirsin.`
+        : etkinlik.topluluklAd
+          ? `${etkinlik.topluluklAd} buluşması yarın`
+          : 'Katılacağın bir etkinlik yarın',
+      url: filmMi ? `/inceleme/${etkinlik.id}` : etkinlik.topluluklId ? `/topluluk/${etkinlik.topluluklId}` : '/etkinlikler',
     })
   }
 })
@@ -1472,3 +1480,152 @@ exports.stremio = onRequest(
 // ==================== 📰 OTOMATİK HABER AKIŞI (v332) ====================
 // Ayrıntı: haberAkisi.js — RSS → hassas konu eleme → Gemini özet → TMDB eşleme → onay bekleyen haber.
 Object.assign(exports, require('./haberAkisi.js')({ db, FieldValue, TMDB_API_KEY }))
+
+// ==================== 👥 KULÜP ÜYELERİ BİRBİRİNİ TAKİP ETSİN (v342) ====================
+// Bir topluluğa yeni üye katılınca (topluluklar/{id}/uyeler/{uid} oluşunca) o üye ile mevcut
+// tüm üyeler karşılıklı takipleşir. Var olan takipler ellenmez (tarihleri korunur), bildirim
+// gönderilmez. Üyelikten ayrılınca takip kaldırılmaz (kişisel tercih sayılır).
+async function karsilikliTakipEt(uid, digerleri) {
+  if (!digerleri.length) return 0
+  const [takipEttiklerim, takipcilerim] = await Promise.all([
+    db.collection('kullanicilar').doc(uid).collection('takipEdilenler').get(),
+    db.collection('kullanicilar').doc(uid).collection('takipciler').get(),
+  ])
+  const edilen = new Set(takipEttiklerim.docs.map((d) => d.id))
+  const eden = new Set(takipcilerim.docs.map((d) => d.id))
+  const yazmalar = []
+  const zaman = FieldValue.serverTimestamp()
+  for (const h of digerleri) {
+    if (h === uid) continue
+    if (!edilen.has(h)) {
+      yazmalar.push([db.collection('kullanicilar').doc(uid).collection('takipEdilenler').doc(h), { tarih: zaman, otomatik: true }])
+      yazmalar.push([db.collection('kullanicilar').doc(h).collection('takipciler').doc(uid), { tarih: zaman, otomatik: true }])
+    }
+    if (!eden.has(h)) {
+      yazmalar.push([db.collection('kullanicilar').doc(h).collection('takipEdilenler').doc(uid), { tarih: zaman, otomatik: true }])
+      yazmalar.push([db.collection('kullanicilar').doc(uid).collection('takipciler').doc(h), { tarih: zaman, otomatik: true }])
+    }
+  }
+  for (let i = 0; i < yazmalar.length; i += 400) {
+    const b = db.batch()
+    yazmalar.slice(i, i + 400).forEach(([ref, veri]) => b.set(ref, veri, { merge: true }))
+    await b.commit()
+  }
+  return yazmalar.length / 2
+}
+
+exports.kulupUyesiTakiplesme = onDocumentCreated('topluluklar/{toplulukId}/uyeler/{uid}', async (event) => {
+  const { toplulukId, uid } = event.params
+  const uyeler = await db.collection('topluluklar').doc(toplulukId).collection('uyeler').get()
+  const n = await karsilikliTakipEt(uid, uyeler.docs.map((d) => d.id))
+  console.log(`kulupUyesiTakiplesme: ${toplulukId}/${uid} → ${n} yeni takip`)
+})
+
+// Mevcut üyeler için bir kerelik eşitleme (yönetici, topluluk sayfasındaki düğmeden çağırır).
+exports.kulupTakipleriniEsitle = onCall(async (request) => {
+  const uid = request.auth?.uid
+  if (!uid) throw new HttpsError('unauthenticated', 'Giriş gerekli')
+  const ben = await db.collection('kullanicilar').doc(uid).get()
+  if (ben.data()?.yonetici !== true) throw new HttpsError('permission-denied', 'Yalnızca yönetici')
+  const topluluklar = await db.collection('topluluklar').get()
+  let toplam = 0
+  for (const t of topluluklar.docs) {
+    const uyeler = (await t.ref.collection('uyeler').get()).docs.map((d) => d.id)
+    for (const u of uyeler) toplam += await karsilikliTakipEt(u, uyeler)
+  }
+  return { yeniTakip: toplam }
+})
+
+
+// ==================== 🔔 KULÜP ARKADAŞI ETKİNLİKLERİ (v343) ====================
+// Kulüp arkadaşın bir yapımı puanlayınca, yorum yazınca ya da kulüp etkinliğine eleştiri
+// girince aynı kulüpteki üyelere bildirim gider (bildirim merkezi + push).
+// Toplu içe aktarma (Letterboxd vb.) bildirim yağmuru yapmasın diye kişi başına saatte en çok
+// 3 puan bildirimi gönderilir (sistem/bildirimSiniri_{uid} belgesinde tutulur).
+
+// Kişinin üye olduğu tüm toplulukların diğer üyeleri (tekil)
+async function kulupArkadaslariUidleri(uid) {
+  const topluluklar = await db.collection('topluluklar').get()
+  const kume = new Set()
+  await Promise.all(
+    topluluklar.docs.map(async (t) => {
+      const ben = await t.ref.collection('uyeler').doc(uid).get()
+      if (!ben.exists) return
+      const uyeler = await t.ref.collection('uyeler').get()
+      uyeler.docs.forEach((d) => d.id !== uid && kume.add(d.id))
+    })
+  )
+  return [...kume]
+}
+
+async function kullaniciAdi(uid) {
+  const k = await db.collection('kullanicilar').doc(uid).get()
+  const v = k.data() || {}
+  return v.gorunumTercihi === 'kullaniciAdi' && v.kullaniciAdi ? v.kullaniciAdi : v.adSoyad || v.kullaniciAdi || 'Kulüp arkadaşın'
+}
+
+// Saatlik sınır: true dönerse bildirim gönderilebilir
+async function puanBildirimHakkiVarMi(uid, enCok = 3) {
+  const ref = db.collection('sistem').doc(`bildirimSiniri_${uid}`)
+  return db.runTransaction(async (tx) => {
+    const s = await tx.get(ref)
+    const simdi = Date.now()
+    const son = (s.exists ? s.data().zamanlar || [] : []).filter((t) => simdi - t < 3600 * 1000)
+    if (son.length >= enCok) return false
+    tx.set(ref, { zamanlar: [...son, simdi] })
+    return true
+  })
+}
+
+const eserUrl = (tur, disId) => (tur === 'kitap' ? `/kitap/${disId}` : tur === 'dizi' ? `/dizi/${disId}` : `/film/${disId}`)
+const yildizMetni = (p) => (p == null ? '' : `${Number(p).toLocaleString('tr-TR')} ★`)
+
+exports.kulupArkadasiPuanBildirimi = onDocumentWritten('eserPuanlari/{puanId}', async (event) => {
+  const once = event.data.before.exists ? event.data.before.data() : null
+  const sonra = event.data.after.exists ? event.data.after.data() : null
+  // Yalnızca İLK kez puan verildiğinde (puan yokken var olunca); düzeltmeler ve silmeler bildirim üretmez.
+  if (!sonra || sonra.puan == null || once?.puan != null) return
+  const uid = sonra.kullaniciId
+  if (!uid) return
+  const alicilar = await kulupArkadaslariUidleri(uid)
+  if (!alicilar.length) return
+  if (!(await puanBildirimHakkiVarMi(uid))) return
+  const ad = await kullaniciAdi(uid)
+  await bildirimleriYazVeGonder(alicilar, {
+    tur: 'kulup_puan',
+    baslik: `⭐ ${ad} puanladı`,
+    govde: `${sonra.baslik || 'Bir yapım'}${sonra.yil ? ` (${sonra.yil})` : ''} — ${yildizMetni(sonra.puan)}`,
+    url: eserUrl(sonra.tur, sonra.disId),
+  })
+})
+
+exports.kulupArkadasiYorumBildirimi = onDocumentCreated('yorumlar/{yorumId}', async (event) => {
+  const v = event.data.data()
+  if (!v?.yazarId) return
+  const alicilar = await kulupArkadaslariUidleri(v.yazarId)
+  if (!alicilar.length) return
+  const kisa = String(v.metin || '').replace(/\s+/g, ' ').slice(0, 110)
+  await bildirimleriYazVeGonder(alicilar, {
+    tur: 'kulup_yorum',
+    baslik: `💬 ${v.yazarAdi || 'Kulüp arkadaşın'} · ${v.eserBaslik || 'yorum'}`,
+    govde: kisa + (String(v.metin || '').length > 110 ? '…' : ''),
+    url: eserUrl(v.eserTur, v.eserDisId),
+  })
+})
+
+// Kulüp Eleştirmenleri: etkinlik filmine puan + tek cümle girildiğinde o kulübün üyelerine
+exports.kulupElestiriBildirimi = onDocumentWritten('gelecekEtkinlikler/{etkinlikId}/elestiriler/{uid}', async (event) => {
+  const once = event.data.before.exists ? event.data.before.data() : null
+  const sonra = event.data.after.exists ? event.data.after.data() : null
+  if (!sonra || once) return // yalnızca ilk giriş
+  const e = (await db.collection('gelecekEtkinlikler').doc(event.params.etkinlikId).get()).data()
+  if (!e?.topluluklId) return
+  const alicilar = await topluluklarUyeUidleriGetir(e.topluluklId, event.params.uid)
+  const puan10 = sonra.puan != null ? Number(sonra.puan) * 2 : null
+  await bildirimleriYazVeGonder(alicilar, {
+    tur: 'kulup_elestiri',
+    baslik: `🎞️ ${sonra.kullaniciAdi || 'Kulüp arkadaşın'} · ${e.eserBaslik || e.baslik}`,
+    govde: `${puan10 != null ? `${puan10.toLocaleString('tr-TR')}/10 — ` : ''}${sonra.cumle || ''}`.slice(0, 160),
+    url: eserUrl(e.eserTur || 'sinema', e.eserTmdbId),
+  })
+})

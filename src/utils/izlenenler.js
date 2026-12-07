@@ -46,18 +46,24 @@ export function izleyeceklerimiGetir(uid, tur = 'sinema') {
   })
 }
 
-// Kullanıcının üye olduğu toplulukların (kulüplerin) üyeleri — kendisi dahil, tekil.
-// Döner: [{ uid, ad, avatarUrl, kulupler: ['Film Kulübü', …] }]. 6 saat önbellek.
-export function kulupArkadaslariniGetir(uid) {
-  return onbellekli('kulupArkadaslari', uid, 6 * SAAT, async () => {
+// Kullanıcının üye olduğu topluluklar: [{ id, ad }] — 6 saat önbellek.
+export function uyeOldugumKulupler(uid) {
+  return onbellekli('kulupArkadaslari', `kulupler_${uid}`, 6 * SAAT, async () => {
     const topluluklar = await getDocs(collection(db, 'topluluklar'))
     const benimkiler = []
     await Promise.all(
       topluluklar.docs.map(async (t) => {
         const uye = await getDoc(doc(db, 'topluluklar', t.id, 'uyeler', uid))
-        if (uye.exists()) benimkiler.push({ id: t.id, ad: t.data().ad || 'Kulüp' })
+        if (uye.exists()) benimkiler.push({ id: t.id, ad: t.data().ad || 'Kulüp', tur: t.data().tur || '' })
       })
     )
+    return benimkiler
+  })
+}
+
+export function kulupArkadaslariniGetir(uid) {
+  return onbellekli('kulupArkadaslari', uid, 6 * SAAT, async () => {
+    const benimkiler = await uyeOldugumKulupler(uid)
     const kisiler = new Map()
     for (const k of benimkiler) {
       const uyeler = await kulupUyeleriniGetir(k.id)

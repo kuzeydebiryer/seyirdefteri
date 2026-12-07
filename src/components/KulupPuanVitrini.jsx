@@ -68,99 +68,143 @@ function filmLinki(e) {
   return e.eserTur === 'dizi' ? `/dizi/${e.eserTmdbId}` : `/film/${e.eserTmdbId}`
 }
 
-export default function KulupPuanVitrini() {
-  const { etkinlikler, yukleniyor } = useTumGelecekEtkinlikler()
-  const [vitrinler, setVitrinler] = useState([])
+const ACIK_ANAHTAR = 'kulupPuanVitrini_acik'
+const okuAcik = () => {
+  try {
+    return localStorage.getItem(ACIK_ANAHTAR) !== '0'
+  } catch {
+    return true
+  }
+}
+
+// Kartlar için kısa adlı üye sütunları (tüm kartlarda aynı sıra).
+function uyeleriCikar(kartlar) {
+  const uyeHaritasi = new Map()
+  kartlar.forEach((k) => k.elestiriler.forEach((el) => uyeHaritasi.set(el.kullaniciId, el)))
+  const kisaAdlar = kisaAdlariUret([...uyeHaritasi.values()])
+  return [...uyeHaritasi.keys()].map((uid) => ({ uid, ad: kisaAdlar[uid] })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'))
+}
+
+function FilmKarti({ etkinlik: e, elestiriler, yaklasanMi, uyeler }) {
+  return (
+    <Link to={filmLinki(e)} className="flex gap-3 rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
+      <div className="relative h-28 w-[4.5rem] shrink-0 overflow-hidden rounded-sm bg-kagit ring-1 ring-cizgi">
+        {e.eserPosterUrl && <img src={e.eserPosterUrl} alt={e.eserBaslik} className="h-full w-full object-cover" />}
+        {yaklasanMi && (
+          <span className="absolute inset-x-0 top-0 bg-gise py-0.5 text-center font-govde text-[10px] font-bold text-kagit">{bantMetni(e.tarih)}</span>
+        )}
+      </div>
+      <div className="min-w-0 flex-1 self-center">
+        <p className="truncate font-baslik text-lg leading-tight text-murekkep">{e.eserBaslik}</p>
+        {yaklasanMi && elestiriler.length === 0 && (
+          <p className="mt-1 text-xs text-kraft">{new Date(e.tarih).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}</p>
+        )}
+        {uyeler.length > 0 && (elestiriler.length > 0 || !yaklasanMi) && (
+          <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-0.5">
+            {uyeler.map((u) => {
+              const puan = elestiriler.find((el) => el.kullaniciId === u.uid)?.puan
+              return (
+                <p key={u.uid} className="truncate font-govde text-sm text-murekkep">
+                  {u.ad}: <span className="font-bold text-gise">{puanGoster(puan)}</span>
+                </p>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </Link>
+  )
+}
+
+// Okuma maliyeti: kapalıyken hiçbir puan okunmaz; açıkken yalnızca gelecek etkinlik(ler)in
+// puanları, "Geçmiş filmler" açılınca son 3 filmin puanları okunur (hepsi 30 dk önbellekli).
+function KulupBolumu({ topluluk }) {
+  const [acik, setAcik] = useState(okuAcik)
+  const [gecmisAcik, setGecmisAcik] = useState(false)
+  const [yaklasanKartlar, setYaklasanKartlar] = useState(null)
+  const [gecmisKartlar, setGecmisKartlar] = useState(null)
+  const simdi = Date.now()
+  const yaklasanlar = topluluk.etkinlikler.filter((e) => new Date(e.tarih).getTime() >= simdi).sort((a, b) => a.tarih.localeCompare(b.tarih))
+  const gecmisler = topluluk.etkinlikler.filter((e) => new Date(e.tarih).getTime() < simdi).sort((a, b) => b.tarih.localeCompare(a.tarih))
 
   useEffect(() => {
-    if (yukleniyor) return
-    let iptal = false
-    async function hazirla() {
-      const simdi = Date.now()
-      const filmler = etkinlikler.filter((e) => e.topluluklTur === 'Sinema' && e.eserTmdbId && e.eserTur !== 'kitap' && e.tarih)
-      const topluluklar = new Map()
-      filmler.forEach((e) => {
-        if (!topluluklar.has(e.topluluklId)) topluluklar.set(e.topluluklId, { id: e.topluluklId, ad: e.topluluklAd, etkinlikler: [] })
-        topluluklar.get(e.topluluklId).etkinlikler.push(e)
-      })
+    if (!acik || yaklasanKartlar) return
+    Promise.all(yaklasanlar.map(async (e) => ({ etkinlik: e, elestiriler: await kulupPuanlariniGetir(e).catch(() => []), yaklasanMi: true }))).then(setYaklasanKartlar)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [acik])
 
-      const sonuc = []
-      for (const t of topluluklar.values()) {
-        const gecmis = t.etkinlikler.filter((e) => new Date(e.tarih).getTime() < simdi).sort((a, b) => b.tarih.localeCompare(a.tarih))
-        const yaklasan = t.etkinlikler.filter((e) => new Date(e.tarih).getTime() >= simdi).sort((a, b) => a.tarih.localeCompare(b.tarih))[0]
-
-        // Eleştirisi olan son filmleri bulmak için son birkaç geçmiş etkinliğe bakıyoruz.
-        const adaylar = gecmis.slice(0, SON_FILM_SAYISI + 2)
-        const adayElestirileri = await Promise.all(adaylar.map((e) => kulupPuanlariniGetir(e).catch(() => [])))
-        const kartlar = adaylar
-          .map((e, i) => ({ etkinlik: e, elestiriler: adayElestirileri[i], yaklasanMi: false }))
+  useEffect(() => {
+    if (!gecmisAcik || gecmisKartlar) return
+    // Eleştirisi olan son 3 filmi bulmak için son birkaç geçmiş etkinliğe bakılır.
+    const adaylar = gecmisler.slice(0, SON_FILM_SAYISI + 2)
+    Promise.all(adaylar.map((e) => kulupPuanlariniGetir(e).catch(() => []))).then((liste) =>
+      setGecmisKartlar(
+        adaylar
+          .map((e, i) => ({ etkinlik: e, elestiriler: liste[i], yaklasanMi: false }))
           .filter((k) => k.elestiriler.length > 0)
           .slice(0, SON_FILM_SAYISI)
-        if (yaklasan) {
-          // Yaklaşan filmi bazı üyeler zaten izleyip puanlamış olabilir; varsa onlar da görünür.
-          const onceden = await kulupPuanlariniGetir(yaklasan).catch(() => [])
-          kartlar.push({ etkinlik: yaklasan, elestiriler: onceden, yaklasanMi: true })
-        }
-        if (kartlar.length === 0) continue
+      )
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gecmisAcik])
 
-        // Tüm kartlarda aynı üye sırası: görünen tüm eleştirmenlerin birleşimi.
-        // Üyeler puan vermemiş olsa bile "-" ile görünsün diye kulübün tüm üyeleri
-        // yerine yalnızca en az bir kez puan vermiş olanlar alınıyor.
-        const uyeHaritasi = new Map()
-        kartlar.forEach((k) => k.elestiriler.forEach((el) => uyeHaritasi.set(el.kullaniciId, el)))
-        const kisaAdlar = kisaAdlariUret([...uyeHaritasi.values()])
-        const uyeler = [...uyeHaritasi.keys()]
-          .map((uid) => ({ uid, ad: kisaAdlar[uid] }))
-          .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'))
-        sonuc.push({ topluluk: t, kartlar, uyeler })
+  function degistir() {
+    setAcik((a) => {
+      try {
+        localStorage.setItem(ACIK_ANAHTAR, a ? '0' : '1')
+      } catch {
+        /* sessizce geç */
       }
-      if (!iptal) setVitrinler(sonuc)
-    }
-    hazirla().catch((err) => console.error('Kulüp puan vitrini yüklenemedi:', err))
-    return () => {
-      iptal = true
-    }
-  }, [yukleniyor, etkinlikler])
+      return !a
+    })
+  }
 
-  if (vitrinler.length === 0) return null
+  const uyeler = uyeleriCikar([...(yaklasanKartlar || []), ...(gecmisAcik ? gecmisKartlar || [] : [])])
 
   return (
-    <>
-      {vitrinler.map(({ topluluk, kartlar, uyeler }) => (
-        <div key={topluluk.id} className="mb-10">
-          <Link to={`/topluluk/${topluluk.id}`} className="mb-3 block font-baslik text-lg text-gise hover:underline">
-            {topluluk.ad}
-          </Link>
-          <div className="space-y-3">
-            {kartlar.map(({ etkinlik: e, elestiriler, yaklasanMi }) => (
-              <Link key={e.id} to={filmLinki(e)} className="flex gap-3 rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
-                <div className="relative h-28 w-[4.5rem] shrink-0 overflow-hidden rounded-sm bg-kagit ring-1 ring-cizgi">
-                  {e.eserPosterUrl && <img src={e.eserPosterUrl} alt={e.eserBaslik} className="h-full w-full object-cover" />}
-                  {yaklasanMi && (
-                    <span className="absolute inset-x-0 top-0 bg-gise py-0.5 text-center font-govde text-[10px] font-bold text-kagit">
-                      {bantMetni(e.tarih)}
-                    </span>
-                  )}
-                </div>
-                <div className="min-w-0 flex-1 self-center">
-                  <p className="truncate font-baslik text-lg leading-tight text-murekkep">{e.eserBaslik}</p>
-                  {uyeler.length > 0 && (
-                    <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-0.5">
-                      {uyeler.map((u) => {
-                        const puan = elestiriler.find((el) => el.kullaniciId === u.uid)?.puan
-                        return (
-                          <p key={u.uid} className="truncate font-govde text-sm text-murekkep">
-                            {u.ad}: <span className="font-bold text-gise">{puanGoster(puan)}</span>
-                          </p>
-                        )
-                      })}
-                    </div>
-                  )}
-                </div>
-              </Link>
-            ))}
-          </div>
+    <div className="mb-10">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <Link to={`/topluluk/${topluluk.id}`} className="font-baslik text-lg text-gise hover:underline">
+          {topluluk.ad}
+        </Link>
+        <button type="button" onClick={degistir} className="shrink-0 text-xs text-kraft hover:text-deniz" aria-expanded={acik}>
+          {acik ? '▴ Kapat' : `▾ Aç${yaklasanlar.length ? ` · ${yaklasanlar.length} yaklaşan film` : ''}`}
+        </button>
+      </div>
+      {acik && (
+        <div className="space-y-3">
+          {yaklasanlar.length === 0 && <p className="text-xs text-kraft">Planlanmış yeni bir film etkinliği yok.</p>}
+          {(yaklasanKartlar || []).map((k) => (
+            <FilmKarti key={k.etkinlik.id} {...k} uyeler={uyeler} />
+          ))}
+          {gecmisler.length > 0 && (
+            <button type="button" onClick={() => setGecmisAcik((g) => !g)} className="text-xs text-deniz hover:underline">
+              {gecmisAcik ? '▴ Geçmiş filmleri gizle' : '▾ Geçmiş filmler ve puanlar'}
+            </button>
+          )}
+          {gecmisAcik && gecmisKartlar === null && <p className="text-xs text-kraft">Yükleniyor…</p>}
+          {gecmisAcik && gecmisKartlar?.length === 0 && <p className="text-xs text-kraft">Henüz puanlanmış geçmiş film yok.</p>}
+          {gecmisAcik && (gecmisKartlar || []).map((k) => <FilmKarti key={k.etkinlik.id} {...k} uyeler={uyeler} />)}
         </div>
+      )}
+    </div>
+  )
+}
+
+export default function KulupPuanVitrini() {
+  const { etkinlikler, yukleniyor } = useTumGelecekEtkinlikler()
+  if (yukleniyor) return null
+  const filmler = etkinlikler.filter((e) => e.topluluklTur === 'Sinema' && e.eserTmdbId && e.eserTur !== 'kitap' && e.tarih)
+  const topluluklar = new Map()
+  filmler.forEach((e) => {
+    if (!topluluklar.has(e.topluluklId)) topluluklar.set(e.topluluklId, { id: e.topluluklId, ad: e.topluluklAd, etkinlikler: [] })
+    topluluklar.get(e.topluluklId).etkinlikler.push(e)
+  })
+  if (topluluklar.size === 0) return null
+  return (
+    <>
+      {[...topluluklar.values()].map((t) => (
+        <KulupBolumu key={t.id} topluluk={t} />
       ))}
     </>
   )

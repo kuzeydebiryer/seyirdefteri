@@ -4,41 +4,58 @@ import { useAuth } from '../context/AuthContext.jsx'
 import RafGorunumu from './RafGorunumu.jsx'
 import { ayAdi, buAy, tumSeckileriGetir } from '../utils/rafSeckisi.js'
 
-// 📚 Ana sayfa: bu ayın Raf Seçkisi (yoksa en son yayınlanan). Ayda bir belge, 1 saat önbellek.
-// Altında "🎭 Bu akşam ne izlesem?" kısayolu.
+// 📚 Ana sayfa: bu ayın rafları (yoksa en son ayın). Birden çok raf varsa üye adlarıyla sekmeler.
+// Altında "🎭 Bu akşam ne izlesem?" kısayolu. Okuma: 1 saat önbellekli tek liste.
 export default function AnasayfaRafSeckisi() {
-  const { kullanici, profil } = useAuth()
+  const { kullanici } = useAuth()
   const [seckiler, setSeckiler] = useState(null)
+  const [secili, setSecili] = useState(0)
   useEffect(() => {
     if (kullanici) tumSeckileriGetir().then(setSeckiler).catch(() => setSeckiler([]))
   }, [kullanici])
   if (!kullanici || seckiler === null) return null
 
   const dolu = seckiler.filter((s) => s.filmler?.length)
-  const secki = dolu.find((s) => s.ay === buAy()) || dolu[0]
-  const buAyYok = !seckiler.some((s) => s.ay === buAy())
+  const ay = dolu.some((s) => s.ay === buAy()) ? buAy() : dolu[0]?.ay
+  const raflar = dolu.filter((s) => s.ay === ay)
+  const raf = raflar[Math.min(secili, raflar.length - 1)]
+  const sayfa = ay === buAy() ? '/raf-seckisi' : `/raf-seckisi/${ay}`
 
   return (
     <section className="my-6">
-      {secki && (
+      {raf ? (
         <div className="rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
           <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
-            <Link to={secki.ay === buAy() ? '/raf-seckisi' : `/raf-seckisi/${secki.ay}`} className="min-w-0">
-              <p className="text-[10px] uppercase tracking-widest text-gise">📚 Raf Seçkisi · {ayAdi(secki.ay)}</p>
-              <p className="truncate font-baslik text-lg text-murekkep hover:text-deniz">
-                {secki.baslik || 'Ayın rafı'} <span className="text-xs text-kraft">· {secki.secenAdi}</span>
-              </p>
-            </Link>
-            <Link to={secki.ay === buAy() ? '/raf-seckisi' : `/raf-seckisi/${secki.ay}`} className="shrink-0 text-[11px] text-deniz hover:underline">
+            <p className="text-[10px] uppercase tracking-widest text-gise">
+              📚 Raf Seçkisi · {ayAdi(ay)}
+              {raflar.length > 1 && ` · ${raflar.length} raf`}
+            </p>
+            <Link to={sayfa} className="shrink-0 text-[11px] text-deniz hover:underline">
               Notlarıyla gör →
             </Link>
           </div>
-          <RafGorunumu filmler={secki.filmler} notlar={false} />
+          {raflar.length > 1 && (
+            <div className="mb-1 flex flex-wrap gap-1">
+              {raflar.map((r, i) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => setSecili(i)}
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] ring-1 ${raf.id === r.id ? 'bg-gise text-kagit ring-gise' : 'bg-kagit text-murekkep ring-cizgi'}`}
+                >
+                  {r.secenId === kullanici.uid ? 'Sen' : r.secenAdi}
+                </button>
+              ))}
+            </div>
+          )}
+          <Link to={sayfa} className="block truncate font-baslik text-lg text-murekkep hover:text-deniz">
+            {raf.baslik || 'Raf seçkisi'} <span className="text-xs text-kraft">· {raf.secenId === kullanici.uid ? 'Sen' : raf.secenAdi}</span>
+          </Link>
+          <RafGorunumu filmler={raf.filmler} notlar={false} />
         </div>
-      )}
-      {!secki && profil?.yonetici === true && buAyYok && (
+      ) : (
         <Link to="/raf-seckisi" className="block rounded-sm bg-kagitKoyu p-3 text-sm text-murekkep ring-1 ring-cizgi hover:text-deniz">
-          📚 Raf Seçkisi: bu ayın seçicisini belirle →
+          📚 Raf Seçkisi: bu ay rafından 5 yapım seç ve paylaş →
         </Link>
       )}
       <Link

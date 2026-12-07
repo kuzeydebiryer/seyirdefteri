@@ -1111,11 +1111,19 @@ service cloud.firestore {
       allow delete: if request.auth != null && resource.data.kullaniciId == request.auth.uid;
     }
 
-    // 📚 Raf Seçkisi (v341) — ayda bir belge ({YYYY-AA}). Yönetici açar ve seçiciyi atar;
-    // seçici yalnızca başlık/giriş/filmleri (en çok 5) düzenler.
-    match /rafSeckileri/{ay} {
+    // 📚 Raf Seçkisi (v342) — her ay, bir topluluğun üyesi olan herkes kendi rafını yayınlar.
+    // Yeni kimlik: {YYYY-AA}_{uid}. (v341'in yönetici atamalı {YYYY-AA} belgeleri de sahibi tarafından düzenlenebilir.)
+    match /rafSeckileri/{rafId} {
       allow read: if request.auth != null;
-      allow create, delete: if yoneticiMi();
+      allow create: if request.auth != null
+        && request.resource.data.secenId == request.auth.uid
+        && rafId == request.resource.data.ay + '_' + request.auth.uid
+        && request.resource.data.ay is string && request.resource.data.ay.matches('^[0-9]{4}-[0-9]{2}$')
+        && exists(/databases/$(database)/documents/topluluklar/$(request.resource.data.toplulukId)/uyeler/$(request.auth.uid))
+        && request.resource.data.keys().hasOnly(['ay', 'secenId', 'secenAdi', 'secenAvatar', 'toplulukId', 'baslik', 'giris', 'filmler', 'olusturma', 'guncelleme'])
+        && request.resource.data.filmler is list && request.resource.data.filmler.size() <= 5
+        && request.resource.data.baslik is string && request.resource.data.baslik.size() <= 80
+        && request.resource.data.giris is string && request.resource.data.giris.size() <= 600;
       allow update: if yoneticiMi() || (
         request.auth != null
         && resource.data.secenId == request.auth.uid
@@ -1124,6 +1132,7 @@ service cloud.firestore {
         && request.resource.data.baslik is string && request.resource.data.baslik.size() <= 80
         && request.resource.data.giris is string && request.resource.data.giris.size() <= 600
       );
+      allow delete: if yoneticiMi() || (request.auth != null && resource.data.secenId == request.auth.uid);
     }
 
     match /tartismaEtkinlikleri/{etkinlikId} {
