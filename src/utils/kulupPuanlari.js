@@ -35,9 +35,19 @@ export async function kulupUyeleriniGetir(topluluklId) {
 
 // Ana sayfa vitrini birkaç etkinlik × üye sayısı kadar puan okuyor → 30 dk önbellek.
 // Puan/eleştiri yazılınca (eserPuani.js, elestiri.js) 'kulupPuanlari' temizlenir.
-export function kulupPuanlariniGetir(etkinlik) {
-  if (!etkinlik?.id) return kulupPuanlariniOku(etkinlik)
-  return onbellekli('kulupPuanlari', `${etkinlik.id}_${etkinlik.eserTmdbId}`, 30 * DAKIKA, () => kulupPuanlariniOku(etkinlik))
+// v351: önce sunucudaki hazır özet (kulupPuanOzetleri/{etkinlikId}, Cloud Function'larla güncel) → 1 okuma.
+// taze: true → özet beklemeden doğrudan hesapla (kişi kendi eleştirisini kaydettiği anda).
+export function kulupPuanlariniGetir(etkinlik, { taze = false } = {}) {
+  if (!etkinlik?.id || taze) return kulupPuanlariniOku(etkinlik)
+  return onbellekli('kulupPuanlari', `${etkinlik.id}_${etkinlik.eserTmdbId}`, 30 * DAKIKA, async () => {
+    try {
+      const oz = await getDoc(doc(db, 'kulupPuanOzetleri', etkinlik.id))
+      if (oz.exists() && String(oz.data().eserTmdbId) === String(etkinlik.eserTmdbId)) return oz.data().liste || []
+    } catch {
+      /* özet yoksa hesapla */
+    }
+    return kulupPuanlariniOku(etkinlik)
+  })
 }
 
 async function kulupPuanlariniOku(etkinlik) {

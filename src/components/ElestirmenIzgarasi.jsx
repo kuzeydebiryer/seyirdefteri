@@ -63,7 +63,7 @@ export default function ElestirmenIzgarasi({ etkinlik }) {
     setHata('')
     try {
       await elestiriKaydet(etkinlik.id, { kullanici, profil, puan, cumle })
-      setElestiriler(await kulupPuanlariniGetir(etkinlik))
+      setElestiriler(await kulupPuanlariniGetir(etkinlik, { taze: true }))
       setFormAcik(false)
     } catch (err) {
       setHata(`Kaydedilemedi: ${err.message}`)
@@ -75,7 +75,7 @@ export default function ElestirmenIzgarasi({ etkinlik }) {
   async function sil() {
     if (!window.confirm('Eleştirini silmek istediğine emin misin?')) return
     await elestiriSil(etkinlik.id, kullanici.uid)
-    setElestiriler(await kulupPuanlariniGetir(etkinlik))
+    setElestiriler(await kulupPuanlariniGetir(etkinlik, { taze: true }))
     setFormAcik(false)
   }
 

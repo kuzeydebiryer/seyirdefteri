@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { httpsCallable } from 'firebase/functions'
+import { functions } from '../firebase.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { frenDurumunuGetir, freniAyarla } from '../utils/fren.js'
 import SinemaIkon from '../components/SinemaIkon.jsx'
@@ -128,6 +130,28 @@ export default function OkumaFreni() {
           <p className="mt-1 text-[10px] text-kraft">İnce dikey çizgi: günlük 50.000 ücretsiz sınır.</p>
         </div>
       )}
+      <div className="mt-4 rounded-sm bg-kagitKoyu p-4 ring-1 ring-cizgi">
+        <p className="text-sm text-murekkep">Hazır özetler</p>
+        <p className="mt-0.5 text-[11px] text-kraft">
+          Profil afiş duvarı, Sinematek/Birlikte İzle/Raf Seçkisi'ndeki izleme bilgisi, kulüp puanları ve ruh hâli araması binlerce belge yerine
+          hazır özet belgelerinden okunur. Özetler kendiliğinden güncellenir ve her Pazar baştan kurulur. İlk kurulumda (ya da bir şey eksik görünürse) bir kez bas.
+        </p>
+        <button
+          type="button"
+          onClick={async () => {
+            setDurum('Özetler kuruluyor… (1–2 dk)')
+            try {
+              const { data } = await httpsCallable(functions, 'izlemeOzetleriniKur', { timeout: 540000 })()
+              setDurum(`✓ ${data.kullanici} üyenin özeti, ${data.etkinlik ?? 0} etkinlik ve ${data.ruhYapim ?? 0} ruh hâli kaydı kuruldu (${data.okunan.toLocaleString('tr-TR')} kayıt bir kerelik okundu).`)
+            } catch (e) {
+              setDurum(`Hata: ${e.message}`)
+            }
+          }}
+          className="mt-2 rounded-sm bg-gise px-3 py-1 text-xs text-kagit"
+        >
+          Özetleri şimdi kur
+        </button>
+      </div>
       {durum && durum !== 'kaydediliyor' && <p className="mt-3 text-xs text-murekkep">{durum}</p>}
     </div>
   )

@@ -20,6 +20,7 @@ export async function gunlukKaydiEkle(
 ) {
   onbellegiTemizle('takipAkisi')
   onbellegiTemizle('izlenenler')
+  onbellegiTemizle('gunlukYil')
   await addDoc(collection(db, 'gunlukKayitlari'), {
     kullaniciId: kullanici.uid,
     kullaniciAdi: gorunenAdGetir(profil, kullanici.displayName),
@@ -44,6 +45,7 @@ export async function gunlukKaydiEkle(
 export async function gunlukKaydiGuncelle(kayitId, { izlemeTarihiISO, puan, tekrarMi, not: notMetni }) {
   onbellegiTemizle('takipAkisi')
   onbellegiTemizle('izlenenler')
+  onbellegiTemizle('gunlukYil')
   await updateDoc(doc(db, 'gunlukKayitlari', kayitId), {
     ...(izlemeTarihiISO ? { izlemeTarihi: Timestamp.fromDate(new Date(izlemeTarihiISO)) } : {}),
     ...(puan !== undefined ? { puan } : {}),
@@ -55,6 +57,7 @@ export async function gunlukKaydiGuncelle(kayitId, { izlemeTarihiISO, puan, tekr
 export async function gunlukKaydiSil(kayitId) {
   onbellegiTemizle('takipAkisi')
   onbellegiTemizle('izlenenler')
+  onbellegiTemizle('gunlukYil')
   await deleteDoc(doc(db, 'gunlukKayitlari', kayitId))
 }
 
@@ -72,6 +75,7 @@ export async function gunlukKaydiSil(kayitId) {
 export async function mukerrerGunlukKayitlariniTemizle(uid) {
   onbellegiTemizle('takipAkisi')
   onbellegiTemizle('izlenenler')
+  onbellegiTemizle('gunlukYil')
   const q = query(collection(db, 'gunlukKayitlari'), where('kullaniciId', '==', uid))
   const snap = await getDocs(q)
   const hepsi = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
@@ -113,7 +117,11 @@ export async function gunlukKayitlariniGetir(uid, { tur } = {}) {
 // içe aktarımı sonrası binlerce kayıt olabilen) bir günlükte her açılışta
 // TÜM geçmişi çekmek hem yavaş hem gereksizdi. Profil sayfası artık sadece
 // o an seçili olan yılı istiyor, yıl değiştikçe yeni bir istek atıyor.
-export async function gunlukYilininKayitlariniGetir(uid, yil, { tur } = {}) {
+// v350: profil/günlük her açılışta yılın tüm kayıtlarını okumasın → 2 saat önbellek (günce yazınca temizlenir)
+export function gunlukYilininKayitlariniGetir(uid, yil, { tur } = {}) {
+  return onbellekli('gunlukYil', `${uid}_${yil}_${tur || 'hepsi'}`, 120 * DAKIKA, () => gunlukYiliOku(uid, yil, tur))
+}
+async function gunlukYiliOku(uid, yil, tur) {
   const baslangic = Timestamp.fromDate(new Date(`${yil}-01-01T00:00:00`))
   const bitis = Timestamp.fromDate(new Date(`${yil + 1}-01-01T00:00:00`))
   const kisitlar = [
@@ -195,6 +203,7 @@ export async function kullanicininSonKaydiGetir(uid, tur, disId) {
 export async function gunlukBegenDegistir(kayitId, uid, suAnBegeniyorMu) {
   onbellegiTemizle('takipAkisi')
   onbellegiTemizle('izlenenler')
+  onbellegiTemizle('gunlukYil')
   await updateDoc(doc(db, 'gunlukKayitlari', kayitId), {
     begenenler: suAnBegeniyorMu ? arrayRemove(uid) : arrayUnion(uid),
   })

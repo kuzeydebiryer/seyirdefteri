@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore'
 import { db } from '../firebase.js'
 import { onbellekli, onbellegiTemizle, DAKIKA, SAAT } from './sureliOnbellek.js'
 import { EN_FAZLA_RUH } from '../data/ruhHali.js'
@@ -16,8 +16,36 @@ export function yapimRuhHalleriniGetir(tur, disId) {
   })
 }
 
+// v351: tüm etiketler yerine sunucudaki tek katalog belgesi okunur (ruhHaliKatalogu/tum → 1 okuma).
+// Katalogdaki sayımlar, ruhHaliOzeti() aynı sonucu verecek şekilde "temsilî belgelere" açılır; böylece
+// arama ve benzerlik kodu değişmeden çalışır. Katalog yoksa eski yönteme düşülür.
+function katalogdanBelgeler(anahtar, e) {
+  const [tur, disIdMetni] = anahtar.split('_')
+  const n = e.n || 0
+  const belgeler = Array.from({ length: n }, (_, i) => ({
+    id: `${anahtar}_${i}`, tur, disId: Number(disIdMetni), baslik: e.b, posterUrl: e.p, yil: e.y, ruhlar: [], kimle: [], tempo: '', odak: '', yuk: '',
+  }))
+  const cokDagit = (alan, sayim) => Object.entries(sayim || {}).forEach(([k, c]) => { for (let i = 0; i < Math.min(c, n); i++) belgeler[i][alan].push(k) })
+  const tekDagit = (alan, sayim) => {
+    let i = 0
+    Object.entries(sayim || {}).forEach(([k, c]) => { for (let j = 0; j < c && i < n; j++, i++) belgeler[i][alan] = k })
+  }
+  cokDagit('ruhlar', e.r)
+  cokDagit('kimle', e.km)
+  tekDagit('tempo', e.t)
+  tekDagit('odak', e.o)
+  tekDagit('yuk', e.k)
+  return belgeler
+}
+
 export function tumRuhHalleriniGetir() {
   return onbellekli('ruhHali', 'tum', 3 * SAAT, async () => {
+    try {
+      const k = await getDoc(doc(db, 'ruhHaliKatalogu', 'tum'))
+      if (k.exists()) return Object.entries(k.data().yapimlar || {}).flatMap(([a, e]) => katalogdanBelgeler(a, e))
+    } catch {
+      /* katalog yoksa eski yönteme düş */
+    }
     const s = await getDocs(collection(db, 'ruhHaliEtiketleri'))
     return s.docs.map((d) => ({ id: d.id, ...d.data() }))
   })

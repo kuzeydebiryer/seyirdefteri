@@ -1135,6 +1135,21 @@ service cloud.firestore {
       allow delete: if yoneticiMi() || (request.auth != null && resource.data.secenId == request.auth.uid);
     }
 
+    // 🎞️ İzleme özetleri (v350) — yalnızca Cloud Function'lar yazar; üyeler okur.
+    match /izlemeOzetleri/{uid} {
+      allow read: if request.auth != null;
+    }
+    // 📦 Hazır özetler (v351) — yalnızca Cloud Function'lar yazar; üyeler okur.
+    match /profilVitrini/{belgeId} {
+      allow read: if request.auth != null;
+    }
+    match /kulupPuanOzetleri/{etkinlikId} {
+      allow read: if request.auth != null;
+    }
+    match /ruhHaliKatalogu/{belgeId} {
+      allow read: if request.auth != null;
+    }
+
     // 🛑 Okuma freni (v349) — functions/okumaFreni.js saatte bir yazar; üyeler okur; yönetici elle
     // seviye/eşik değiştirebilir. sistem/ altındaki diğer belgeler (haber akışı, bildirim sınırı) kapalı kalır.
     match /sistem/fren {

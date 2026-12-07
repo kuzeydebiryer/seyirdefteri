@@ -12,8 +12,26 @@ import { gorunenAdGetir } from './gorunenAd.js'
 // v349 okuma düzeltmesi: önceden film ve dizi için AYRI AYRI (ve izleyeceklerim için bir kez daha)
 // aynı üç koleksiyon okunuyordu → kişi başına 2–3 kat okuma. Artık hepsi bu tek özetten türetiliyor.
 // Puan/günce/izlenecek yazan fonksiyonlar 'izlenenler'i temizler.
+// v350: önce sunucudaki hazır özet belgesine bakılır (izlemeOzetleri/{uid}, Cloud Function'larla
+// güncel tutulur) → 1 okuma. Belge henüz yoksa (ilk kurulum yapılmadıysa) eski yönteme düşülür.
 function kayitOzeti(uid) {
   return onbellekli('izlenenler', `ozet_${uid}`, 12 * SAAT, async () => {
+    try {
+      const oz = await getDoc(doc(db, 'izlemeOzetleri', uid))
+      if (oz.exists()) {
+        const v = oz.data()
+        return {
+          g: [...(v.sinema || []).map((id) => ['sinema', id]), ...(v.dizi || []).map((id) => ['dizi', id])],
+          p: [],
+          i: Object.entries(v.plan || {}).map(([k, [baslik, posterUrl, alt, yil]]) => {
+            const [tur, disId] = k.split('_')
+            return [tur, disId, 0, baslik, posterUrl, alt, yil]
+          }),
+        }
+      }
+    } catch {
+      /* özet okunamazsa eski yönteme düş */
+    }
     const [g, p, i] = await Promise.all([
       getDocs(query(collection(db, 'gunlukKayitlari'), where('kullaniciId', '==', uid))),
       getDocs(query(collection(db, 'eserPuanlari'), where('kullaniciId', '==', uid))),

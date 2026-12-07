@@ -1655,6 +1655,9 @@ exports.sabahGorevleri = onSchedule(
     ]
     const bugunAyinBiri = new Date().toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric' }) === '1'
     if (bugunAyinBiri) gorevler.push(['rastgeleOneriHavuzu', rastgeleOneriHavuzunuGuncelleGorevi])
+    // Pazar: izleme özetlerinin tam yeniden kurulumu (tetikleyicilerin kaçırdığı olursa düzelir)
+    const pazarMi = new Date().toLocaleDateString('en-US', { timeZone: 'Europe/Istanbul', weekday: 'short' }) === 'Sun'
+    if (pazarMi) gorevler.push(['izlemeOzetleri', () => require('./izlemeOzeti.js')({ db, FieldValue, ekKurulum: () => require('./ozetler.js')({ db, FieldValue }).ozetleriKur() }).izlemeOzetleriniYenidenKur()])
     await sirayla('sabahGorevleri', gorevler)
   }
 )
@@ -1676,3 +1679,19 @@ exports.gunlukHatirlatmalar = onSchedule(
 // ==================== 🛑 OKUMA FRENİ (v349) ====================
 // Ayrıntı: okumaFreni.js — saatlik okuma ölçümü, sistem/fren seviyesi, yöneticiye bildirim.
 Object.assign(exports, require('./okumaFreni.js')({ db, FieldValue, bildirimleriYazVeGonder }))
+
+// ==================== 🎞️ İZLEME ÖZETLERİ (v350) ====================
+// Ayrıntı: izlemeOzeti.js — üye başına tek özet belgesi; istemci binlerce okuma yerine 1 okuma yapar.
+const izlemeOzetiModulu = require('./izlemeOzeti.js')({ db, FieldValue, ekKurulum: () => require('./ozetler.js')({ db, FieldValue }).ozetleriKur() })
+exports.izlemeOzetiGunluk = izlemeOzetiModulu.izlemeOzetiGunluk
+exports.izlemeOzetiPuan = izlemeOzetiModulu.izlemeOzetiPuan
+exports.izlemeOzetiIzlenecek = izlemeOzetiModulu.izlemeOzetiIzlenecek
+exports.izlemeOzetleriniKur = izlemeOzetiModulu.izlemeOzetleriniKur
+
+// ==================== 📦 HAZIR ÖZETLER (v351) ====================
+// Ayrıntı: ozetler.js — kulüp puan özetleri ve ruh hâli kataloğu (çok belge yerine tek belge).
+const ozetlerModulu = require('./ozetler.js')({ db, FieldValue })
+exports.kulupOzetiElestiri = ozetlerModulu.kulupOzetiElestiri
+exports.kulupOzetiPuan = ozetlerModulu.kulupOzetiPuan
+exports.kulupOzetiEtkinlik = ozetlerModulu.kulupOzetiEtkinlik
+exports.ruhKatalogu = ozetlerModulu.ruhKatalogu
