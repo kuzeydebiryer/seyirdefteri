@@ -21,17 +21,59 @@ export function AuthSaglayici({ children }) {
   const [yukleniyor, setYukleniyor] = useState(true)
 
   useEffect(() => {
+    // 🌐 Zayıf bağlantı: profil okuması hata verirse ya da çok uzarsa site "Yükleniyor..."da
+    // takılı kalmasın. Profil son başarılı okumadan (localStorage) hemen gösterilir, sunucudan
+    // gelen taze hâli arkadan güncellenir; okunamazsa bağlantı gelince tekrar denenir.
+    let iptal = false
+    let tekrarDinleyici = null
     const kaldir = onAuthStateChanged(auth, async (u) => {
       setKullanici(u)
-      if (u) {
-        const snap = await getDoc(doc(db, 'kullanicilar', u.uid))
-        setProfil(snap.exists() ? { id: u.uid, ...snap.data() } : null)
-      } else {
+      if (!u) {
         setProfil(null)
+        setYukleniyor(false)
+        return
       }
-      setYukleniyor(false)
+      const anahtar = `profilOnbellek_${u.uid}`
+      try {
+        const kayitli = localStorage.getItem(anahtar)
+        if (kayitli) {
+          setProfil(JSON.parse(kayitli))
+          setYukleniyor(false) // önbellekteki profille hemen aç
+        }
+      } catch {
+        /* yok say */
+      }
+      const oku = async () => {
+        const snap = await Promise.race([
+          getDoc(doc(db, 'kullanicilar', u.uid)),
+          new Promise((_, ret) => setTimeout(() => ret(new Error('profil zaman aşımı')), 10000)),
+        ])
+        if (iptal) return
+        const p = snap.exists() ? { id: u.uid, ...snap.data() } : null
+        setProfil(p)
+        try {
+          if (p) localStorage.setItem(anahtar, JSON.stringify(p))
+        } catch {
+          /* yok say */
+        }
+      }
+      try {
+        await oku()
+      } catch (e) {
+        console.warn('Profil okunamadı (bağlantı?):', e?.message)
+        if (!tekrarDinleyici) {
+          tekrarDinleyici = () => oku().catch(() => {})
+          window.addEventListener('online', tekrarDinleyici, { once: true })
+        }
+      } finally {
+        if (!iptal) setYukleniyor(false)
+      }
     })
-    return kaldir
+    return () => {
+      iptal = true
+      kaldir()
+      if (tekrarDinleyici) window.removeEventListener('online', tekrarDinleyici)
+    }
   }, [])
 
   // "Bugün aktif olanlar" için son görülme damgası — her eylemde değil,
@@ -64,6 +106,11 @@ export function AuthSaglayici({ children }) {
   }
 
   async function cikisYap() {
+    try {
+      if (auth.currentUser) localStorage.removeItem(`profilOnbellek_${auth.currentUser.uid}`)
+    } catch {
+      /* yok say */
+    }
     await signOut(auth)
   }
 

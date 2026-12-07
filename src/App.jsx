@@ -1,4 +1,6 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
+import { yenidenDeneyenLazy as lazy } from './utils/yenidenDeneyenLazy.js'
+import SayfaHataSiniri, { BaglantiSeridi } from './components/SayfaHataSiniri.jsx'
 import { Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom'
 import Nav from './components/Nav.jsx'
 import OzelRota from './components/OzelRota.jsx'
@@ -133,8 +135,10 @@ function SayfaYukleniyor() {
 export default function App() {
   return (
     <div className="min-h-screen bg-kagit">
+      <BaglantiSeridi />
       <Nav />
       <main className="mx-auto max-w-3xl px-4 py-8">
+        <SayfaHataSiniri>
         <Suspense fallback={<SayfaYukleniyor />}>
           <Routes>
             <Route path="/" element={<OzelRota><Anasayfa /></OzelRota>} />
@@ -257,6 +261,7 @@ export default function App() {
             <Route path="/son-yorumlar" element={<OzelRota><SonYorumlar /></OzelRota>} />
           </Routes>
         </Suspense>
+        </SayfaHataSiniri>
       </main>
     </div>
   )
