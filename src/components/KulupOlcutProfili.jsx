@@ -12,7 +12,7 @@ export default function KulupOlcutProfili({ puanlar, benimUid, turler, onAnketeD
   if (olcutlu.length === 0) {
     return (
       <p className="text-[11px] text-[#b9b2a3]">
-        Henüz ölçütlü puan veren yok. Film sayfasındaki “🎞️ Ölçütlü puanla” ya da İnceleme Defteri’ndeki “Toplantı öncesi puanım” ile eklenir.
+        Henüz ölçütlü puan veren yok. Film sayfasındaki “🎞️ Ölçütlü puanla” ile eklenir. Etkinlik filminde zarflar toplantı sonundaki ✉️ Ölçüt Turu’nda açılır.
       </p>
     )
   }

@@ -64,6 +64,7 @@ import AlintiKarti from '../components/AlintiKarti.jsx'
 import EserKarti from '../components/EserKarti.jsx'
 import OlcutluPuanFormu from '../components/OlcutluPuanFormu.jsx'
 import OlcutKarnesi from '../components/OlcutKarnesi.jsx'
+import OlcutTuruArsivi from '../components/OlcutTuruArsivi.jsx'
 import RuhHaliKarti from '../components/RuhHaliKarti.jsx'
 import FilmMakarasiIkon from '../components/FilmMakarasiIkon.jsx'
 
@@ -2322,6 +2323,7 @@ export default function EserSayfasi({ tur }) {
                   turler={detay.turler || ''}
                   onPuanlaTikla={() => setOlcutAcik(true)}
                 />
+                {olcutluPuanlar.length > 0 && <OlcutTuruArsivi tur={tur} disId={id} />}
               </div>
               <div className="mt-3 max-w-3xl">
                 <RuhHaliKarti

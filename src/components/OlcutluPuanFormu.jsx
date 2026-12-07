@@ -10,7 +10,8 @@ import { eserOlcutPuanla, eserPuaniGetir } from '../utils/eserPuani.js'
 // onKaydedildi({ olcutler, olcutOrtalamasi }) — defter, toplantı öncesi puanı ayrıca saklamak için kullanır.
 const RENK_BEN = '#B8452F'
 
-export default function OlcutluPuanFormu({ tur, disId, turler, meta = {}, kullanici, genelPuan = null, ustBilgi, onKaydedildi }) {
+// v353: yukleyici/kaydedici verilirse (mühürlü zarf) eserPuanlari yerine onlar kullanılır.
+export default function OlcutluPuanFormu({ tur, disId, turler, meta = {}, kullanici, genelPuan = null, ustBilgi, onKaydedildi, yukleyici, kaydedici, kaydetMetni = 'Ölçütleri kaydet' }) {
   const olcutler = useMemo(() => olcutleriKur(turler), [turler])
   const oneCikan = useMemo(() => oneCikanOlcutler(olcutler), [olcutler])
   const profilAdlari = turProfilleri(turler)
@@ -27,7 +28,7 @@ export default function OlcutluPuanFormu({ tur, disId, turler, meta = {}, kullan
   useEffect(() => {
     if (!kullanici) return
     let iptal = false
-    eserPuaniGetir(tur, disId, kullanici.uid)
+    ;(yukleyici ? yukleyici() : eserPuaniGetir(tur, disId, kullanici.uid))
       .then((d) => {
         if (iptal || !d) return
         setDegerler(d.olcutler || {})
@@ -56,10 +57,12 @@ export default function OlcutluPuanFormu({ tur, disId, turler, meta = {}, kullan
   async function kaydet() {
     setDurum('kaydediliyor')
     try {
-      const sonuc = await eserOlcutPuanla(tur, disId, kullanici.uid, { olcutler: degerler, yorum, spoiler, meta })
+      const sonuc = kaydedici
+        ? await kaydedici({ olcutler: degerler, yorum, spoiler })
+        : await eserOlcutPuanla(tur, disId, kullanici.uid, { olcutler: degerler, yorum, spoiler, meta })
       setDurum('kaydedildi')
       setDegisti(false)
-      onKaydedildi?.({ olcutler: degerler, olcutOrtalamasi: sonuc.olcutOrtalamasi })
+      onKaydedildi?.({ olcutler: degerler, olcutOrtalamasi: sonuc?.olcutOrtalamasi ?? olcutOrtalamasi(degerler) })
     } catch (e) {
       setDurum(`hata: ${e.message}`)
     }
@@ -138,7 +141,7 @@ export default function OlcutluPuanFormu({ tur, disId, turler, meta = {}, kullan
           disabled={!yuklendi || durum === 'kaydediliyor' || (!degisti && durum !== '')}
           className="rounded-sm bg-gise px-4 py-1.5 font-govde text-xs text-kagit disabled:opacity-40"
         >
-          {durum === 'kaydediliyor' ? 'Kaydediliyor…' : 'Ölçütleri kaydet'}
+          {durum === 'kaydediliyor' ? 'Kaydediliyor…' : kaydetMetni}
         </button>
         {durum === 'kaydedildi' && !degisti && <span className="text-xs text-deniz">✓ Kaydedildi</span>}
         {durum.startsWith('hata') && <span className="text-xs text-muhur">{durum}</span>}

@@ -15,6 +15,7 @@ export const BOS_DURUM = {
   sunum: { acik: false, anahtar: 'kapak', sira: 0, acikYorumlar: {} },
   puanlama: { durum: 'bos', turId: 0 },
   adayOylamasi: { durum: 'kapali', kazananId: '' },
+  olcutTuru: { durum: 'bos', sira: null, indeks: 0 }, // v353 Ölçüt Turu
 }
 
 export function odaDurumuDinle(eid, cb, hataCb) {
@@ -26,6 +27,7 @@ export function odaDurumuDinle(eid, cb, hataCb) {
         sunum: { ...BOS_DURUM.sunum, ...(d.sunum || {}) },
         puanlama: { ...BOS_DURUM.puanlama, ...(d.puanlama || {}) },
         adayOylamasi: { ...BOS_DURUM.adayOylamasi, ...(d.adayOylamasi || {}) },
+        olcutTuru: { ...BOS_DURUM.olcutTuru, ...(d.olcutTuru || {}) },
       })
     },
     hataCb
@@ -112,8 +114,9 @@ export function puanimiFilmeIsle(etkinlik, uid, puan10) {
 }
 
 // --- Toplantı öncesi puan (ön puan) ---
-// gelecekEtkinlikler/{id}/onPuanlar/{uid} → { yildiz, olcutler, zaman }. Toplantı başlayana kadar
-// güncellenir; törende verilen puanla karşılaştırılıp "tartışma fikrimi değiştirdi" rozeti üretilir.
+// gelecekEtkinlikler/{id}/onPuanlar/{uid} → { yildiz, olcutler, ... } (v353: mühürlü zarf, bkz. olcutTuru.js).
+// Törende verilen puanla karşılaştırılıp "tartışma fikrimi değiştirdi" rozeti üretilir.
+// Başkalarının zarfı yalnızca puanlar ya da Ölçüt Turu açıkken okunabilir (kural).
 export const onPuanKaydet = (eid, uid, veri) =>
   setDoc(doc(db, 'gelecekEtkinlikler', eid, 'onPuanlar', uid), { ...veri, zaman: serverTimestamp() }, { merge: true })
 

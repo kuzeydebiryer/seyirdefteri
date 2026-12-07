@@ -351,7 +351,7 @@ export default function IncelemeDefteri() {
       {etkinlik.eserTmdbId && kunyeYuklendi && (
         <section className="mb-6">
           <h2 className="mb-2 flex items-center gap-2 font-baslik text-lg text-murekkep">
-            <FilmMakarasiIkon className="h-5 w-5 text-gise" /> Toplantı öncesi puanım
+            <FilmMakarasiIkon className="h-5 w-5 text-gise" /> Mühürlü zarfım <span className="text-sm font-normal text-kraft">(toplantı öncesi puanım)</span>
           </h2>
           <ToplantiOncesiPuan etkinlik={etkinlik} kunye={kunye} kullanici={kullanici} />
         </section>

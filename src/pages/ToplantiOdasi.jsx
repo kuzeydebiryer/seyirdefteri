@@ -32,6 +32,8 @@ import YansitPaneli from '../components/toplanti/YansitPaneli.jsx'
 import AdayPaneli from '../components/toplanti/AdayPaneli.jsx'
 import NotlarimKarti from '../components/toplanti/NotlarimKarti.jsx'
 import HizliAnket from '../components/toplanti/HizliAnket.jsx'
+import OlcutTuru from '../components/toplanti/OlcutTuru.jsx'
+import { olcutNotlariniDinle, zarfimiYayinla, zarflariDinle } from '../utils/olcutTuru.js'
 import KulupOlcutProfili from '../components/KulupOlcutProfili.jsx'
 import { anketleriDinle } from '../utils/hizliAnket.js'
 import { olcutAdi } from '../data/puanOlcutleri.js'
@@ -110,6 +112,12 @@ export default function ToplantiOdasi() {
   const [adayliklar, setAdayliklar] = useState(null) // ödül adaylıkları (Oscar vb.)
   // Ölçütlü puan + hızlı anket
   const [onPuanlar, setOnPuanlar] = useState({})
+  const [onPuanlarHazir, setOnPuanlarHazir] = useState(false)
+  // v353 Ölçüt Turu
+  const [zarflar, setZarflar] = useState({})
+  const [olcutNotlari, setOlcutNotlari] = useState([])
+  const [olcutKucuk, setOlcutKucuk] = useState(true) // tur 'acik' olunca açılır; bitmiş tura sonradan girene açılmaz
+  const yayinRef = useRef(false)
   const [anketler, setAnketler] = useState([])
   const [anketTaslak, setAnketTaslak] = useState(null)
   const [gizlenenAnket, setGizlenenAnket] = useState('')
@@ -181,8 +189,9 @@ export default function ToplantiOdasi() {
       anNotlariniDinle(etkinlikId, benimUid, (l) => setDefter((d) => ({ ...d, anNotlari: l })), sessiz),
       ekranDinle(etkinlikId, setEkran, sessiz),
       adayOylariniDinle(etkinlikId, setAdayOylari, sessiz),
-      onPuanlariDinle(etkinlikId, setOnPuanlar, sessiz),
       anketleriDinle(etkinlikId, setAnketler, sessiz),
+      zarflariDinle(etkinlikId, setZarflar, sessiz),
+      olcutNotlariniDinle(etkinlikId, setOlcutNotlari, sessiz),
     ]
     return () => aboneler.forEach((u) => u && u())
   }, [giris, benimUid, etkinlikId])
@@ -225,6 +234,43 @@ export default function ToplantiOdasi() {
     if (!giris || puanDurumu !== 'acik' || !turId) return setOylar([])
     return oylariDinle(etkinlikId, turId, setOylar, () => {})
   }, [giris, etkinlikId, puanDurumu, turId])
+
+  // v353: zarflar (onPuanlar) yalnızca puanlar ya da Ölçüt Turu açıkken okunabilir (kural) → o zaman dinle.
+  const olcutTuru = durum.olcutTuru
+  const zarflarAcik = puanDurumu === 'acik' || olcutTuru.durum === 'acik' || olcutTuru.durum === 'bitti'
+  useEffect(() => {
+    setOnPuanlarHazir(false)
+    if (!giris || !zarflarAcik) return setOnPuanlar({})
+    return onPuanlariDinle(
+      etkinlikId,
+      (m) => {
+        setOnPuanlar(m)
+        setOnPuanlarHazir(true)
+      },
+      () => {}
+    )
+  }, [giris, zarflarAcik, etkinlikId])
+
+  // Tur açılınca herkesin ekranında büyük açılır.
+  useEffect(() => {
+    if (olcutTuru.durum === 'acik') setOlcutKucuk(false)
+  }, [olcutTuru.durum])
+
+  // Tur bitince kendi zarfımı (son hâliyle) film sayfama işle — bir kez.
+  const benimZarfim = onPuanlar[benimUid]
+  useEffect(() => {
+    if (olcutTuru.durum !== 'bitti' || !etkinlik || !benimZarfim || benimZarfim.yayinlandi || yayinRef.current) return
+    yayinRef.current = true
+    zarfimiYayinla(etkinlik, benimUid, benimZarfim, {
+      baslik: etkinlik.eserBaslik,
+      posterUrl: etkinlik.eserPosterUrl,
+      yil: String(etkinlik.eserYil || ''),
+      turler: (kunye?.turler || []).join(', '),
+    })
+      .then(() => bildir('✓ Ölçütlü puanın film sayfana işlendi.'))
+      .catch(() => (yayinRef.current = false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [olcutTuru.durum, etkinlik, benimZarfim, benimUid])
 
   // Moderatör oylamayı başlatınca ya da puanları açınca tören herkesin ekranında açılır.
   useEffect(() => {
@@ -341,6 +387,11 @@ export default function ToplantiOdasi() {
           </Dugme>
         )}
         {giris && (
+          <Dugme aktif={panel === 'olcut'} onClick={() => setPanel('olcut')}>
+            ✉️ Ölçüt Turu{olcutTuru.durum === 'acik' ? ' •' : ''}
+          </Dugme>
+        )}
+        {giris && (
           <Dugme aktif={panel === 'anket'} onClick={() => setPanel('anket')}>
             ⚡ Anket{acikAnket ? ' •' : ''}
           </Dugme>
@@ -376,6 +427,27 @@ export default function ToplantiOdasi() {
           yansit={yansit}
           oylariSifirla={oylariSifirla}
         />
+      )}
+      {panel === 'olcut' && giris && etkinlik && (olcutTuru.durum === 'bos' || olcutKucuk) && (
+        <OlcutTuru
+          etkinlik={etkinlik}
+          kunye={kunye}
+          olcutTuru={olcutTuru}
+          onPuanlar={onPuanlar}
+          onPuanlarHazir={onPuanlarHazir}
+          zarflar={zarflar}
+          notlar={olcutNotlari}
+          benimUid={benimUid}
+          adim={adim}
+          moderatorMu={moderatorMu}
+          durumYaz={durumYaz}
+          buyut={olcutTuru.durum !== 'bos' ? () => setOlcutKucuk(false) : undefined}
+        />
+      )}
+      {panel === 'olcut' && giris && etkinlik && olcutTuru.durum !== 'bos' && !olcutKucuk && (
+        <div className="rounded-sm bg-white/5 p-4 text-center ring-1 ring-white/10">
+          <p className="text-sm text-[#d9d2c3]">✉️ Ölçüt Turu ana ekranda açık.</p>
+        </div>
       )}
       {panel === 'anket' && giris && (
         <HizliAnket eid={etkinlikId} anketler={anketler} benimUid={benimUid} adim={adim} moderatorMu={moderatorMu} taslak={anketTaslak} taslakKullanildi={taslakKullanildi} />
@@ -648,6 +720,29 @@ export default function ToplantiOdasi() {
                   kucult={() => {
                     setToren(false)
                     setPanel('puan')
+                  }}
+                />
+              </div>
+            </div>
+          )}
+          {giris && !toren && etkinlik && olcutTuru.durum !== 'bos' && !olcutKucuk && (
+            <div className="absolute inset-0 z-20 overflow-y-auto bg-[#0b0b10]/90 p-4 backdrop-blur-sm sm:p-8">
+              <div className="mx-auto max-w-2xl">
+                <OlcutTuru
+                  etkinlik={etkinlik}
+          kunye={kunye}
+          olcutTuru={olcutTuru}
+          onPuanlar={onPuanlar}
+          onPuanlarHazir={onPuanlarHazir}
+          zarflar={zarflar}
+          notlar={olcutNotlari}
+          benimUid={benimUid}
+          adim={adim}
+          moderatorMu={moderatorMu}
+          durumYaz={durumYaz}
+                  kucult={() => {
+                    setOlcutKucuk(true)
+                    setPanel('olcut')
                   }}
                 />
               </div>

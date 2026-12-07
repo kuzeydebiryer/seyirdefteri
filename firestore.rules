@@ -520,6 +520,19 @@ service cloud.firestore {
       allow write: if request.auth != null && request.resource.data.kullaniciId == request.auth.uid;
     }
 
+    // ✉️ v353 Ölçüt Turu arşivi (film sayfası): ID `${tur}_${disId}`. Herkes okur; yalnızca
+    // ilgili etkinliğin moderatörü (oluşturan ya da kulüp yöneticisi) yazar.
+    match /olcutTuruArsivi/{arsivId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.resource.data.etkinlikId is string
+        && request.resource.data.kisiler is map && request.resource.data.kisiler.size() <= 30
+        && (
+          get(/databases/$(database)/documents/gelecekEtkinlikler/$(request.resource.data.etkinlikId)).data.olusturanId == request.auth.uid
+          || topluluklaYoneticiMi(get(/databases/$(database)/documents/gelecekEtkinlikler/$(request.resource.data.etkinlikId)).data.topluluklId)
+        );
+    }
+
     // Doğrudan eser puanlaması (günce yazmadan). Doküman ID'si `${tur}_${disId}_${uid}`.
     match /eserPuanlari/{puanId} {
       allow read: if true;
@@ -867,13 +880,59 @@ service cloud.firestore {
       function adayOylamasiAcikMi() {
         return get(/databases/$(database)/documents/gelecekEtkinlikler/$(etkinlikId)/oda/durum).data.adayOylamasi.durum == 'acik';
       }
-      // 📊 Toplantı öncesi puan (defterden): törende fikir değişimini göstermek için.
+      // 📊 v353 Ölçüt Turu durumu (oda/durum.olcutTuru.durum: bos | acik | bitti).
+      function odaDurumBelgesi() {
+        let yol = /databases/$(database)/documents/gelecekEtkinlikler/$(etkinlikId)/oda/durum;
+        return exists(yol) ? get(yol).data : {};
+      }
+      function olcutTuruDurumu() {
+        return odaDurumBelgesi().get('olcutTuru', {}).get('durum', 'bos');
+      }
+      function zarflarAcikMi() {
+        let d = odaDurumBelgesi();
+        return d.get('olcutTuru', {}).get('durum', 'bos') in ['acik', 'bitti'] || d.get('puanlama', {}).get('durum', 'bos') == 'acik';
+      }
+
+      // 📊 Toplantı öncesi puan = MÜHÜRLÜ ZARF (v353). Puanlar ya da Ölçüt Turu açılana kadar
+      // YALNIZCA sahibi okur. Tur başlayınca zarftaki ilk hâl (yildiz, olcutler) donar; turda
+      // yalnızca sonOlcutler değişir. yayinlandi: puan film sayfasına işlendi işareti.
       match /onPuanlar/{uid} {
+        allow read: if request.auth != null && (request.auth.uid == uid || (odaUyesiMi() && zarflarAcikMi()));
+        allow create, update: if request.auth != null && request.auth.uid == uid && odaUyesiMi()
+          && request.resource.data.keys().hasOnly(['yildiz', 'olcutler', 'yorum', 'spoiler', 'sonOlcutler', 'yayinlandi', 'zaman'])
+          && (!('yildiz' in request.resource.data) || (request.resource.data.yildiz is number && request.resource.data.yildiz >= 0.5 && request.resource.data.yildiz <= 5))
+          && (!('olcutler' in request.resource.data) || (request.resource.data.olcutler is map && request.resource.data.olcutler.size() <= 20))
+          && (!('sonOlcutler' in request.resource.data) || (request.resource.data.sonOlcutler is map && request.resource.data.sonOlcutler.size() <= 20))
+          && (!('yorum' in request.resource.data) || (request.resource.data.yorum is string && request.resource.data.yorum.size() <= 1000))
+          && (
+            olcutTuruDurumu() == 'bos'
+            || (resource != null
+                && request.resource.data.get('olcutler', null) == resource.data.get('olcutler', null)
+                && request.resource.data.get('yildiz', null) == resource.data.get('yildiz', null)
+                && (olcutTuruDurumu() == 'acik'
+                    || request.resource.data.get('sonOlcutler', null) == resource.data.get('sonOlcutler', null)))
+          );
+      }
+
+      // ✉️ Kim zarfını mühürledi (puansız) — tur ekranındaki zarf kartları için.
+      match /zarflar/{uid} {
         allow read: if odaUyesiMi();
         allow create, update: if request.auth != null && request.auth.uid == uid && odaUyesiMi()
-          && request.resource.data.keys().hasOnly(['yildiz', 'olcutler', 'zaman'])
-          && (!('yildiz' in request.resource.data) || (request.resource.data.yildiz is number && request.resource.data.yildiz >= 0.5 && request.resource.data.yildiz <= 5))
-          && (!('olcutler' in request.resource.data) || (request.resource.data.olcutler is map && request.resource.data.olcutler.size() <= 20));
+          && request.resource.data.keys().hasOnly(['ad', 'zaman'])
+          && request.resource.data.ad is string && request.resource.data.ad.size() <= 60;
+        allow delete: if request.auth != null && request.auth.uid == uid;
+      }
+
+      // 💬 Ölçüt Turu notları: tur sürerken her üye kendi notunu ekler; sahibi ya da moderatör siler.
+      match /olcutNotlari/{notId} {
+        allow read: if odaUyesiMi();
+        allow create: if request.auth != null && odaUyesiMi() && olcutTuruDurumu() == 'acik'
+          && request.resource.data.keys().hasOnly(['olcut', 'uid', 'ad', 'metin', 'zaman'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.olcut is string && request.resource.data.olcut.size() <= 40
+          && request.resource.data.ad is string && request.resource.data.ad.size() <= 60
+          && request.resource.data.metin is string && request.resource.data.metin.size() > 0 && request.resource.data.metin.size() <= 500;
+        allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || odaModeratoruMu());
       }
 
       // ⚡ Hızlı anket: moderatör açar/bitirir; her üye tek oy (anket açıkken değiştirebilir).
