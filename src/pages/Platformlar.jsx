@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PlatformYeniEklentiFormu from '../components/PlatformYeniEklentiFormu.jsx'
 import TavsiyeBolumu from '../components/TavsiyeBolumu.jsx'
-import { useTavsiyeler } from '../hooks/useTavsiyeler.js'
+import { useDijitalYeniCikanlar } from '../hooks/useDijitalYeniCikanlar.js'
+import { dijitalOtomatikIslem } from '../utils/dijitalOtomatik.js'
 import YakindaGelecekler from '../components/YakindaGelecekler.jsx'
 import YakindaGelecekFormu from '../components/YakindaGelecekFormu.jsx'
 import { TANIDIK_PLATFORMLAR } from '../utils/platformlar.js'
@@ -15,7 +16,15 @@ export default function Platformlar() {
   const [platformlar, setPlatformlar] = useState(null)
   const [yakindaYenile, setYakindaYenile] = useState(0)
   const [dijitalFiltre, setDijitalFiltre] = useState('tumu')
-  const { tavsiyeler: dijitalYeniCikanlar, yenidenYukle: dijitalYeniCikanlarYenile } = useTavsiyeler('sinema', 'dijitalYeniCikanlar')
+  const { tavsiyeler: dijitalYeniCikanlar, yenidenYukle: dijitalYeniCikanlarYenile } = useDijitalYeniCikanlar()
+  async function otomatikGizle(t, gizle) {
+    try {
+      await dijitalOtomatikIslem(gizle ? 'gizle' : 'goster', t.disId)
+      dijitalYeniCikanlarYenile()
+    } catch (e) {
+      window.alert(`İşlem yapılamadı: ${e.message}`)
+    }
+  }
 
   // DijitalSayfasi.jsx'teki (/platform/dijital) filtreyle birebir aynı
   // mantık — burası sadece kısa bir önizleme olduğu için varsayılan "Tümü",
@@ -64,6 +73,7 @@ export default function Platformlar() {
         baslik="Dijitalde Yeni Çıkanlar"
         ekleButonuMetni="+ Film Ekle"
         rozetMetni="💻 Dijital"
+        otomatikGizle={otomatikGizle}
         tumunuGorLink="/platform/dijital"
         araIcerik={
           <div className="mb-3 flex flex-wrap gap-2">

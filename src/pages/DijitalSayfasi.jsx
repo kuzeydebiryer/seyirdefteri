@@ -2,7 +2,9 @@ import SinemaIkon, { SimgeliMetin } from '../components/SinemaIkon.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import TavsiyeBolumu from '../components/TavsiyeBolumu.jsx'
-import { useTavsiyeler } from '../hooks/useTavsiyeler.js'
+import { useDijitalYeniCikanlar } from '../hooks/useDijitalYeniCikanlar.js'
+import { useAuth } from '../context/AuthContext.jsx'
+import { dijitalOtomatikIslem } from '../utils/dijitalOtomatik.js'
 import { yakindaGelecekleriGetir } from '../utils/yakindaGelecek.js'
 
 function gunSayisi(cikisTarihi) {
@@ -15,7 +17,30 @@ function gunSayisi(cikisTarihi) {
 // anlamına gelen, kendi oluşturduğumuz özel kategori. Platformlar
 // ızgarasındaki "💻 Dijital" karosu buraya yönleniyor.
 export default function DijitalSayfasi() {
-  const { tavsiyeler: dijitalYeniCikanlar, yenidenYukle } = useTavsiyeler('sinema', 'dijitalYeniCikanlar')
+  const { profil } = useAuth()
+  const yonetici = profil?.yonetici === true
+  const { tavsiyeler: dijitalYeniCikanlar, yenidenYukle } = useDijitalYeniCikanlar({ yonetici })
+  const [cekiliyor, setCekiliyor] = useState(false)
+  async function simdiCek() {
+    setCekiliyor(true)
+    try {
+      const { eklenen, toplam } = await dijitalOtomatikIslem('cek')
+      window.alert(`${eklenen} yeni film eklendi. Otomatik listede ${toplam} film var.`)
+      yenidenYukle()
+    } catch (e) {
+      window.alert(`Çekilemedi: ${e.message}`)
+    } finally {
+      setCekiliyor(false)
+    }
+  }
+  async function otomatikGizle(t, gizle) {
+    try {
+      await dijitalOtomatikIslem(gizle ? 'gizle' : 'goster', t.disId)
+      yenidenYukle()
+    } catch (e) {
+      window.alert(`İşlem yapılamadı: ${e.message}`)
+    }
+  }
   const [filtre, setFiltre] = useState('tumu')
   const [yakindaDijital, setYakindaDijital] = useState(null)
 
@@ -43,6 +68,17 @@ export default function DijitalSayfasi() {
       <p className="mb-6 text-sm text-kraft">
         Türkiye'de belirli bir platformda değil ama dijital VOD ile (kiralık, satın alma ya da genel dijital erişimle) evde
         izlenebilen film ve diziler.
+      </p>
+      <p className="-mt-4 mb-6 text-[11px] text-kraft">
+        Listedeki “ABD dijital” etiketli filmler her sabah TMDB'den otomatik gelir (ABD'de kiralık/satın alma olarak yeni çıkanlar).
+        {yonetici && (
+          <>
+            {' '}
+            <button onClick={simdiCek} disabled={cekiliyor} className="text-deniz underline disabled:opacity-50">
+              {cekiliyor ? 'Çekiliyor…' : 'Şimdi çek'}
+            </button>
+          </>
+        )}
       </p>
 
       {yakindaDijital && yakindaDijital.length > 0 && (
@@ -77,6 +113,7 @@ export default function DijitalSayfasi() {
         baslik="Dijitalde Yeni Çıkanlar"
         ekleButonuMetni="+ Film Ekle"
         rozetMetni="💻 Dijital"
+        otomatikGizle={otomatikGizle}
         araIcerik={
           <div className="mb-3 flex flex-wrap gap-2">
             {[

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore'
 import { onbellekli, SAAT } from '../utils/sureliOnbellek.js'
 import { db } from '../firebase.js'
+import { dijitalOtomatikGetir } from '../utils/dijitalOtomatik.js'
 import YatayKaydirma from './YatayKaydirma.jsx'
 
 // platformYeniEklenenleriTespitEt Cloud Function'ının (functions/index.js)
@@ -33,10 +34,14 @@ export default function PlatformYeniGelenlerBolumu({ siki = false }) {
     // 1 saat önbellek. Belgeler { docs: [{ id, data() }] } biçimine geri sarılır.
     const sar = (snap) => snap.docs.map((d) => ({ id: d.id, v: d.data() }))
     const ac = (liste) => ({ docs: liste.map((x) => ({ id: x.id, data: () => x.v })) })
-    onbellekli('platformYeniGelenler', 'tum', SAAT, () =>
-      Promise.all([getDocs(filmSorgu), getDocs(diziSorgu), getDocs(filmElleSorgu), getDocs(diziElleSorgu), getDocs(dijitalSorgu)]).then((s) => s.map(sar))
-    ).then(
-      ([filmSnap, diziSnap, filmElleSnap, diziElleSnap, dijitalSnap]) => {
+    Promise.all([
+      onbellekli('platformYeniGelenler', 'tum', SAAT, () =>
+        Promise.all([getDocs(filmSorgu), getDocs(diziSorgu), getDocs(filmElleSorgu), getDocs(diziElleSorgu), getDocs(dijitalSorgu)]).then((s) => s.map(sar))
+      ),
+      // v355: TMDB'den otomatik bulunan ABD dijital (VOD) çıkışları — tek belge, 1 okuma/saat
+      dijitalOtomatikGetir().catch(() => []),
+    ]).then(
+      ([[filmSnap, diziSnap, filmElleSnap, diziElleSnap, dijitalSnap], otomatikOgeler]) => {
         ;[filmSnap, diziSnap, filmElleSnap, diziElleSnap, dijitalSnap] = [filmSnap, diziSnap, filmElleSnap, diziElleSnap, dijitalSnap].map(ac)
         const belgeyeCevir = (d) => ({ id: d.id, ...d.data(), siralamaTarihi: d.data().tespitTarihi?.toMillis?.() || 0 })
         // Aynı kayıt hem "son 15" hem "elle eklenen" sorgusundan gelebilir —
@@ -50,8 +55,9 @@ export default function PlatformYeniGelenlerBolumu({ siki = false }) {
         // etiketli) kayıtlar dahil ediliyor — MUBI/HBO gibi bir platforma
         // eklenip buraya çapraz kaydolan filmler zaten platformHavuzu'nda
         // kendi platform adıyla var, burada tekrar sayılmasın diye elendi.
-        // dijitalYeniCikanlar'a otomatik tespit YOK — buradaki her kayıt
-        // zaten elle eklenmiş demektir, elleEklendiMi burada hep true.
+        // dijitalYeniCikanlar koleksiyonuna otomatik yazım YOK — buradaki her
+        // kayıt elle eklenmiştir (elleEklendiMi hep true). Otomatik dijitaller
+        // v355'ten beri ayrı tek belgeden geliyor (onbellek/dijitalOtomatik).
         const dijitalFilmler = dijitalSnap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
           .filter((t) => !t.platformEtiketi || t.platformEtiketi === '💻 Dijital')
@@ -66,7 +72,22 @@ export default function PlatformYeniGelenlerBolumu({ siki = false }) {
             siralamaTarihi: t.tarih?.toMillis?.() || 0,
           }))
 
-        const hepsi = [...dijitalFilmler, ...platformHavuzu.values()]
+        // Otomatik dijitaller: elle eklenmemiş ve gizlenmemiş olanlar, "otomatik tespit" önceliğinde
+        const bilinenIdler = new Set([...dijitalFilmler, ...platformHavuzu.values()].map((g) => `${g.tur}_${g.disId}`))
+        const otomatikDijitaller = otomatikOgeler
+          .filter((o) => !o.gizli && !bilinenIdler.has(`sinema_${o.disId}`))
+          .map((o) => ({
+            id: `oto_${o.disId}`,
+            tur: 'sinema',
+            disId: o.disId,
+            baslik: o.baslik,
+            posterUrl: o.posterUrl,
+            platformAdi: '💻 Dijital',
+            elleEklendiMi: false,
+            siralamaTarihi: new Date(`${o.dijitalTarih}T12:00:00`).getTime() || o.eklenme || 0,
+          }))
+
+        const hepsi = [...dijitalFilmler, ...platformHavuzu.values(), ...otomatikDijitaller]
         // Önce "elle eklendi mi" (öncelik), sonra gerçek tarih (en yeni önde).
         hepsi.sort((a, b) => {
           const oncelikFarki = (b.elleEklendiMi ? 1 : 0) - (a.elleEklendiMi ? 1 : 0)

@@ -36,8 +36,14 @@ export default function TavsiyeBolumu({
   // (Filmler.jsx, Platformlar.jsx vb.) kullanımları etkilemesin diye
   // varsayılan kapalı.
   siki = false,
+  // v355 — "Dijitalde Yeni Çıkanlar"daki otomatik (TMDB) kartlar için yöneticiye
+  // gizle/göster düğmesi: (t, gizle: boolean) => Promise. Diğer kullanımlarda boş.
+  otomatikGizle = null,
 }) {
-  const { kullanici } = useAuth()
+  const { kullanici, profil } = useAuth()
+  const yoneticiMi = profil?.yonetici === true
+  const tarihEtiketi = (iso) =>
+    iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) : ''
   const [formuAcik, setFormuAcik] = useState(false)
   const [arama, setArama] = useState('')
   const [sonuclar, setSonuclar] = useState([])
@@ -253,7 +259,7 @@ export default function TavsiyeBolumu({
       ) : (
         <div className={yatay ? 'flex gap-3 overflow-x-auto pb-2' : 'grid grid-cols-3 gap-4 sm:grid-cols-6'}>
           {tavsiyeler.map((t) => (
-            <div key={t.id} className={yatay ? 'group relative w-24 shrink-0 sm:w-28' : 'group relative'}>
+            <div key={t.id} className={`${yatay ? 'group relative w-24 shrink-0 sm:w-28' : 'group relative'}${t.gizli ? ' opacity-40' : ''}`}>
               {duzenlenenId === t.id ? (
                 <div className="rounded-sm bg-kagit p-2 ring-1 ring-cizgi">
                   <div className="aspect-[2/3] overflow-hidden rounded-sm bg-kagitKoyu">
@@ -294,10 +300,27 @@ export default function TavsiyeBolumu({
                     </div>
                     <p className="mt-1 truncate text-xs text-murekkep">{t.baslik}</p>
                     {t.alt && <p className="truncate text-[11px] text-kraft">{t.alt}</p>}
-                    <p className="truncate text-[11px] text-kraft">{t.ekleyenAdi} tavsiye etti</p>
+                    {t.otomatik ? (
+                      <p className="truncate text-[11px] text-kraft" title="TMDB'den otomatik: ABD'de dijitale (VOD) çıkış tarihi">
+                        ABD dijital · {tarihEtiketi(t.dijitalTarih)}
+                      </p>
+                    ) : (
+                      <p className="truncate text-[11px] text-kraft">{t.ekleyenAdi} tavsiye etti</p>
+                    )}
                     {t.not && <p className="mt-0.5 line-clamp-2 text-[11px] italic text-kraft">"{t.not}"</p>}
                   </Link>
-                  {kullanici?.uid === t.ekleyenId && (
+                  {t.otomatik && yoneticiMi && otomatikGizle && (
+                    <div className="absolute right-1 top-1 flex gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+                      <button
+                        onClick={() => otomatikGizle(t, !t.gizli)}
+                        className="rounded-full bg-kagit/90 px-1.5 py-0.5 text-[10px] text-kraft ring-1 ring-cizgi hover:text-muhur"
+                        title={t.gizli ? 'Yeniden göster' : 'Otomatik listeden gizle'}
+                      >
+                        {t.gizli ? '↺' : '✕'}
+                      </button>
+                    </div>
+                  )}
+                  {!t.otomatik && kullanici?.uid === t.ekleyenId && (
                     <div className="absolute right-1 top-1 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                       {tur === 'kitap' && (
                         <button

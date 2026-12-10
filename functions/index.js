@@ -1645,6 +1645,11 @@ async function sirayla(etiket, gorevler) {
   }
 }
 
+// ==================== 💻 DİJİTALDE YENİ — OTOMATİK (v355) ====================
+// Ayrıntı: dijitalOtomatik.js — TMDB ABD dijital (VOD) çıkışları → onbellek/dijitalOtomatik (tek belge).
+const dijitalOtomatikModulu = require('./dijitalOtomatik.js')({ db, FieldValue, TMDB_API_KEY, onCall, HttpsError })
+exports.dijitalOtomatikYonet = dijitalOtomatikModulu.dijitalOtomatikYonet
+
 // 06:00 — platformlarda yeni eklenenler, yakında gelenlerin geçişi; ayın 1'inde rastgele öneri havuzu
 exports.sabahGorevleri = onSchedule(
   { schedule: '0 6 * * *', timeZone: 'Europe/Istanbul', secrets: [TMDB_API_KEY], timeoutSeconds: 540, memory: '512MiB' },
@@ -1652,6 +1657,8 @@ exports.sabahGorevleri = onSchedule(
     const gorevler = [
       ['platformYeniEklenenler', platformYeniEklenenleriTespitEtGorevi],
       ['yakindaGelenlerGecis', yakindaGelenleriGecisYapGorevi],
+      // Platform tespitinden SONRA: platforma düşen filmler dijital listesinden ayıklanabilsin
+      ['dijitalOtomatik', dijitalOtomatikModulu.dijitalOtomatikCek],
     ]
     const bugunAyinBiri = new Date().toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric' }) === '1'
     if (bugunAyinBiri) gorevler.push(['rastgeleOneriHavuzu', rastgeleOneriHavuzunuGuncelleGorevi])
