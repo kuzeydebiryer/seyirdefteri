@@ -67,6 +67,7 @@ const BirlikteIzle = lazy(() => import('./pages/BirlikteIzle.jsx'))
 const KanonDefteri = lazy(() => import('./pages/KanonDefteri.jsx'))
 const RuhHalineGore = lazy(() => import('./pages/RuhHalineGore.jsx'))
 const RafSeckisi = lazy(() => import('./pages/RafSeckisi.jsx'))
+const NisRaflar = lazy(() => import('./pages/NisRaflar.jsx'))
 const OkumaFreni = lazy(() => import('./pages/OkumaFreni.jsx'))
 const Oscar = lazy(() => import('./pages/Oscar.jsx'))
 const OdulSecimi = lazy(() => import('./pages/OdulSecimi.jsx'))
@@ -194,6 +195,8 @@ export default function App() {
             <Route path="/ruh-haline-gore" element={<OzelRota><RuhHalineGore /></OzelRota>} />
             <Route path="/raf-seckisi" element={<OzelRota><RafSeckisi /></OzelRota>} />
             <Route path="/raf-seckisi/:ay" element={<OzelRota><RafSeckisi /></OzelRota>} />
+            <Route path="/raflar" element={<OzelRota><NisRaflar /></OzelRota>} />
+            <Route path="/raflar/:id" element={<OzelRota><NisRaflar /></OzelRota>} />
             <Route path="/oscar" element={<OscarYonlendirme />} />
             <Route path="/odul-toreni" element={<OzelRota><OdulSecimi /></OzelRota>} />
             <Route path="/odul-toreni/oscar" element={<OzelRota><Oscar /></OzelRota>} />

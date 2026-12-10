@@ -1194,6 +1194,26 @@ service cloud.firestore {
       allow delete: if yoneticiMi() || (request.auth != null && resource.data.secenId == request.auth.uid);
     }
 
+    // 🗂️ Niş Raflar (v356) — Raf Seçkisi'nin sınırsız kardeşi: topluluk üyesi olan herkes
+    // istediği kadar tematik raf kurar (3–10 yapım). Yalnızca sahibi düzenler; sahibi ya da yönetici siler.
+    match /nisRaflar/{rafId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.secenId == request.auth.uid
+        && exists(/databases/$(database)/documents/topluluklar/$(request.resource.data.toplulukId)/uyeler/$(request.auth.uid))
+        && request.resource.data.keys().hasOnly(['secenId', 'secenAdi', 'secenAvatar', 'toplulukId', 'baslik', 'giris', 'filmler', 'olusturma', 'guncelleme'])
+        && request.resource.data.filmler is list && request.resource.data.filmler.size() >= 3 && request.resource.data.filmler.size() <= 10
+        && request.resource.data.baslik is string && request.resource.data.baslik.size() >= 1 && request.resource.data.baslik.size() <= 80
+        && request.resource.data.giris is string && request.resource.data.giris.size() <= 600;
+      allow update: if request.auth != null
+        && resource.data.secenId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['baslik', 'giris', 'filmler', 'guncelleme'])
+        && request.resource.data.filmler is list && request.resource.data.filmler.size() >= 3 && request.resource.data.filmler.size() <= 10
+        && request.resource.data.baslik is string && request.resource.data.baslik.size() >= 1 && request.resource.data.baslik.size() <= 80
+        && request.resource.data.giris is string && request.resource.data.giris.size() <= 600;
+      allow delete: if yoneticiMi() || (request.auth != null && resource.data.secenId == request.auth.uid);
+    }
+
     // 🎞️ İzleme özetleri (v350) — yalnızca Cloud Function'lar yazar; üyeler okur.
     match /izlemeOzetleri/{uid} {
       allow read: if request.auth != null;
