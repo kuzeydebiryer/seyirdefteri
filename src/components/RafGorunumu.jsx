@@ -1,5 +1,9 @@
 import { Link } from 'react-router-dom'
 
+// v358.5: raflarda kitap da olabilir (Niş Raflar)
+const eserTuru = (f) => (f.tur === 'dizi' || f.tur === 'kitap' ? f.tur : 'sinema')
+const eserYolu = (f) => `/${{ sinema: 'film', dizi: 'dizi', kitap: 'kitap' }[eserTuru(f)]}/${f.tmdbId}`
+
 // 📚 Raf görünümü: afişler ahşap bir rafın üzerinde ayakta durur (Criterion "Closet" hissi).
 // kucuk: ana sayfa vitrini / arşiv için sıkı görünüm (notlar gizli).
 export default function RafGorunumu({ filmler, izlenenler, notlar = true, kucuk = false, ekleBileseni }) {
@@ -7,12 +11,12 @@ export default function RafGorunumu({ filmler, izlenenler, notlar = true, kucuk 
     <div>
       <div className={`flex items-end ${kucuk ? 'gap-2' : 'gap-3 sm:gap-4'} overflow-x-auto px-2 pt-2`}>
         {filmler.map((f, i) => {
-          const anahtar = `${f.tur === 'dizi' ? 'dizi' : 'sinema'}_${f.tmdbId}`
+          const anahtar = `${eserTuru(f)}_${f.tmdbId}`
           const izledi = izlenenler?.has(anahtar)
           return (
             <Link
               key={anahtar}
-              to={`/${f.tur === 'dizi' ? 'dizi' : 'film'}/${f.tmdbId}`}
+              to={eserYolu(f)}
               className={`${kucuk ? 'w-16 sm:w-20' : 'w-24 sm:w-28'} relative shrink-0 transition-transform hover:-translate-y-1`}
               title={f.baslik}
             >
@@ -35,9 +39,10 @@ export default function RafGorunumu({ filmler, izlenenler, notlar = true, kucuk 
             <li key={`${f.tur}_${f.tmdbId}`} className="flex gap-3">
               <span className="w-5 shrink-0 font-baslik text-lg leading-none text-gise">{i + 1}</span>
               <div className="min-w-0 flex-1">
-                <Link to={`/${f.tur === 'dizi' ? 'dizi' : 'film'}/${f.tmdbId}`} className="text-sm font-semibold text-murekkep hover:text-deniz">
+                <Link to={eserYolu(f)} className="text-sm font-semibold text-murekkep hover:text-deniz">
                   {f.baslik} {f.yil && <span className="font-normal text-kraft">({f.yil})</span>}
                   {f.tur === 'dizi' && <span className="ml-1 text-[10px] text-kraft">dizi</span>}
+                  {f.tur === 'kitap' && <span className="ml-1 text-[10px] text-kraft">kitap{f.yazar ? ` · ${f.yazar}` : ''}</span>}
                 </Link>
                 {f.not && <p className="mt-0.5 text-sm italic leading-snug text-murekkep/90">“{f.not}”</p>}
                 {ekleBileseni && ekleBileseni(f)}

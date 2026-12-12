@@ -75,7 +75,7 @@ export async function bookintonAdaylari(sayfa = 1) {
 // Bookinton adayını kataloğa (kanonik kimlikle) kaydedip yeni çıkanlara ekler:
 //  1) aynı ISBN katalogda varsa onu kullan, 2) Google'da ISBN ile bulunursa onu,
 //  3) yoksa Bookinton künyesinden yeni katalog kaydı (tr_{isbn}) oluştur.
-export async function bookintondanEkle(b, kullanici) {
+export async function bookintondanKatalogaKaydet(b) {
   let kayit = b.isbn ? await isbnIleMevcutKitabiBul(b.isbn) : null
   if (!kayit && b.isbn) {
     try {
@@ -116,6 +116,11 @@ export async function bookintondanEkle(b, kullanici) {
       kayit = { id, ...veri }
     }
   }
+  return kayit
+}
+
+export async function bookintondanEkle(b, kullanici) {
+  const kayit = await bookintondanKatalogaKaydet(b)
   await tavsiyeEkle({
     tur: 'kitap',
     disId: kayit.id,
@@ -134,7 +139,9 @@ export async function bookintondanEkle(b, kullanici) {
 // Sunucu 12 saat, istemci 6 saat önbellekler.
 const listeCagir = httpsCallable(functions, 'bookintonListeler')
 export function bookintonListesi(tur) {
-  return onbellekli('bookintonListe', tur, 6 * SAAT, async () => (await listeCagir({ tur })).data)
+  // 'coksatan' | 'oneri' | 'oneriDetay_<yazıId>' (v358.5: listedeki kitaplar)
+  const [ad, id] = tur.split('_')
+  return onbellekli('bookintonListe', tur, 6 * SAAT, async () => (await listeCagir(id ? { tur: ad, id: Number(id) } : { tur })).data)
 }
 
 // Başlık + yazarla kitabı sitenin kataloğunda bul/oluştur → katalog kimliği (yoksa null)
@@ -155,3 +162,9 @@ export const CIRPI_ARALIKLARI = [
   { k: '301-400', ad: '301–400', min: 301, max: 400 },
 ]
 export const araliktaMi = (t, aralik) => !aralik?.max || (t.sayfa && t.sayfa >= aralik.min && t.sayfa <= aralik.max)
+
+// Raf düzenleyicisindeki kitap araması (v358.5)
+export async function kitapAra(sorgu) {
+  if (sorgu.trim().length < 2) return []
+  return googleAra(sorgu.trim(), '&maxResults=8&langRestrict=tr')
+}

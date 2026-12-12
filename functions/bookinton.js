@@ -92,48 +92,84 @@ module.exports = ({ db, FieldValue, onCall, HttpsError }) => {
       `${SITE}/wp-json/wp/v2/kitap?kitap_kategori=${terim}&per_page=20&page=${sayfa}&orderby=date&order=desc` +
         `&_embed=wp:featuredmedia&_fields=id,date,link,title,featured_media,_links,_embedded`
     )
-    const snap = await ref.get()
-    const onbellek = snap.exists ? snap.data().kitaplar || {} : {}
-    let yeniOkunan = 0
-
+    const onbellek = await kunyeOnbellegi()
     const sonuc = []
+    let yeniOkunan = 0
     for (const k of liste) {
-      const id = String(k.id)
-      let kayit = onbellek[id]
-      if (!kayit) {
-        let kunye = { yazar: '', cevirmen: '', yayinevi: '', isbn: '', sayfa: null, baski: '' }
-        try {
-          kunye = kunyeAyikla(await getir(k.link, false))
-          yeniOkunan++
-          await bekle(400) // siteye nazik ol
-        } catch (e) {
-          console.error('bookinton künye:', k.link, e.message)
-        }
-        const medya = k._embedded?.['wp:featuredmedia']?.[0]
-        kayit = {
-          bookintonId: k.id,
-          baslik: varlikCoz(k.title?.rendered || '').slice(0, 200),
-          link: k.link,
-          tarih: (k.date || '').slice(0, 10),
-          kapak: medya?.media_details?.sizes?.medium_large?.source_url || medya?.source_url || '',
-          ...kunye,
-          okunma: Date.now(),
-        }
-        onbellek[id] = kayit
-      }
+      const { kayit, yeni } = await kayitHazirla(k, onbellek)
+      if (yeni) yeniOkunan++
       sonuc.push(kayit)
     }
-
-    if (yeniOkunan) {
-      // En yeni SAKLA kaydı tut
-      const tutulan = Object.fromEntries(
-        Object.entries(onbellek)
-          .sort((a, b) => (b[1].tarih || '').localeCompare(a[1].tarih || ''))
-          .slice(0, SAKLA)
-      )
-      await ref.set({ kitaplar: tutulan, guncelleme: FieldValue.serverTimestamp() })
-    }
+    if (yeniOkunan) await kunyeOnbelleginiYaz(onbellek)
     return { kitaplar: sonuc, yeniOkunan }
+  }
+
+  // ---- Künye önbelleği (onbellek/bookinton): her kitap sayfası bir kez okunur ----
+  async function kunyeOnbellegi() {
+    const snap = await ref.get()
+    return snap.exists ? snap.data().kitaplar || {} : {}
+  }
+  async function kunyeOnbelleginiYaz(onbellek) {
+    // En yeni SAKLA kaydı tut
+    const tutulan = Object.fromEntries(
+      Object.entries(onbellek)
+        .sort((a, b) => (b[1].tarih || '').localeCompare(a[1].tarih || ''))
+        .slice(0, SAKLA)
+    )
+    await ref.set({ kitaplar: tutulan, guncelleme: FieldValue.serverTimestamp() })
+  }
+  // k: REST API'den gelen kitap nesnesi (id, date, link, title, _embedded)
+  async function kayitHazirla(k, onbellek) {
+    const id = String(k.id)
+    if (onbellek[id]) return { kayit: onbellek[id], yeni: false }
+    let kunye = { yazar: '', cevirmen: '', yayinevi: '', isbn: '', sayfa: null, baski: '' }
+    try {
+      kunye = kunyeAyikla(await getir(k.link, false))
+      await bekle(400) // siteye nazik ol
+    } catch (e) {
+      console.error('bookinton künye:', k.link, e.message)
+    }
+    const medya = k._embedded?.['wp:featuredmedia']?.[0]
+    const kayit = {
+      bookintonId: k.id,
+      baslik: varlikCoz(k.title?.rendered || '').slice(0, 200),
+      link: k.link,
+      tarih: (k.date || '').slice(0, 10),
+      kapak: medya?.media_details?.sizes?.medium_large?.source_url || medya?.source_url || '',
+      ...kunye,
+      okunma: Date.now(),
+    }
+    onbellek[id] = kayit
+    return { kayit, yeni: true }
+  }
+
+  // ---- Öneri listesi yazısındaki kitaplar (v358.5, "Rafa aktar" için) ----
+  // Yazının metni alınmaz; yalnızca içindeki /kitaplar/… bağlantıları sırasıyla
+  // çıkarılır, her kitap API'den (slug ile) bulunur, künyesi önbellekten/sayfadan gelir.
+  async function oneriListesiKitaplari(yaziId) {
+    return onbellekliListe(`bookintonOneri_${yaziId}`, async () => {
+      const y = await getir(`${SITE}/wp-json/wp/v2/posts/${yaziId}?_fields=id,title,link,content`)
+      const sluglar = []
+      for (const m of (y.content?.rendered || '').matchAll(/href="https?:\/\/bookinton\.com\/kitaplar\/(?:[^"/]+\/)*([^"/]+)\/?"/gi)) {
+        if (!sluglar.includes(m[1])) sluglar.push(m[1])
+      }
+      const onbellek = await kunyeOnbellegi()
+      const kitaplar = []
+      let yeniOkunan = 0
+      for (const slug of sluglar.slice(0, 10)) {
+        try {
+          const [k] = await getir(`${SITE}/wp-json/wp/v2/kitap?slug=${encodeURIComponent(slug)}&_embed=wp:featuredmedia&_fields=id,date,link,title,_links,_embedded`)
+          if (!k) continue
+          const { kayit, yeni } = await kayitHazirla(k, onbellek)
+          if (yeni) yeniOkunan++
+          kitaplar.push(kayit)
+        } catch (e) {
+          console.error('bookinton öneri kitabı:', slug, e.message)
+        }
+      }
+      if (yeniOkunan) await kunyeOnbelleginiYaz(onbellek)
+      return { baslik: varlikCoz(y.title?.rendered || '').slice(0, 200), link: y.link, kitaplar, toplamBaglanti: sluglar.length }
+    })
   }
 
   // ---------- Çok Satanlar (haftalık ilk 10) & Kitap Öneri Listeleri (v358.4) ----------
@@ -228,6 +264,7 @@ module.exports = ({ db, FieldValue, onCall, HttpsError }) => {
     try {
       if (request.data?.tur === 'coksatan') return await cokSatanlar()
       if (request.data?.tur === 'oneri') return await oneriListeleri()
+      if (request.data?.tur === 'oneriDetay' && Number(request.data?.id) > 0) return await oneriListesiKitaplari(Number(request.data.id))
     } catch (e) {
       throw new HttpsError('unavailable', e.message)
     }

@@ -10,7 +10,7 @@ import { gorunenAdGetir } from '../utils/gorunenAd.js'
 import SinemaIkon from '../components/SinemaIkon.jsx'
 
 // 🗂️ Niş Raflar (v356): /raflar = tüm raflar, /raflar/:id = tek raf (notlarıyla).
-// Aylık Raf Seçkisi'nden farkı: sınır yok, 3–10 yapım, istenen zaman.
+// Aylık Raf Seçkisi'nden farkı: sınır yok, 3–10 eser (v358.5'ten beri kitap da), istenen zaman.
 export default function NisRaflar() {
   const { id } = useParams()
   const git = useNavigate()
@@ -30,8 +30,8 @@ export default function NisRaflar() {
   useEffect(() => {
     if (!kullanici) return
     uyeOldugumKulupler(kullanici.uid).then(setKuluplerim).catch(() => setKuluplerim([]))
-    Promise.all([izlediklerimiGetir(kullanici.uid, 'sinema'), izlediklerimiGetir(kullanici.uid, 'dizi')]).then(([a, b]) =>
-      setIzlenenler(new Set([...a.map((x) => `sinema_${x}`), ...b.map((x) => `dizi_${x}`)]))
+    Promise.all([izlediklerimiGetir(kullanici.uid, 'sinema'), izlediklerimiGetir(kullanici.uid, 'dizi'), izlediklerimiGetir(kullanici.uid, 'kitap')]).then(([a, b, c]) =>
+      setIzlenenler(new Set([...a.map((x) => `sinema_${x}`), ...b.map((x) => `dizi_${x}`), ...c.map((x) => `kitap_${x}`)]))
     )
   }, [kullanici])
 
@@ -46,12 +46,24 @@ export default function NisRaflar() {
         type="button"
         disabled={eklenenler[k]}
         onClick={async () => {
-          await izlenecekEkle(kullanici, { tur: f.tur, disId: Number(f.tmdbId), baslik: f.baslik, alt: f.yil, posterUrl: f.posterUrl })
+          await izlenecekEkle(kullanici, {
+            tur: f.tur,
+            disId: f.tur === 'kitap' ? String(f.tmdbId) : Number(f.tmdbId),
+            baslik: f.baslik,
+            alt: f.tur === 'kitap' ? f.yazar || '' : f.yil,
+            posterUrl: f.posterUrl,
+          })
           setEklenenler((e) => ({ ...e, [k]: true }))
         }}
         className="mt-1 block text-[11px] text-deniz hover:underline disabled:text-kraft disabled:no-underline"
       >
-        {eklenenler[k] ? '✓ İzleyeceklerine eklendi' : '＋ İzleyeceklerime ekle'}
+        {f.tur === 'kitap'
+          ? eklenenler[k]
+            ? '✓ Okuyacaklarına eklendi'
+            : '＋ Okuyacaklarıma ekle'
+          : eklenenler[k]
+            ? '✓ İzleyeceklerine eklendi'
+            : '＋ İzleyeceklerime ekle'}
       </button>
     )
   }
@@ -78,8 +90,9 @@ export default function NisRaflar() {
       enAz={NIS_EN_AZ}
       enCok={NIS_EN_COK}
       baslikZorunlu
-      aciklama={`Bir tema seç, ${NIS_EN_AZ}–${NIS_EN_COK} yapım ekle; istersen her birine kısa bir not yaz.`}
-      baslikIpucu="Rafın teması (ör. “Trenlerde geçen filmler”, “80'ler Japon animesi”)"
+      kitapDestegi
+      aciklama={`Bir tema seç, ${NIS_EN_AZ}–${NIS_EN_COK} eser ekle (film, dizi ya da kitap); istersen her birine kısa bir not yaz.`}
+      baslikIpucu="Rafın teması (ör. “Trenlerde geçen filmler”, “İstanbul'u anlatan romanlar”)"
     />
   )
 
@@ -132,7 +145,7 @@ export default function NisRaflar() {
                         {raf.secenId === kullanici.uid ? 'Sen' : raf.secenAdi}
                       </Link>
                       {' · '}
-                      {raf.filmler?.length} yapım
+                      {raf.filmler?.length} eser
                     </p>
                   </div>
                   {sahipButonlari(raf)}
@@ -193,7 +206,7 @@ export default function NisRaflar() {
               <Link to={`/raflar/${r.id}`} className="mb-2 block font-baslik text-base text-murekkep hover:text-deniz">
                 <span className="line-clamp-1">{r.baslik}</span>
                 <span className="text-xs text-kraft">
-                  {r.secenId === kullanici.uid ? 'Sen' : r.secenAdi} · {r.filmler?.length} yapım
+                  {r.secenId === kullanici.uid ? 'Sen' : r.secenAdi} · {r.filmler?.length} eser
                 </span>
               </Link>
               <RafGorunumu filmler={r.filmler || []} izlenenler={izlenenler} notlar={false} kucuk />

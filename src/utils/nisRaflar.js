@@ -6,6 +6,8 @@ import { onbellekli, onbellegiTemizle, SAAT } from './sureliOnbellek.js'
 // istediği zaman, istediği kadar tematik raf kurar (3–10 yapım + notlar).
 //   nisRaflar/{otoId} → { secenId, secenAdi, secenAvatar, toplulukId, baslik, giris,
 //                         filmler:[{tmdbId, tur, baslik, yil, posterUrl, not}], olusturma, guncelleme }
+// v358.5: raflar kitap da alır → tur: 'sinema' | 'dizi' | 'kitap'. Kitaplarda tmdbId alanı
+// sitenin kitap kataloğundaki kimliği (metin) taşır; film/dizide TMDB kimliği (sayı).
 // Okuma: tüm raflar 1 saat önbellek (en fazla ~100 üyelik topluluk → birkaç yüz belge).
 export const NIS_EN_AZ = 3
 export const NIS_EN_COK = 10
@@ -21,12 +23,13 @@ export function tumNisRaflariGetir() {
 
 const filmleriTemizle = (filmler) =>
   filmler.slice(0, NIS_EN_COK).map((f) => ({
-    tmdbId: Number(f.tmdbId),
-    tur: f.tur === 'dizi' ? 'dizi' : 'sinema',
+    tmdbId: f.tur === 'kitap' ? String(f.tmdbId).slice(0, 80) : Number(f.tmdbId),
+    tur: f.tur === 'dizi' || f.tur === 'kitap' ? f.tur : 'sinema',
     baslik: String(f.baslik || '').slice(0, 200),
     yil: String(f.yil || '').slice(0, 4),
     posterUrl: String(f.posterUrl || '').slice(0, 300),
     not: String(f.not || '').slice(0, 220),
+    ...(f.tur === 'kitap' && f.yazar ? { yazar: String(f.yazar).slice(0, 120) } : {}),
   }))
 
 export async function nisRafOlustur(ben, toplulukId, { baslik, giris, filmler }) {
