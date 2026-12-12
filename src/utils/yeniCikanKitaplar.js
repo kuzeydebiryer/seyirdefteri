@@ -143,7 +143,13 @@ const listeCagir = httpsCallable(functions, 'bookintonListeler')
 export function bookintonListesi(tur) {
   // 'coksatan' | 'oneri' | 'oneriDetay_<yazıId>' (v358.5: listedeki kitaplar)
   const [ad, id] = tur.split('_')
-  return onbellekli('bookintonListe2', tur, 6 * SAAT, async () => (await listeCagir(id ? { tur: ad, id: Number(id) } : { tur })).data)
+  // v358.7: anahtar yenilendi (eski fonksiyonun hatalı sonuçları tarayıcıda 6 saat kalmasın);
+  // boş sonuç önbelleğe alınmaz → sunucu düzelince hemen yeniden denenir.
+  return onbellekli('bookintonListe3', tur, 6 * SAAT, async () => {
+    const veri = (await listeCagir(id ? { tur: ad, id: Number(id) } : { tur })).data
+    if (!(veri?.kitaplar?.length || veri?.listeler?.length)) throw new Error('Bookinton listesi boş döndü')
+    return veri
+  })
 }
 
 // v358.6: Doğru kitabı bul → katalog kaydı. Önceki sürüm Google'daki ilk sonucu
