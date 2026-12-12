@@ -12,13 +12,15 @@ const SEVIYE_RENK = ['bg-deniz', 'bg-gise', 'bg-muhur']
 export default function OkumaFreni() {
   const { profil } = useAuth()
   const [d, setD] = useState(null)
-  const [esik, setEsik] = useState({ sari: 60000, kirmizi: 150000 })
+  // v358.13: eşik kutuları metin olarak tutulur (sayı alanı boşalınca 0'a dönüp "040000" yapıyordu)
+  const [esik, setEsik] = useState({ sari: '60000', kirmizi: '150000' })
   const [durum, setDurum] = useState('')
+  const [esikDurum, setEsikDurum] = useState('')
 
   useEffect(() => {
     frenDurumunuGetir({ taze: true }).then((x) => {
       setD(x)
-      setEsik(x.esikler || esik)
+      if (x.esikler) setEsik({ sari: String(x.esikler.sari), kirmizi: String(x.esikler.kirmizi) })
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -35,9 +37,24 @@ export default function OkumaFreni() {
       setDurum(`Hata: ${e.message}`)
     }
   }
-  const otomatikSeviye = d.okuma > esik.kirmizi ? 2 : d.okuma > esik.sari ? 1 : 0
+  const esikSayi = { sari: Number(esik.sari) || 0, kirmizi: Number(esik.kirmizi) || 0 }
+  const otomatikSeviye = d.okuma > esikSayi.kirmizi ? 2 : d.okuma > esikSayi.sari ? 1 : 0
   const gunler = Object.entries(d.gecmis || {}).sort(([a], [b]) => a.localeCompare(b))
-  const enCok = Math.max(esik.kirmizi, ...gunler.map(([, v]) => v), 1)
+  const enCok = Math.max(esikSayi.kirmizi, ...gunler.map(([, v]) => v), 1)
+
+  async function esikleriKaydet() {
+    const { sari, kirmizi } = esikSayi
+    if (sari < 10000 || kirmizi < 10000) return setEsikDurum('Eşikler en az 10.000 olmalı.')
+    setEsikDurum('Kaydediliyor…')
+    try {
+      const yeni = await freniAyarla({ esikler: { sari: Math.min(sari, kirmizi), kirmizi: Math.max(sari, kirmizi) } })
+      setD(yeni)
+      if (yeni.esikler) setEsik({ sari: String(yeni.esikler.sari), kirmizi: String(yeni.esikler.kirmizi) })
+      setEsikDurum('✓ Kaydedildi')
+    } catch (e) {
+      setEsikDurum(`Hata: ${e.message}`)
+    }
+  }
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -90,22 +107,25 @@ export default function OkumaFreni() {
             <label key={k} className="text-kraft">
               {ad}
               <input
-                type="number"
-                min={10000}
-                step={10000}
+                type="text"
+                inputMode="numeric"
                 value={esik[k]}
-                onChange={(e) => setEsik((x) => ({ ...x, [k]: Number(e.target.value) }))}
+                onChange={(e) => {
+                  setEsikDurum('')
+                  setEsik((x) => ({ ...x, [k]: e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '') }))
+                }}
                 className="ml-1 w-28 rounded-sm bg-kagit px-2 py-1 text-murekkep ring-1 ring-cizgi"
               />
             </label>
           ))}
           <button
             type="button"
-            onClick={() => ayarla({ esikler: { sari: Math.min(esik.sari, esik.kirmizi), kirmizi: Math.max(esik.sari, esik.kirmizi) } }, 'Eşikler kaydedildi.')}
+            onClick={esikleriKaydet}
             className="rounded-sm bg-gise px-3 py-1 text-kagit"
           >
             Kaydet
           </button>
+          {esikDurum && <span className={esikDurum.startsWith('Hata') ? 'text-muhur' : 'text-deniz'}>{esikDurum}</span>}
         </div>
         <p className="mt-1 text-[11px] text-kraft">
           Fikir: 50.000'in üstü ücretli. Sarı ~60.000 erken uyarı, kırmızı ~150.000 (≈ günlük 3 ₺) acil durum.
@@ -120,7 +140,7 @@ export default function OkumaFreni() {
               <li key={g} className="flex items-center gap-2 text-[11px]">
                 <span className="w-20 shrink-0 text-kraft">{g.slice(5)}</span>
                 <div className="relative h-2 flex-1 rounded-full bg-cizgi/50">
-                  <div className={`h-full rounded-full ${v > esik.kirmizi ? 'bg-muhur' : v > esik.sari ? 'bg-gise' : 'bg-deniz'}`} style={{ width: `${(v / enCok) * 100}%` }} />
+                  <div className={`h-full rounded-full ${v > esikSayi.kirmizi ? 'bg-muhur' : v > esikSayi.sari ? 'bg-gise' : 'bg-deniz'}`} style={{ width: `${(v / enCok) * 100}%` }} />
                   <span className="absolute inset-y-0 w-px bg-murekkep/40" style={{ left: `${(50000 / enCok) * 100}%` }} title="Ücretsiz sınır" />
                 </div>
                 <span className="w-16 shrink-0 text-right text-murekkep">{v.toLocaleString('tr-TR')}</span>
