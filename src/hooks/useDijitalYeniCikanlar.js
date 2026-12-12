@@ -3,7 +3,8 @@ import { useTavsiyeler } from './useTavsiyeler.js'
 import { dijitalOtomatikGetir, otomatikTavsiyeye } from '../utils/dijitalOtomatik.js'
 
 // v355 — Elle eklenenler (dijitalYeniCikanlar) + otomatik bulunanlar (onbellek/dijitalOtomatik).
-// Sıra: önce TÜM elle eklenenler, sonra otomatikler (ABD dijital çıkış tarihine göre, en yeni önde).
+// Sıra (v358.10): elle/otomatik ayrımı YOK — hepsi tarihe göre (en yeni önde). Elle eklenende
+// ekleme tarihi, otomatikte ABD dijital çıkış tarihi kullanılır.
 // Aynı film iki yerde varsa elle eklenen kazanır. Gizlenen otomatikler yalnızca
 // yöneticiye (soluk hâlde, geri almak için) gösterilir.
 export function useDijitalYeniCikanlar({ yonetici = false } = {}) {
@@ -22,13 +23,11 @@ export function useDijitalYeniCikanlar({ yonetici = false } = {}) {
   }, [yenile])
 
   const elleIdler = new Set(elle.map((t) => Number(t.disId)))
-  const otomatikGorunen = otomatik
-    .filter((t) => !elleIdler.has(Number(t.disId)))
-    .filter((t) => yonetici || !t.gizli)
-    .sort((a, b) => b.tarih.toMillis() - a.tarih.toMillis())
+  const otomatikGorunen = otomatik.filter((t) => !elleIdler.has(Number(t.disId))).filter((t) => yonetici || !t.gizli)
+  const ms = (t) => t.tarih?.toMillis?.() || 0
 
   return {
-    tavsiyeler: [...elle, ...otomatikGorunen],
+    tavsiyeler: [...elle, ...otomatikGorunen].sort((a, b) => ms(b) - ms(a)),
     yukleniyor,
     yenidenYukle: () => {
       elleYenile()

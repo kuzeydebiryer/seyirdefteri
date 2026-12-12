@@ -154,7 +154,9 @@ export default function Anasayfa() {
         yeniCikanModu
       />
 
-      {!agirKapali && <PlatformYeniGelenlerBolumu siki />}
+      {/* v358.10: iki ayrı şerit — önce dijitale yeni çıkanlar, sonra platformlarda yeni */}
+      {!agirKapali && <PlatformYeniGelenlerBolumu bolum="dijital" siki />}
+      {!agirKapali && <PlatformYeniGelenlerBolumu bolum="platform" siki />}
 
       {/* v358: Film Tavsiyeleri, Günün Rafı'nın hemen altında (ruh hâli bağlantısından önce) */}
       <AnasayfaRafSeckisi
