@@ -212,9 +212,9 @@ export default function NisRaflar() {
       ) : gorunen.length === 0 ? (
         <p className="mt-4 text-sm text-kraft">Henüz raf yok.{uyeyim && ' İlk niş rafı sen kur!'}</p>
       ) : (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {gorunen.map((r) => (
-            <div key={r.id} className="rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
+            <div key={r.id} className="min-w-0 rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
               <Link to={`/raflar/${r.id}`} className="mb-2 block font-baslik text-base text-murekkep hover:text-deniz">
                 <span className="line-clamp-1">{r.baslik}</span>
                 <span className="text-xs text-kraft">

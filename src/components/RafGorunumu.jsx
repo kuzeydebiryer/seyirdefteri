@@ -7,9 +7,13 @@ const eserYolu = (f) => `/${{ sinema: 'film', dizi: 'dizi', kitap: 'kitap' }[ese
 // 📚 Raf görünümü: afişler ahşap bir rafın üzerinde ayakta durur (Criterion "Closet" hissi).
 // kucuk: ana sayfa vitrini / arşiv için sıkı görünüm (notlar gizli).
 export default function RafGorunumu({ filmler, izlenenler, notlar = true, kucuk = false, ekleBileseni }) {
+  // v358.14: kitaplar + raf tahtası BİRLİKTE yatay kayar; dış kutu sayfayı asla genişletmez
+  // (min-w-0 — 10 eserli raflar telefonda sayfa düzenini bozuyordu).
   return (
-    <div>
-      <div className={`flex items-end ${kucuk ? 'gap-2' : 'gap-3 sm:gap-4'} overflow-x-auto px-2 pt-2`}>
+    <div className="min-w-0 max-w-full">
+      <div className="overflow-x-auto overscroll-x-contain">
+      <div className="inline-flex min-w-full flex-col">
+      <div className={`flex items-end ${kucuk ? 'gap-2' : 'gap-3 sm:gap-4'} px-2 pt-2`}>
         {filmler.map((f, i) => {
           const anahtar = `${eserTuru(f)}_${f.tmdbId}`
           const izledi = izlenenler?.has(anahtar)
@@ -28,11 +32,13 @@ export default function RafGorunumu({ filmler, izlenenler, notlar = true, kucuk 
           )
         })}
       </div>
-      {/* raf tahtası */}
+      {/* raf tahtası (kitaplarla birlikte kayar) */}
       <div
-        className="relative h-3 rounded-[2px]"
+        className="relative h-3 w-full rounded-[2px]"
         style={{ background: 'linear-gradient(180deg, #9a6b3f 0%, #7a5230 55%, #5c3b20 100%)', boxShadow: '0 6px 10px -6px rgba(0,0,0,.6)' }}
       />
+      </div>
+      </div>
       {notlar && (
         <ol className="mt-4 space-y-3">
           {filmler.map((f, i) => (

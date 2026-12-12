@@ -171,11 +171,11 @@ export default function RafSeckisi() {
                 <Link to={`/raf-seckisi/${a}`} className="text-[11px] uppercase tracking-widest text-gise hover:underline">
                   {ayAdi(a)} →
                 </Link>
-                <div className="mt-2 grid gap-4 sm:grid-cols-2">
+                <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {seckiler
                     .filter((s) => s.ay === a && s.filmler?.length)
                     .map((s) => (
-                      <div key={s.id} className="rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
+                      <div key={s.id} className="min-w-0 rounded-sm bg-kagitKoyu p-3 ring-1 ring-cizgi">
                         <Link to={`/raf-seckisi/${a}`} className="mb-2 block truncate font-baslik text-base text-murekkep hover:text-deniz">
                           {s.baslik || 'Raf seçkisi'} <span className="text-xs text-kraft">· {s.secenAdi}</span>
                         </Link>
