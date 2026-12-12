@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /profil/
-Disallow: /giris
-Disallow: /kayit
-Disallow: /uyelik-basvuru
