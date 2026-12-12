@@ -23,6 +23,8 @@ import AlintiOyunuKarti from '../components/AlintiOyunuKarti.jsx'
 import KitapIstekTanitimKarti from '../components/KitapIstekTanitimKarti.jsx'
 import { storytelKitaplariGetir, storytelPopulerleriGetir } from '../utils/storytelKitaplari.js'
 import YatayKaydirma from '../components/YatayKaydirma.jsx'
+import BookintonCokSatanlar from '../components/BookintonCokSatanlar.jsx'
+import BookintonOneriListeleri from '../components/BookintonOneriListeleri.jsx'
 import StorytelIkon from '../components/ikonlar/StorytelIkon.jsx'
 
 function SuankiKitapWidget() {
@@ -236,6 +238,25 @@ export default function KitaplarKesfet() {
         tumunuGorLink="/yeni-cikan-kitaplar"
         yeniCikanModu
       />
+
+      {/* v358.4: ⏱️ Bir Çırpıda — yeni çıkanlardan 200 sayfaya kadar olanlar */}
+      {yeniCikanlar.some((t) => t.sayfa && t.sayfa <= 200) && (
+        <TavsiyeBolumu
+          tur="kitap"
+          koleksiyon="yeniCikanKitaplar"
+          tavsiyeler={yeniCikanlar.filter((t) => t.sayfa && t.sayfa <= 200).sort((a, b) => a.sayfa - b.sayfa)}
+          yenidenYukle={yeniCikanlariYenile}
+          yatay
+          sade
+          baslik="⏱️ Bir Çırpıda Biten Kitaplar"
+          tumunuGorLink="/yeni-cikan-kitaplar?sayfa=0-200"
+          yeniCikanModu
+        />
+      )}
+
+      {/* v358.4: Bookinton'dan — haftalık çok satanlar ve tematik öneri listeleri */}
+      <BookintonCokSatanlar />
+      <BookintonOneriListeleri />
 
       <HaberBolumu kategori="kitap" haberler={haberler} yenidenYukle={haberleriYenile} hepsiYuklendiMi={haberlerHepsiYuklendiMi} dahaFazlaYukleniyor={haberlerDahaFazlaYukleniyor} dahaFazlaYukle={haberleriDahaFazlaYukle} />
 

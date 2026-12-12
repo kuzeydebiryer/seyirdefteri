@@ -2,7 +2,7 @@ import { addDoc, collection, deleteDoc, doc, getDocs, query, serverTimestamp, up
 import { db } from '../firebase.js'
 import { onbellegiTemizle } from './sureliOnbellek.js'
 
-export async function tavsiyeEkle({ tur, disId, baslik, alt, posterUrl, not: notMetni, kullanici, koleksiyon = 'tavsiyeler', platformEtiketi }) {
+export async function tavsiyeEkle({ tur, disId, baslik, alt, posterUrl, not: notMetni, kullanici, koleksiyon = 'tavsiyeler', platformEtiketi, sayfa }) {
   onbellegiTemizle(`tavsiye_${koleksiyon}`)
   await addDoc(collection(db, koleksiyon), {
     tur, // 'sinema' | 'dizi' | 'kitap'
@@ -12,6 +12,8 @@ export async function tavsiyeEkle({ tur, disId, baslik, alt, posterUrl, not: not
     posterUrl: posterUrl || '',
     not: notMetni || '',
     platformEtiketi: platformEtiketi || '',
+    // v358.4: kitaplarda sayfa sayısı ("Bir Çırpıda" süzgeci için); yoksa alan yazılmaz
+    ...(sayfa ? { sayfa: Number(sayfa) } : {}),
     ekleyenId: kullanici.uid,
     ekleyenAdi: kullanici.displayName || 'İsimsiz',
     tarih: serverTimestamp(),

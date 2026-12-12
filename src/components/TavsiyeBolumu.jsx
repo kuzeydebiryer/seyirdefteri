@@ -83,6 +83,7 @@ export default function TavsiyeBolumu({
         baslik: v.title || '',
         alt: (v.authors || []).join(', '),
         posterUrl: (v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail || '').replace('http://', 'https://'),
+        sayfa: v.pageCount || null,
       })
     } else {
       setSecili({
@@ -303,6 +304,7 @@ export default function TavsiyeBolumu({
                     </div>
                     <p className="mt-1 truncate text-xs text-murekkep">{t.baslik}</p>
                     {t.alt && <p className="truncate text-[11px] text-kraft">{t.alt}</p>}
+                    {yeniCikanModu && t.sayfa && <p className="text-[10px] text-kraft">{t.sayfa} sayfa</p>}
                     {t.otomatik ? (
                       <p className="truncate text-[11px] text-kraft" title="TMDB'den otomatik: ABD'de dijitale (VOD) çıkış tarihi">
                         ABD dijital · {tarihEtiketi(t.dijitalTarih)}

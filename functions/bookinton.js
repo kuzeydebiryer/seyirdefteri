@@ -136,6 +136,104 @@ module.exports = ({ db, FieldValue, onCall, HttpsError }) => {
     return { kitaplar: sonuc, yeniOkunan }
   }
 
+  // ---------- Çok Satanlar (haftalık ilk 10) & Kitap Öneri Listeleri (v358.4) ----------
+  // İkisi de 12 saatlik sunucu önbelleğiyle: istemci çağırsa bile Bookinton'a en fazla
+  // günde iki kez gidilir. Çok satanlarda yalnızca "Bu Hafta" ilk 10 alınır (sıralamanın
+  // tamamı değil), öneri listelerinde yalnızca başlık/görsel/bağlantı (yazı metni değil).
+  const LISTE_TTL = 12 * 3600 * 1000
+  const ONERI_KATEGORI = 746 // kitap-oneri-listeleri (slug ile çözülemezse)
+
+  async function onbellekliListe(belgeAdi, uret) {
+    const r = db.collection('onbellek').doc(belgeAdi)
+    const s = await r.get()
+    if (s.exists && Date.now() - (s.data().zaman || 0) < LISTE_TTL) return s.data()
+    const veri = { ...(await uret()), zaman: Date.now() }
+    await r.set(veri)
+    return veri
+  }
+
+  function cokSatanAyikla(html) {
+    const govde = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '')
+    // "Bu Hafta" bölümü: "Tüm Zamanlar"a kadar
+    const bas = govde.search(/Bu Hafta/i)
+    const son = govde.search(/Tüm Zamanlar|Genel Sıralama/i)
+    const bolum = bas >= 0 ? govde.slice(bas, son > bas ? son : undefined) : govde
+    // Bağlantılar ve kapaklar: başlık → link / kapak eşlemesi
+    const linkler = {}
+    for (const m of bolum.matchAll(/<a[^>]+href="(https?:\/\/bookinton\.com\/kitaplar\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
+      const metin = varlikCoz(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
+      if (metin) linkler[metin.toLocaleLowerCase('tr-TR')] = m[1]
+      const alt = m[2].match(/alt="([^"]+)"/)
+      if (alt) linkler[varlikCoz(alt[1]).toLocaleLowerCase('tr-TR')] = m[1]
+    }
+    const kapaklar = {}
+    for (const m of bolum.matchAll(/<img[^>]+>/gi)) {
+      const alt = m[0].match(/alt="([^"]+)"/)?.[1]
+      const src = m[0].match(/(?:data-src|src)="([^"]+)"/)?.[1]
+      if (alt && src && !src.startsWith('data:')) kapaklar[varlikCoz(alt).toLocaleLowerCase('tr-TR')] = src
+    }
+    const s = satirlar(bolum)
+    const sonuc = []
+    for (let i = 0; i < s.length && sonuc.length < 10; i++) {
+      // Biçim A: "3" / "Başlık" / "Yazar"   Biçim B: "3. Başlık" / "Yazar"
+      let sira, baslik, yazar
+      const a = s[i].match(/^#?(\d{1,2})\.?$/)
+      const b = s[i].match(/^#?(\d{1,2})[.)-]\s+(.{2,})$/)
+      if (a && s[i + 1] && s[i + 2]) [sira, baslik, yazar] = [Number(a[1]), s[i + 1], s[i + 2]]
+      else if (b && s[i + 1]) [sira, baslik, yazar] = [Number(b[1]), b[2], s[i + 1]]
+      if (!sira || sira !== sonuc.length + 1 || baslik.length > 150 || /^\d+$/.test(baslik)) continue
+      const k = baslik.toLocaleLowerCase('tr-TR')
+      sonuc.push({ sira, baslik, yazar: yazar.length <= 80 ? yazar : '', link: linkler[k] || '', kapak: kapaklar[k] || '' })
+    }
+    const hafta = varlikCoz(bolum.replace(/<[^>]+>/g, ' ')).match(/\b(\d{1,2}\s+(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)\s+\d{4})\b/)?.[1] || ''
+    return { kitaplar: sonuc, hafta }
+  }
+
+  async function cokSatanlar() {
+    return onbellekliListe('bookintonCokSatan', async () => {
+      const { kitaplar, hafta } = cokSatanAyikla(await getir(`${SITE}/cok-satanlar/`, false))
+      if (kitaplar.length < 3) throw new Error('Çok satanlar listesi ayrıştırılamadı (sayfa yapısı değişmiş olabilir)')
+      return { kitaplar, hafta }
+    })
+  }
+
+  async function oneriListeleri() {
+    return onbellekliListe('bookintonOneriListeleri', async () => {
+      let kategori = ONERI_KATEGORI
+      try {
+        kategori = (await getir(`${SITE}/wp-json/wp/v2/categories?slug=kitap-oneri-listeleri&_fields=id`))?.[0]?.id || ONERI_KATEGORI
+      } catch {
+        // varsayılan kimlikle devam
+      }
+      const yazilar = await getir(
+        `${SITE}/wp-json/wp/v2/posts?categories=${kategori}&per_page=12&orderby=date&order=desc&_embed=wp:featuredmedia&_fields=id,date,link,title,_links,_embedded`
+      )
+      return {
+        listeler: yazilar.map((y) => {
+          const medya = y._embedded?.['wp:featuredmedia']?.[0]
+          return {
+            id: y.id,
+            baslik: varlikCoz(y.title?.rendered || '').slice(0, 200),
+            link: y.link,
+            tarih: (y.date || '').slice(0, 10),
+            gorsel: medya?.media_details?.sizes?.medium_large?.source_url || medya?.media_details?.sizes?.medium?.source_url || medya?.source_url || '',
+          }
+        }),
+      }
+    })
+  }
+
+  const bookintonListeler = onCall({ timeoutSeconds: 60, memory: '256MiB' }, async (request) => {
+    if (!request.auth?.uid) throw new HttpsError('unauthenticated', 'Giriş gerekli')
+    try {
+      if (request.data?.tur === 'coksatan') return await cokSatanlar()
+      if (request.data?.tur === 'oneri') return await oneriListeleri()
+    } catch (e) {
+      throw new HttpsError('unavailable', e.message)
+    }
+    throw new HttpsError('invalid-argument', 'Bilinmeyen liste')
+  })
+
   // Topluluk üyeleri (giriş yapmış herkes) çağırabilir
   const bookintonYeniCikanlar = onCall({ timeoutSeconds: 120, memory: '256MiB' }, async (request) => {
     if (!request.auth?.uid) throw new HttpsError('unauthenticated', 'Giriş gerekli')
@@ -147,5 +245,5 @@ module.exports = ({ db, FieldValue, onCall, HttpsError }) => {
     }
   })
 
-  return { bookintonYeniCikanlar, kunyeAyikla }
+  return { bookintonYeniCikanlar, bookintonListeler, kunyeAyikla, cokSatanAyikla }
 }

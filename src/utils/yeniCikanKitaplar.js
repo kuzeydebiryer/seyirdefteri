@@ -5,6 +5,7 @@ import { kitapAramaSonucundanKaydet } from './kitapKatalog.js'
 import { isbnIleMevcutKitabiBul } from './kitapIsbnEslestir.js'
 import { aksansizKucultulmus } from './metinNormallestir.js'
 import { tavsiyeEkle } from './tavsiye.js'
+import { onbellekli, SAAT } from './sureliOnbellek.js'
 
 // 📚 Yeni Çıkan Kitaplar (v358) — elle + pratik ekleme yardımcıları.
 // Kayıtlar tavsiye altyapısını kullanır: yeniCikanKitaplar/{otoId}
@@ -54,6 +55,7 @@ export async function yeniCikanaEkle(item, kullanici) {
     baslik: kayit.baslik || item.volumeInfo?.title || '',
     alt: kayit.yazar || yazarlar(item),
     posterUrl: kayit.posterUrl || kapakUrl(item),
+    sayfa: kayit.sayfaSayisi || item.volumeInfo?.pageCount || null,
     not: '',
     kullanici,
     koleksiyon: KOLEKSIYON,
@@ -120,9 +122,36 @@ export async function bookintondanEkle(b, kullanici) {
     baslik: kayit.baslik || b.baslik,
     alt: kayit.yazar || b.yazar || '',
     posterUrl: kayit.posterUrl || b.kapak || '',
+    sayfa: b.sayfa || kayit.sayfaSayisi || null,
     not: '',
     kullanici,
     koleksiyon: KOLEKSIYON,
   })
   return kayit.id
 }
+
+// ---- 📈 Çok Satanlar & 📝 Kitap Öneri Listeleri (v358.4) ----
+// Sunucu 12 saat, istemci 6 saat önbellekler.
+const listeCagir = httpsCallable(functions, 'bookintonListeler')
+export function bookintonListesi(tur) {
+  return onbellekli('bookintonListe', tur, 6 * SAAT, async () => (await listeCagir({ tur })).data)
+}
+
+// Başlık + yazarla kitabı sitenin kataloğunda bul/oluştur → katalog kimliği (yoksa null)
+export async function kitabiKatalogdaBul(baslik, yazar) {
+  const { adaylar } = await satiriCoz(yazar ? `${baslik} - ${yazar}` : baslik)
+  if (!adaylar[0]) return null
+  const kayit = await kitapAramaSonucundanKaydet(adaylar[0])
+  return kayit.id
+}
+
+// "Bir Çırpıda" süzgeci aralıkları (Bookinton'daki gibi)
+export const CIRPI_ARALIKLARI = [
+  { k: 'hepsi', ad: 'Tümü' },
+  { k: '0-200', ad: '≤200 sf', min: 0, max: 200 },
+  { k: '0-100', ad: '≤100 sf', min: 0, max: 100 },
+  { k: '101-200', ad: '101–200', min: 101, max: 200 },
+  { k: '201-300', ad: '201–300', min: 201, max: 300 },
+  { k: '301-400', ad: '301–400', min: 301, max: 400 },
+]
+export const araliktaMi = (t, aralik) => !aralik?.max || (t.sayfa && t.sayfa >= aralik.min && t.sayfa <= aralik.max)

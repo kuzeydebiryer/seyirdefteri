@@ -1651,7 +1651,9 @@ const dijitalOtomatikModulu = require('./dijitalOtomatik.js')({ db, FieldValue, 
 exports.dijitalOtomatikYonet = dijitalOtomatikModulu.dijitalOtomatikYonet
 
 // 📚 Bookinton "Yeni Çıkanlar" adayları (v358.3) — ayrıntı: bookinton.js
-exports.bookintonYeniCikanlar = require('./bookinton.js')({ db, FieldValue, onCall, HttpsError }).bookintonYeniCikanlar
+const bookintonModulu = require('./bookinton.js')({ db, FieldValue, onCall, HttpsError })
+exports.bookintonYeniCikanlar = bookintonModulu.bookintonYeniCikanlar
+exports.bookintonListeler = bookintonModulu.bookintonListeler // Çok Satanlar + Öneri Listeleri (v358.4)
 
 // 06:00 — platformlarda yeni eklenenler, yakında gelenlerin geçişi; ayın 1'inde rastgele öneri havuzu
 exports.sabahGorevleri = onSchedule(
