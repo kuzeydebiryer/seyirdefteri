@@ -12,7 +12,7 @@ export default function YeniCikanKitaplar() {
   return (
     <div>
       <p className="mb-4 text-sm text-kraft">
-        Yeni çıkan kitaplar. Tek tek eklemek için “+ Kitap Ekle”, toplu eklemek için aşağıdaki pratik ekleme panelini kullan.
+        Yeni çıkan kitaplar. Tek tek eklemek için “+ Kitap Ekle”, toplu eklemek için duyuru metnini ya da “yeni çıkanlar” sayfasını aşağıdaki panele yapıştır.
       </p>
       <YeniCikanKitapEkleme mevcutIdler={mevcutIdler} onEklendi={yenidenYukle} />
       <TavsiyeBolumu
