@@ -1302,13 +1302,26 @@ async function stremioOgeleri(uid, k) {
       .map((o) => ({ tur: o.tur, tmdbId: o.disId, ad: o.baslik, poster: o.posterUrl }))
   }
   if (k.tip === 'dijital') {
-    const s = await db.collection('dijitalYeniCikanlar').where('tur', '==', k.tur).get()
-    const gorulen = new Set()
-    return s.docs
+    // v358.15: ana sayfadaki "Dijitale Yeni Çıkanlar" şeridiyle aynı mantık —
+    //  • elle eklenenler (yalnızca 💻 Dijital; platform etiketliler platform kataloglarında var)
+    //  • + filmlerde TMDB'den otomatik gelen ABD dijital çıkışları (onbellek/dijitalOtomatik, gizlenenler hariç)
+    //  • elle/otomatik önceliği YOK: yalnızca tarihe göre (elle: ekleme, otomatik: ABD dijital çıkış tarihi)
+    const [s, oto] = await Promise.all([
+      db.collection('dijitalYeniCikanlar').where('tur', '==', k.tur).get(),
+      k.tur === 'sinema' ? db.collection('onbellek').doc('dijitalOtomatik').get() : Promise.resolve(null),
+    ])
+    const elle = s.docs
       .map((d) => d.data())
-      .sort((a, b) => (b.tarih?.toMillis?.() || 0) - (a.tarih?.toMillis?.() || 0))
-      .filter((o) => o.disId && !gorulen.has(String(o.disId)) && gorulen.add(String(o.disId)))
-      .map((o) => ({ tur: o.tur, tmdbId: o.disId, ad: o.baslik, yil: o.alt, poster: o.posterUrl }))
+      .filter((o) => !o.platformEtiketi || o.platformEtiketi === '💻 Dijital')
+      .map((o) => ({ tur: o.tur, tmdbId: o.disId, ad: o.baslik, yil: o.alt, poster: o.posterUrl, zaman: o.tarih?.toMillis?.() || 0 }))
+    const otomatik = (oto?.exists ? oto.data().ogeler || [] : [])
+      .filter((o) => !o.gizli)
+      .map((o) => ({ tur: 'sinema', tmdbId: o.disId, ad: o.baslik, poster: o.posterUrl, zaman: Date.parse(`${o.dijitalTarih}T12:00:00Z`) || o.eklenme || 0 }))
+    const gorulen = new Set()
+    return [...elle, ...otomatik]
+      .sort((a, b) => b.zaman - a.zaman)
+      .filter((o) => o.tmdbId && !gorulen.has(String(o.tmdbId)) && gorulen.add(String(o.tmdbId)))
+      .map(({ zaman, ...o }) => o) // eslint-disable-line no-unused-vars
   }
   return []
 }
