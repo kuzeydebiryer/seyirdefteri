@@ -1,0 +1,103 @@
+# 🚀 Firebase otomatik deploy (v359)
+# main'e push olduğunda yalnızca DEĞİŞEN Firebase parçaları deploy edilir:
+#   firestore.rules → firestore:rules   firestore.indexes.json → firestore:indexes
+#   storage.rules   → storage           functions/**           → functions
+# Site (Vercel) bundan bağımsız, eskisi gibi kendiliğinden yayınlanır.
+# Elle çalıştırma: GitHub › Actions › "Firebase deploy" › Run workflow
+#   (hedef boş = değişenler; ör. "functions:stremio" ya da "firestore:rules")
+# Kimlik: FIREBASE_SERVICE_ACCOUNT secret'ı (hizmet hesabı JSON anahtarı). Anahtar
+# depoda ya da kayıtlarda görünmez.
+name: Firebase deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - firestore.rules
+      - firestore.indexes.json
+      - storage.rules
+      - firebase.json
+      - functions/**
+      - .github/workflows/firebase-deploy.yml
+  workflow_dispatch:
+    inputs:
+      hedef:
+        description: 'Ne deploy edilsin? Boş = değişenler. Örn: functions:stremio,firestore:rules'
+        required: false
+        default: ''
+
+# Aynı anda iki deploy çalışmasın (sıraya girer, iptal edilmez)
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Değişen dosyaları bul
+        id: degisen
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            rules:
+              - 'firestore.rules'
+            indexes:
+              - 'firestore.indexes.json'
+            storage:
+              - 'storage.rules'
+            functions:
+              - 'functions/**'
+
+      - name: Deploy hedeflerini belirle
+        id: hedef
+        env:
+          ELLE: ${{ inputs.hedef }}
+          RULES: ${{ steps.degisen.outputs.rules }}
+          INDEXES: ${{ steps.degisen.outputs.indexes }}
+          STORAGE: ${{ steps.degisen.outputs.storage }}
+          FUNCTIONS: ${{ steps.degisen.outputs.functions }}
+        run: |
+          if [ -n "$ELLE" ]; then
+            LISTE="$ELLE"
+          else
+            P=()
+            [ "$RULES" = "true" ] && P+=("firestore:rules")
+            [ "$INDEXES" = "true" ] && P+=("firestore:indexes")
+            [ "$STORAGE" = "true" ] && P+=("storage")
+            [ "$FUNCTIONS" = "true" ] && P+=("functions")
+            LISTE=$(IFS=,; echo "${P[*]}")
+          fi
+          # Yalnızca beklenen karakterler (elle girilen hedefe karşı önlem)
+          if ! printf '%s' "$LISTE" | grep -Eq '^[A-Za-z0-9:,._-]*$'; then
+            echo "Geçersiz hedef: $LISTE"; exit 1
+          fi
+          echo "liste=$LISTE" >> "$GITHUB_OUTPUT"
+          if [[ "$LISTE" == *functions* ]]; then echo "fonksiyon=true" >> "$GITHUB_OUTPUT"; fi
+          echo "Deploy edilecek: ${LISTE:-(hiçbir şey)}"
+
+      - uses: actions/setup-node@v4
+        if: steps.hedef.outputs.liste != ''
+        with:
+          node-version: 22
+
+      - name: Fonksiyon bağımlılıkları
+        if: steps.hedef.outputs.fonksiyon == 'true'
+        working-directory: functions
+        run: npm ci
+
+      - name: Google Cloud kimliği
+        if: steps.hedef.outputs.liste != ''
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Firebase deploy
+        if: steps.hedef.outputs.liste != ''
+        env:
+          LISTE: ${{ steps.hedef.outputs.liste }}
+        # --force YOK: kodda olmayan bir fonksiyon silinecekse deploy durur, hiçbir şey silinmez.
+        run: npx -y firebase-tools@latest deploy --only "$LISTE" --project seyirdefteri-d92c1 --non-interactive
