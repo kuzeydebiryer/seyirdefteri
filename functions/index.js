@@ -1650,6 +1650,9 @@ async function sirayla(etiket, gorevler) {
 const dijitalOtomatikModulu = require('./dijitalOtomatik.js')({ db, FieldValue, TMDB_API_KEY, onCall, HttpsError })
 exports.dijitalOtomatikYonet = dijitalOtomatikModulu.dijitalOtomatikYonet
 
+// 📚 Bookinton "Yeni Çıkanlar" adayları (v358.3) — ayrıntı: bookinton.js
+exports.bookintonYeniCikanlar = require('./bookinton.js')({ db, FieldValue, onCall, HttpsError }).bookintonYeniCikanlar
+
 // 06:00 — platformlarda yeni eklenenler, yakında gelenlerin geçişi; ayın 1'inde rastgele öneri havuzu
 exports.sabahGorevleri = onSchedule(
   { schedule: '0 6 * * *', timeZone: 'Europe/Istanbul', secrets: [TMDB_API_KEY], timeoutSeconds: 540, memory: '512MiB' },

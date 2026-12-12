@@ -8,13 +8,14 @@ import { KOLEKSIYON } from '../utils/yeniCikanKitaplar.js'
 export default function YeniCikanKitaplar() {
   const { tavsiyeler, yenidenYukle } = useTavsiyeler('kitap', KOLEKSIYON)
   const mevcutIdler = new Set(tavsiyeler.map((t) => t.disId))
+  const mevcutBasliklar = new Set(tavsiyeler.map((t) => (t.baslik || '').toLocaleLowerCase('tr-TR').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()))
 
   return (
     <div>
       <p className="mb-4 text-sm text-kraft">
-        Yeni çıkan kitaplar. Tek tek eklemek için “+ Kitap Ekle”, toplu eklemek için duyuru metnini ya da “yeni çıkanlar” sayfasını aşağıdaki panele yapıştır.
+        Yeni çıkan kitaplar. Tek tek eklemek için “+ Kitap Ekle”, toplu eklemek için aşağıdaki panelden Bookinton'un yeni çıkanlarını seç ya da bir duyuru metnini yapıştır.
       </p>
-      <YeniCikanKitapEkleme mevcutIdler={mevcutIdler} onEklendi={yenidenYukle} />
+      <YeniCikanKitapEkleme mevcutIdler={mevcutIdler} mevcutBasliklar={mevcutBasliklar} onEklendi={yenidenYukle} />
       <TavsiyeBolumu
         tur="kitap"
         koleksiyon={KOLEKSIYON}

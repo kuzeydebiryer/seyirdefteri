@@ -1,4 +1,9 @@
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
+import { httpsCallable } from 'firebase/functions'
+import { db, functions } from '../firebase.js'
 import { kitapAramaSonucundanKaydet } from './kitapKatalog.js'
+import { isbnIleMevcutKitabiBul } from './kitapIsbnEslestir.js'
+import { aksansizKucultulmus } from './metinNormallestir.js'
 import { tavsiyeEkle } from './tavsiye.js'
 
 // 📚 Yeni Çıkan Kitaplar (v358) — elle + pratik ekleme yardımcıları.
@@ -49,6 +54,72 @@ export async function yeniCikanaEkle(item, kullanici) {
     baslik: kayit.baslik || item.volumeInfo?.title || '',
     alt: kayit.yazar || yazarlar(item),
     posterUrl: kayit.posterUrl || kapakUrl(item),
+    not: '',
+    kullanici,
+    koleksiyon: KOLEKSIYON,
+  })
+  return kayit.id
+}
+
+// ---- 📚 Bookinton "Yeni Çıkanlar" (v358.3) ----
+// Cloud Function (bookintonYeniCikanlar) sitenin REST API'sinden listeyi, kitap
+// sayfasındaki Künye'den yazar/yayınevi/ISBN'i getirir (her sayfa bir kez okunur).
+const bookintonCagir = httpsCallable(functions, 'bookintonYeniCikanlar')
+export async function bookintonAdaylari(sayfa = 1) {
+  const sonuc = await bookintonCagir({ sayfa })
+  return sonuc.data.kitaplar || []
+}
+
+// Bookinton adayını kataloğa (kanonik kimlikle) kaydedip yeni çıkanlara ekler:
+//  1) aynı ISBN katalogda varsa onu kullan, 2) Google'da ISBN ile bulunursa onu,
+//  3) yoksa Bookinton künyesinden yeni katalog kaydı (tr_{isbn}) oluştur.
+export async function bookintondanEkle(b, kullanici) {
+  let kayit = b.isbn ? await isbnIleMevcutKitabiBul(b.isbn) : null
+  if (!kayit && b.isbn) {
+    try {
+      const [item] = await googleAra(`isbn:${b.isbn}`, '&maxResults=1')
+      if (item) kayit = await kitapAramaSonucundanKaydet(item)
+    } catch {
+      // Google'da yoksa Bookinton künyesiyle devam
+    }
+  }
+  if (!kayit) {
+    const id = b.isbn ? `tr_${b.isbn}` : `bk_${b.bookintonId}`
+    const ref = doc(db, 'kitaplar', id)
+    const onceki = await getDoc(ref)
+    if (onceki.exists()) {
+      kayit = { id, ...onceki.data() }
+    } else {
+      const veri = {
+        baslik: b.baslik,
+        baslikNormalize: aksansizKucultulmus(b.baslik),
+        yazar: b.yazar || '',
+        yazarNormalize: aksansizKucultulmus(b.yazar || ''),
+        yayinevi: b.yayinevi || '',
+        isbn13: b.isbn?.length === 13 ? b.isbn : '',
+        isbn10: b.isbn?.length === 10 ? b.isbn : '',
+        yil: (b.baski?.match(/\d{4}/) || [b.tarih?.slice(0, 4) || ''])[0],
+        sayfaSayisi: b.sayfa || null,
+        turler: '',
+        ozet: '',
+        posterUrl: b.kapak || '',
+        dbPuan: null,
+        kaynakUrl: b.link || '',
+        kaynaklar: { bookinton: true },
+        dogrulanmis: true,
+        olusturulmaTarihi: serverTimestamp(),
+        sonGuncellemeTarihi: serverTimestamp(),
+      }
+      await setDoc(ref, veri)
+      kayit = { id, ...veri }
+    }
+  }
+  await tavsiyeEkle({
+    tur: 'kitap',
+    disId: kayit.id,
+    baslik: kayit.baslik || b.baslik,
+    alt: kayit.yazar || b.yazar || '',
+    posterUrl: kayit.posterUrl || b.kapak || '',
     not: '',
     kullanici,
     koleksiyon: KOLEKSIYON,
