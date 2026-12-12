@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
-import { bookintonListesi, bookintondanKatalogaKaydet } from '../utils/yeniCikanKitaplar.js'
+import { bookintonListesi, kitabiKesinBul } from '../utils/yeniCikanKitaplar.js'
 import { NIS_EN_AZ, NIS_EN_COK, nisRafOlustur } from '../utils/nisRaflar.js'
 import { uyeOldugumKulupler } from '../utils/izlenenler.js'
 import { gorunenAdGetir } from '../utils/gorunenAd.js'
@@ -38,7 +38,7 @@ export default function BookintonOneriListeleri() {
       for (const [i, b] of (detay.kitaplar || []).slice(0, NIS_EN_COK).entries()) {
         setDurum(`Kitaplar kataloğa ekleniyor… (${i + 1}/${Math.min(detay.kitaplar.length, NIS_EN_COK)})`)
         try {
-          const kayit = await bookintondanKatalogaKaydet(b)
+          const kayit = await kitabiKesinBul(b)
           kitaplar.push({
             tmdbId: kayit.id,
             tur: 'kitap',

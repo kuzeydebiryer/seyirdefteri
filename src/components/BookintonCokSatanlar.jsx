@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { bookintonListesi, kitabiKatalogdaBul } from '../utils/yeniCikanKitaplar.js'
+import { bookintonListesi, kitabiKesinBul } from '../utils/yeniCikanKitaplar.js'
 import YatayKaydirma from './YatayKaydirma.jsx'
 
 // 📈 Çok Satanlar (v358.4) — Bookinton'un kitapçı verilerinden derlediği haftalık ilk 10.
@@ -24,8 +24,8 @@ export default function BookintonCokSatanlar() {
   async function ac(k) {
     setAciliyor(k.sira)
     try {
-      const id = await kitabiKatalogdaBul(k.baslik, k.yazar)
-      if (id) return git(`/kitap/${id}`)
+      const kayit = await kitabiKesinBul(k)
+      if (kayit?.id) return git(`/kitap/${kayit.id}`)
       if (k.link) window.open(k.link, '_blank', 'noopener')
     } catch {
       if (k.link) window.open(k.link, '_blank', 'noopener')

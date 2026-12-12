@@ -86,7 +86,9 @@ export async function bookintondanKatalogaKaydet(b) {
     }
   }
   if (!kayit) {
-    const id = b.isbn ? `tr_${b.isbn}` : `bk_${b.bookintonId}`
+    // v358.6: ISBN'i ve Bookinton kaydı olmayan kitaplar (ör. liste yazısındaki klasikler)
+    // için başlık+yazardan türetilen sabit kimlik — aynı kitap iki kez oluşmaz.
+    const id = b.isbn ? `tr_${b.isbn}` : b.bookintonId ? `bk_${b.bookintonId}` : `ad_${sade(`${b.baslik} ${b.yazar || ''}`).replace(/ /g, '-').slice(0, 80)}`
     const ref = doc(db, 'kitaplar', id)
     const onceki = await getDoc(ref)
     if (onceki.exists()) {
@@ -141,15 +143,36 @@ const listeCagir = httpsCallable(functions, 'bookintonListeler')
 export function bookintonListesi(tur) {
   // 'coksatan' | 'oneri' | 'oneriDetay_<yazıId>' (v358.5: listedeki kitaplar)
   const [ad, id] = tur.split('_')
-  return onbellekli('bookintonListe', tur, 6 * SAAT, async () => (await listeCagir(id ? { tur: ad, id: Number(id) } : { tur })).data)
+  return onbellekli('bookintonListe2', tur, 6 * SAAT, async () => (await listeCagir(id ? { tur: ad, id: Number(id) } : { tur })).data)
 }
 
-// Başlık + yazarla kitabı sitenin kataloğunda bul/oluştur → katalog kimliği (yoksa null)
-export async function kitabiKatalogdaBul(baslik, yazar) {
-  const { adaylar } = await satiriCoz(yazar ? `${baslik} - ${yazar}` : baslik)
-  if (!adaylar[0]) return null
-  const kayit = await kitapAramaSonucundanKaydet(adaylar[0])
-  return kayit.id
+// v358.6: Doğru kitabı bul → katalog kaydı. Önceki sürüm Google'daki ilk sonucu
+// doğrulamadan alıyordu (Çok Satanlar'da başka kitap açılıyordu). Sıra:
+//  1) ISBN / Bookinton kaydı varsa → ISBN ile kesin eşleşme
+//  2) Google'da başlık VE yazar tutan sonuç
+//  3) hiçbiri yoksa eldeki künyeden katalog kaydı
+const sade = (m) =>
+  (m || '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim()
+const ayniBaslik = (a, b) => {
+  const x = sade(a)
+  const y = sade(b)
+  return !!x && !!y && (x === y || x.startsWith(`${y} `) || y.startsWith(`${x} `))
+}
+const yazarTutar = (item, yazar) => {
+  if (!yazar) return true
+  const soyad = sade(yazar).split(' ').pop()
+  return sade(yazarlar(item)).includes(soyad)
+}
+export async function kitabiKesinBul(b) {
+  if (b.isbn || b.bookintonId) return bookintondanKatalogaKaydet(b)
+  try {
+    const { adaylar } = await satiriCoz(b.yazar ? `${b.baslik} - ${b.yazar}` : b.baslik)
+    const uygun = adaylar.find((it) => ayniBaslik(it.volumeInfo?.title, b.baslik) && yazarTutar(it, b.yazar))
+    if (uygun) return kitapAramaSonucundanKaydet(uygun)
+  } catch {
+    // Google'a ulaşılamazsa künyeyle devam
+  }
+  return bookintondanKatalogaKaydet(b)
 }
 
 // "Bir Çırpıda" süzgeci aralıkları (Bookinton'daki gibi)

@@ -143,32 +143,78 @@ module.exports = ({ db, FieldValue, onCall, HttpsError }) => {
     return { kayit, yeni: true }
   }
 
+  // ---- v358.6: başlıkla Bookinton kitabı bulma (künye + ISBN için) ----
+  const sade = (m) =>
+    (m || '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim()
+  const ayniBaslik = (a, b) => {
+    const x = sade(a)
+    const y = sade(b)
+    return !!x && !!y && (x === y || x.startsWith(`${y} `) || y.startsWith(`${x} `))
+  }
+  const KITAP_ALANLARI = '_embed=wp:featuredmedia&_fields=id,date,link,title,_links,_embedded'
+
+  async function slugIleKitap(slug) {
+    const [k] = await getir(`${SITE}/wp-json/wp/v2/kitap?slug=${encodeURIComponent(slug)}&${KITAP_ALANLARI}`)
+    return k || null
+  }
+  async function baslikIleKitap(baslik) {
+    const liste = await getir(`${SITE}/wp-json/wp/v2/kitap?search=${encodeURIComponent(baslik)}&per_page=5&${KITAP_ALANLARI}`)
+    return liste.find((k) => ayniBaslik(varlikCoz(k.title?.rendered || ''), baslik)) || null
+  }
+  const kitapSlugu = (href) => href.match(/bookinton\.com\/kitaplar\/(?:[^"'/?#]+\/)*([^"'/?#]+)\/?$/i)?.[1] || null
+
+  // { baslik, yazar, link? } → künyeli kayıt (Bookinton'da yoksa yalnızca başlık+yazar)
+  async function zenginlestir(aday, onbellek) {
+    try {
+      const slug = aday.link ? kitapSlugu(aday.link) : null
+      const k = (slug && (await slugIleKitap(slug))) || (await baslikIleKitap(aday.baslik))
+      if (k) {
+        const { kayit, yeni } = await kayitHazirla(k, onbellek)
+        return { kayit: { ...kayit, yazar: kayit.yazar || aday.yazar || '' }, yeni }
+      }
+    } catch (e) {
+      console.error('bookinton zenginleştirme:', aday.baslik, e.message)
+    }
+    return { kayit: { baslik: aday.baslik, yazar: aday.yazar || '', link: aday.link || '', kapak: aday.kapak || '', isbn: '' }, yeni: false }
+  }
+
   // ---- Öneri listesi yazısındaki kitaplar (v358.5, "Rafa aktar" için) ----
   // Yazının metni alınmaz; yalnızca içindeki /kitaplar/… bağlantıları sırasıyla
   // çıkarılır, her kitap API'den (slug ile) bulunur, künyesi önbellekten/sayfadan gelir.
+  // v358.6: Liste yazılarında kitaplar bağlantısız başlık olarak yazılıyor:
+  //   <h2>1. <em>Bir Noel Şarkısı</em> – Charles Dickens</h2>
+  // Başlık satırları okunur; her kitap Bookinton'da (başlıkla) aranıp künyesi alınır.
+  function listeBasliklariniAyikla(html) {
+    const adaylar = []
+    for (const m of html.matchAll(/<h[2-4][^>]*>([\s\S]*?)<\/h[2-4]>/gi)) {
+      const ham = m[1]
+      const em = ham.match(/<(em|i)[^>]*>([\s\S]*?)<\/\1>/i)?.[2]
+      const metin = varlikCoz(ham.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim()
+      const parca = metin.match(/^(?:\d{1,2}[.)-]\s*)?(.+?)\s+[–—-]\s+(.+)$/)
+      if (!parca) continue
+      const baslik = em ? varlikCoz(em.replace(/<[^>]+>/g, '')).trim() : parca[1].trim()
+      const yazar = parca[2].replace(/\(.*?\)$/, '').trim()
+      if (baslik.length < 2 || baslik.length > 150 || yazar.length > 80) continue
+      const link = ham.match(/href="([^"]*bookinton\.com\/kitaplar\/[^"]+)"/i)?.[1] || ''
+      if (!adaylar.some((a) => ayniBaslik(a.baslik, baslik))) adaylar.push({ baslik, yazar, link })
+    }
+    return adaylar
+  }
+
   async function oneriListesiKitaplari(yaziId) {
-    return onbellekliListe(`bookintonOneri_${yaziId}`, async () => {
+    return onbellekliListe(`bookintonOneri2_${yaziId}`, async () => {
       const y = await getir(`${SITE}/wp-json/wp/v2/posts/${yaziId}?_fields=id,title,link,content`)
-      const sluglar = []
-      for (const m of (y.content?.rendered || '').matchAll(/href="https?:\/\/bookinton\.com\/kitaplar\/(?:[^"/]+\/)*([^"/]+)\/?"/gi)) {
-        if (!sluglar.includes(m[1])) sluglar.push(m[1])
-      }
+      const adaylar = listeBasliklariniAyikla(y.content?.rendered || '')
       const onbellek = await kunyeOnbellegi()
       const kitaplar = []
       let yeniOkunan = 0
-      for (const slug of sluglar.slice(0, 10)) {
-        try {
-          const [k] = await getir(`${SITE}/wp-json/wp/v2/kitap?slug=${encodeURIComponent(slug)}&_embed=wp:featuredmedia&_fields=id,date,link,title,_links,_embedded`)
-          if (!k) continue
-          const { kayit, yeni } = await kayitHazirla(k, onbellek)
-          if (yeni) yeniOkunan++
-          kitaplar.push(kayit)
-        } catch (e) {
-          console.error('bookinton öneri kitabı:', slug, e.message)
-        }
+      for (const aday of adaylar.slice(0, 10)) {
+        const { kayit, yeni } = await zenginlestir(aday, onbellek)
+        if (yeni) yeniOkunan++
+        kitaplar.push(kayit)
       }
       if (yeniOkunan) await kunyeOnbelleginiYaz(onbellek)
-      return { baslik: varlikCoz(y.title?.rendered || '').slice(0, 200), link: y.link, kitaplar, toplamBaglanti: sluglar.length }
+      return { baslik: varlikCoz(y.title?.rendered || '').slice(0, 200), link: y.link, kitaplar, toplamBaglanti: adaylar.length }
     })
   }
 
@@ -196,7 +242,7 @@ module.exports = ({ db, FieldValue, onCall, HttpsError }) => {
     const bolum = bas >= 0 ? govde.slice(bas, son > bas ? son : undefined) : govde
     // Bağlantılar ve kapaklar: başlık → link / kapak eşlemesi
     const linkler = {}
-    for (const m of bolum.matchAll(/<a[^>]+href="(https?:\/\/bookinton\.com\/kitaplar\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
+    for (const m of bolum.matchAll(/<a[^>]+href="((?:https?:\/\/(?:www\.)?bookinton\.com)?\/kitaplar\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
       const metin = varlikCoz(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
       if (metin) linkler[metin.toLocaleLowerCase('tr-TR')] = m[1]
       const alt = m[2].match(/alt="([^"]+)"/)
@@ -208,7 +254,8 @@ module.exports = ({ db, FieldValue, onCall, HttpsError }) => {
       const src = m[0].match(/(?:data-src|src)="([^"]+)"/)?.[1]
       if (alt && src && !src.startsWith('data:')) kapaklar[varlikCoz(alt).toLocaleLowerCase('tr-TR')] = src
     }
-    const s = satirlar(bolum)
+    // v358.6: kapaksız kitaplarda sayfa kapak yerine baş harfi gösteriyor ("P") — atla
+    const s = satirlar(bolum).filter((x) => !/^\D{1,2}$/.test(x))
     const sonuc = []
     for (let i = 0; i < s.length && sonuc.length < 10; i++) {
       // Biçim A: "3" / "Başlık" / "Yazar"   Biçim B: "3. Başlık" / "Yazar"
@@ -226,10 +273,20 @@ module.exports = ({ db, FieldValue, onCall, HttpsError }) => {
   }
 
   async function cokSatanlar() {
-    return onbellekliListe('bookintonCokSatan', async () => {
+    return onbellekliListe('bookintonCokSatan2', async () => {
       const { kitaplar, hafta } = cokSatanAyikla(await getir(`${SITE}/cok-satanlar/`, false))
       if (kitaplar.length < 3) throw new Error('Çok satanlar listesi ayrıştırılamadı (sayfa yapısı değişmiş olabilir)')
-      return { kitaplar, hafta }
+      // v358.6: her kitabın künyesi (ISBN, kapak) — doğru kitap sayfasını açmak için
+      const onbellek = await kunyeOnbellegi()
+      let yeniOkunan = 0
+      const zengin = []
+      for (const k of kitaplar) {
+        const { kayit, yeni } = await zenginlestir(k, onbellek)
+        if (yeni) yeniOkunan++
+        zengin.push({ ...kayit, sira: k.sira, baslik: kayit.baslik || k.baslik, kapak: kayit.kapak || k.kapak })
+      }
+      if (yeniOkunan) await kunyeOnbelleginiYaz(onbellek)
+      return { kitaplar: zengin, hafta }
     })
   }
 
@@ -282,5 +339,5 @@ module.exports = ({ db, FieldValue, onCall, HttpsError }) => {
     }
   })
 
-  return { bookintonYeniCikanlar, bookintonListeler, kunyeAyikla, cokSatanAyikla }
+  return { bookintonYeniCikanlar, bookintonListeler, kunyeAyikla, cokSatanAyikla, listeBasliklariniAyikla }
 }
