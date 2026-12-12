@@ -7,10 +7,10 @@ import { eserReferanslariniBul, onizlemeMetniCikar } from '../utils/icerikAyrist
 import EserSecici from './EserSecici.jsx'
 import ListedenEserEkle from './ListedenEserEkle.jsx'
 import { yapistirDuzenli } from '../utils/yapistir.js'
+import { kitapAraBirlesik, secilenKitabiKaydet } from '../utils/kitapAramaBirlesik.js'
 
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY
 const TMDB_POSTER = 'https://image.tmdb.org/t/p/w185'
-const GOOGLE_BOOKS_KEY = import.meta.env.VITE_GOOGLE_BOOKS_API_KEY
 
 const ESER_KATEGORILERI = [
   { id: 'sinema', etiket: 'Film' },
@@ -172,11 +172,8 @@ export default function HaberBolumu({
     e.preventDefault()
     if (!eserArama.trim()) return
     if (eserKategori === 'kitap') {
-      const anahtarParcasi = GOOGLE_BOOKS_KEY ? `&key=${GOOGLE_BOOKS_KEY}` : ''
-      const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(eserArama)}&maxResults=10${anahtarParcasi}`
-      const res = await fetch(url)
-      const data = await res.json()
-      setEserSonuclari(data.items || [])
+      // v358.8: sitenin kataloğu da aranıyor (elle eklenen kitaplar önceden bulunamıyordu)
+      setEserSonuclari(await kitapAraBirlesik(eserArama))
       return
     }
     if (!TMDB_API_KEY) return
@@ -187,8 +184,16 @@ export default function HaberBolumu({
     setEserSonuclari(data.results || [])
   }
 
-  function eserSec(item) {
+  async function eserSec(item) {
     if (eserKategori === 'kitap') {
+      if (item._ic) {
+        const kayit = await secilenKitabiKaydet(item)
+        setSecilenEser({ tur: 'kitap', disId: kayit.id, baslik: kayit.baslik || '', posterUrl: kayit.posterUrl || '' })
+        setEserSonuclari([])
+        setEserArama('')
+        setEserFormuAcik(false)
+        return
+      }
       const v = item.volumeInfo || {}
       setSecilenEser({
         tur: 'kitap',

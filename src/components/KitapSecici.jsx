@@ -1,6 +1,6 @@
 import SinemaIkon from './SinemaIkon.jsx'
 import { useState } from 'react'
-import { kitapAramaSonucundanKaydet, kitapElleEkle } from '../utils/kitapKatalog.js'
+import { canliKataloktaBaslikIleAra, kitapAramaSonucundanKaydet, kitapElleEkle } from '../utils/kitapKatalog.js'
 import { turkceKitapAra, turkceKitaptanKaydet } from '../utils/turkceKitapVeriTabani.js'
 import { useAuth } from '../context/AuthContext.jsx'
 
@@ -36,7 +36,9 @@ export default function KitapSecici({ onSecim, secili, onTemizle }) {
     setYukleniyor(true)
     setHata('')
     try {
-      const [trSonuclar, googleData] = await Promise.all([
+      // v358.8: sitenin canlı kataloğu (elle eklenen / Bookinton'dan gelen kitaplar) da aranıyor
+      const [canliSonuclar, trSonuclar, googleData] = await Promise.all([
+        canliKataloktaBaslikIleAra(arama.trim(), 6).catch(() => []),
         turkceKitapAra(arama, 12),
         (async () => {
           const anahtarParcasi = GOOGLE_BOOKS_KEY ? `&key=${GOOGLE_BOOKS_KEY}` : ''
@@ -68,7 +70,16 @@ export default function KitapSecici({ onSecim, secili, onTemizle }) {
         }
       })
 
-      const hepsi = [...trNormallesmis, ...googleNormallesmis]
+      const canliNormallesmis = canliSonuclar.map((k) => ({
+        kaynak: 'katalog',
+        id: `kt_${k.id}`,
+        ham: k,
+        ad: k.baslik,
+        altSatir: [k.yazar, k.yayinevi, k.yil].filter(Boolean).join(' · ') + ' · Sitede kayıtlı',
+        kapak: k.posterUrl || '',
+      }))
+      const canliIdler = new Set(canliSonuclar.map((k) => k.id))
+      const hepsi = [...canliNormallesmis, ...trNormallesmis.filter((t) => !canliIdler.has(t.id)), ...googleNormallesmis.filter((g) => !canliIdler.has(g.id))]
       setSonuclar(hepsi)
       if (hepsi.length === 0) setHata('Sonuç bulunamadı.')
     } catch (err) {
@@ -81,7 +92,8 @@ export default function KitapSecici({ onSecim, secili, onTemizle }) {
   async function sec(sonuc) {
     setKaydediliyorId(sonuc.id)
     try {
-      const kitap = sonuc.kaynak === 'tr' ? await turkceKitaptanKaydet(sonuc.ham) : await kitapAramaSonucundanKaydet(sonuc.ham)
+      const kitap =
+        sonuc.kaynak === 'katalog' ? sonuc.ham : sonuc.kaynak === 'tr' ? await turkceKitaptanKaydet(sonuc.ham) : await kitapAramaSonucundanKaydet(sonuc.ham)
       onSecim(kitap)
       setSonuclar([])
       setArama('')

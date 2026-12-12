@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { tavsiyeEkle, tavsiyeGuncelle, tavsiyeSil } from '../utils/tavsiye.js'
+import { kitapAraBirlesik, secilenKitabiKaydet } from '../utils/kitapAramaBirlesik.js'
 
 const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY
 const TMDB_POSTER = 'https://image.tmdb.org/t/p/w342'
-const GOOGLE_BOOKS_KEY = import.meta.env.VITE_GOOGLE_BOOKS_API_KEY
 
 export default function TavsiyeBolumu({
   tur,
@@ -60,11 +60,8 @@ export default function TavsiyeBolumu({
     e.preventDefault()
     if (!arama.trim()) return
     if (tur === 'kitap') {
-      const anahtarParcasi = GOOGLE_BOOKS_KEY ? `&key=${GOOGLE_BOOKS_KEY}` : ''
-      const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(arama)}&maxResults=12${anahtarParcasi}`
-      const res = await fetch(url)
-      const data = await res.json()
-      setSonuclar(data.items || [])
+      // v358.8: sitenin kataloğu da aranıyor (elle eklenen kitaplar önceden bulunamıyordu)
+      setSonuclar(await kitapAraBirlesik(arama, { googleSayisi: 12 }))
       return
     }
     if (!TMDB_API_KEY) return
@@ -75,7 +72,14 @@ export default function TavsiyeBolumu({
     setSonuclar(data.results || [])
   }
 
-  function sec(item) {
+  async function sec(item) {
+    if (tur === 'kitap' && item._ic) {
+      const kayit = await secilenKitabiKaydet(item)
+      setSecili({ disId: kayit.id, baslik: kayit.baslik || '', alt: kayit.yazar || '', posterUrl: kayit.posterUrl || '', sayfa: kayit.sayfaSayisi || null })
+      setSonuclar([])
+      setArama('')
+      return
+    }
     if (tur === 'kitap') {
       const v = item.volumeInfo || {}
       setSecili({

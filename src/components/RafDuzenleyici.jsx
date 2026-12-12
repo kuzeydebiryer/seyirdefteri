@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { RAF_BOYU } from '../utils/rafSeckisi.js'
 import { yapimAra } from '../utils/odaEkrani.js'
-import { kapakUrl, kitapAra, yazarlar } from '../utils/yeniCikanKitaplar.js'
-import { kitapAramaSonucundanKaydet } from '../utils/kitapKatalog.js'
+import { kapakUrl, yazarlar } from '../utils/yeniCikanKitaplar.js'
+import { kitapAraBirlesik, secilenKitabiKaydet } from '../utils/kitapAramaBirlesik.js'
 
 // v356: Raf Seçkisi (ayda 1, 5 yapım) ve Niş Raflar (sınırsız, 3–10 yapım) ortak düzenleyicisi.
 // v358.5: kitapDestegi → aramada "Film/Dizi | Kitap" seçimi (yalnızca Niş Raflar'da açık)
@@ -21,7 +21,7 @@ export default function RafDuzenleyici({ secki = {}, onKaydet, onVazgec, enAz = 
     if (arama.trim().length < 2) return setSonuclar([])
     const t = setTimeout(() => {
       if (mod === 'kitap') {
-        kitapAra(arama)
+        kitapAraBirlesik(arama, { googleSayisi: 6, icSayisi: 6 })
           .then((l) =>
             setSonuclar(
               l.slice(0, 6).map((item) => ({
@@ -50,7 +50,7 @@ export default function RafDuzenleyici({ secki = {}, onKaydet, onVazgec, enAz = 
       // Kitap: önce sitenin kataloğuna (ISBN tekilleştirmesiyle) kaydedilir, raf o kimliği tutar
       setKitapEkleniyor(s.eserTmdbId)
       try {
-        const kayit = await kitapAramaSonucundanKaydet(s.item)
+        const kayit = await secilenKitabiKaydet(s.item)
         setFilmler((l) =>
           l.some((f) => f.tur === 'kitap' && f.tmdbId === kayit.id)
             ? l

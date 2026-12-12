@@ -191,9 +191,3 @@ export const CIRPI_ARALIKLARI = [
   { k: '301-400', ad: '301–400', min: 301, max: 400 },
 ]
 export const araliktaMi = (t, aralik) => !aralik?.max || (t.sayfa && t.sayfa >= aralik.min && t.sayfa <= aralik.max)
-
-// Raf düzenleyicisindeki kitap araması (v358.5)
-export async function kitapAra(sorgu) {
-  if (sorgu.trim().length < 2) return []
-  return googleAra(sorgu.trim(), '&maxResults=8&langRestrict=tr')
-}
