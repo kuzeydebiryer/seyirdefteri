@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import RafGorunumu from '../components/RafGorunumu.jsx'
 import RafDuzenleyici from '../components/RafDuzenleyici.jsx'
-import { NIS_EN_AZ, NIS_EN_COK, nisRafGuncelle, nisRafOlustur, nisRafSil, tumNisRaflariGetir } from '../utils/nisRaflar.js'
+import { NIS_EN_AZ, NIS_EN_COK, nisRafGuncelle, nisRafOlustur, nisRafSil, nisRaflarOnbelleginiTemizle, tumNisRaflariGetir } from '../utils/nisRaflar.js'
 import { izlediklerimiGetir, uyeOldugumKulupler } from '../utils/izlenenler.js'
 import { izlenecekEkle } from '../utils/izlenecek.js'
 import { gorunenAdGetir } from '../utils/gorunenAd.js'
@@ -185,6 +185,18 @@ export default function NisRaflar() {
             {ad}
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => {
+            nisRaflarOnbelleginiTemizle()
+            setRaflar(null)
+            setYenile((n) => n + 1)
+          }}
+          title="Listeyi yenile"
+          className="rounded-full bg-kagitKoyu px-2.5 py-1 text-xs text-kraft ring-1 ring-cizgi hover:text-deniz"
+        >
+          ↻
+        </button>
         {uyeyim && duzenlenen !== 'yeni' && (
           <button type="button" onClick={() => setDuzenlenen('yeni')} className="ml-auto rounded-sm bg-muhur px-3 py-1.5 font-govde text-xs text-kagit">
             ＋ Yeni raf

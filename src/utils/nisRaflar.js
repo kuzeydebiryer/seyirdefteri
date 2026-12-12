@@ -1,6 +1,6 @@
 import { addDoc, collection, deleteDoc, doc, getDocs, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { db } from '../firebase.js'
-import { onbellekli, onbellegiTemizle, SAAT } from './sureliOnbellek.js'
+import { onbellekli, onbellegiTemizle, DAKIKA } from './sureliOnbellek.js'
 
 // 🗂️ Niş Raflar (v356) — Raf Seçkisi'nin sınırsız kardeşi. Topluluk üyesi olan herkes
 // istediği zaman, istediği kadar tematik raf kurar (3–10 yapım + notlar).
@@ -8,12 +8,13 @@ import { onbellekli, onbellegiTemizle, SAAT } from './sureliOnbellek.js'
 //                         filmler:[{tmdbId, tur, baslik, yil, posterUrl, not}], olusturma, guncelleme }
 // v358.5: raflar kitap da alır → tur: 'sinema' | 'dizi' | 'kitap'. Kitaplarda tmdbId alanı
 // sitenin kitap kataloğundaki kimliği (metin) taşır; film/dizide TMDB kimliği (sayı).
-// Okuma: tüm raflar 1 saat önbellek (en fazla ~100 üyelik topluluk → birkaç yüz belge).
+// Okuma: tüm raflar 15 dk önbellek (v358.12: 1 saatti — başka cihazda kurulan raf geç görünüyordu).
+// Raflar sayfasındaki ↻ düğmesi önbelleği hemen temizler.
 export const NIS_EN_AZ = 3
 export const NIS_EN_COK = 10
 
 export function tumNisRaflariGetir() {
-  return onbellekli('nisRaflar', 'tum', SAAT, async () => {
+  return onbellekli('nisRaflar', 'tum', 15 * DAKIKA, async () => {
     const s = await getDocs(collection(db, 'nisRaflar'))
     return s.docs
       .map((d) => ({ id: d.id, ...d.data() }))
@@ -68,4 +69,8 @@ export function gununRafi(raflar) {
   if (!raflar.length) return null
   const gun = Math.floor(Date.now() / 864e5)
   return raflar[gun % raflar.length]
+}
+
+export function nisRaflarOnbelleginiTemizle() {
+  onbellegiTemizle('nisRaflar')
 }
