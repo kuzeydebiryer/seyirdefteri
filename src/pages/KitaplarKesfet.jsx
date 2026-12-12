@@ -174,6 +174,8 @@ export default function KitaplarKesfet() {
   const [topluluk, setTopluluk] = useState([])
   const [yukleniyor, setYukleniyor] = useState(true)
   const { tavsiyeler, yenidenYukle: tavsiyeleriYenile } = useTavsiyeler('kitap')
+  // v358: Yeni Çıkan Kitaplar alanı (aynı liste ana sayfa şeridinde de var; 15 dk önbellek ortak)
+  const { tavsiyeler: yeniCikanlar, yenidenYukle: yeniCikanlariYenile } = useTavsiyeler('kitap', 'yeniCikanKitaplar')
   const { haberler, yenidenYukle: haberleriYenile, hepsiYuklendiMi: haberlerHepsiYuklendiMi, dahaFazlaYukleniyor: haberlerDahaFazlaYukleniyor, dahaFazlaYukle: haberleriDahaFazlaYukle } = useHaberler('kitap')
   const [storytelOnizleme, setStorytelOnizleme] = useState([])
 
@@ -222,6 +224,18 @@ export default function KitaplarKesfet() {
       </div>
 
       <KitapArama />
+
+      <TavsiyeBolumu
+        tur="kitap"
+        koleksiyon="yeniCikanKitaplar"
+        tavsiyeler={yeniCikanlar}
+        yenidenYukle={yeniCikanlariYenile}
+        yatay
+        sade
+        baslik="📚 Yeni Çıkan Kitaplar"
+        tumunuGorLink="/yeni-cikan-kitaplar"
+        yeniCikanModu
+      />
 
       <HaberBolumu kategori="kitap" haberler={haberler} yenidenYukle={haberleriYenile} hepsiYuklendiMi={haberlerHepsiYuklendiMi} dahaFazlaYukleniyor={haberlerDahaFazlaYukleniyor} dahaFazlaYukle={haberleriDahaFazlaYukle} />
 

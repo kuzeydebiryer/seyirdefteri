@@ -68,6 +68,7 @@ const KanonDefteri = lazy(() => import('./pages/KanonDefteri.jsx'))
 const RuhHalineGore = lazy(() => import('./pages/RuhHalineGore.jsx'))
 const RafSeckisi = lazy(() => import('./pages/RafSeckisi.jsx'))
 const NisRaflar = lazy(() => import('./pages/NisRaflar.jsx'))
+const YeniCikanKitaplar = lazy(() => import('./pages/YeniCikanKitaplar.jsx'))
 const OkumaFreni = lazy(() => import('./pages/OkumaFreni.jsx'))
 const Oscar = lazy(() => import('./pages/Oscar.jsx'))
 const OdulSecimi = lazy(() => import('./pages/OdulSecimi.jsx'))
@@ -184,6 +185,7 @@ export default function App() {
             <Route path="/platform/:id" element={<OzelRota><PlatformDetay /></OzelRota>} />
             <Route path="/kitaplar" element={<OzelRota><KitaplarKesfet /></OzelRota>} />
             <Route path="/kitap-istekleri" element={<OzelRota><KitapIstekleri /></OzelRota>} />
+            <Route path="/yeni-cikan-kitaplar" element={<OzelRota><YeniCikanKitaplar /></OzelRota>} />
             <Route path="/storytel-kitaplari" element={<OzelRota><StorytelKitaplari /></OzelRota>} />
             <Route path="/storytel-kitaplari/:kategoriId" element={<OzelRota><StorytelKitaplari /></OzelRota>} />
             <Route path="/storytel-seslendiren/:isim" element={<OzelRota><StorytelSeslendirenSayfasi /></OzelRota>} />

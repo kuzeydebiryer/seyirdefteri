@@ -8,7 +8,8 @@ import { gununRafi, tumNisRaflariGetir } from '../utils/nisRaflar.js'
 
 // 📚 Ana sayfa: bu ayın rafları (yoksa en son ayın). Birden çok raf varsa üye adlarıyla sekmeler.
 // Altında "🎭 Bu akşam ne izlesem?" kısayolu. Okuma: 1 saat önbellekli tek liste.
-export default function AnasayfaRafSeckisi() {
+// v358: altIcerik — Günün Rafı'nın hemen altına yerleşen içerik (ana sayfada Film Tavsiyeleri)
+export default function AnasayfaRafSeckisi({ altIcerik = null }) {
   const { kullanici } = useAuth()
   const [seckiler, setSeckiler] = useState(null)
   const [secili, setSecili] = useState(0)
@@ -19,7 +20,8 @@ export default function AnasayfaRafSeckisi() {
     // v356: Niş Raflar'dan "günün rafı" (1 saat önbellek)
     tumNisRaflariGetir().then(setNisRaflar).catch(() => setNisRaflar([]))
   }, [kullanici])
-  if (!kullanici || seckiler === null) return null
+  if (!kullanici) return null
+  if (seckiler === null) return altIcerik
 
   const dolu = seckiler.filter((s) => s.filmler?.length)
   const ay = dolu.some((s) => s.ay === buAy()) ? buAy() : dolu[0]?.ay
@@ -85,6 +87,7 @@ export default function AnasayfaRafSeckisi() {
           ＋ Niş bir raf kur (ör. “Trenlerde geçen filmler”) →
         </Link>
       )}
+      {altIcerik && <div className="mt-6">{altIcerik}</div>}
       <Link
         to="/ruh-haline-gore"
         className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-kagitKoyu px-3 py-1.5 text-xs text-murekkep ring-1 ring-cizgi hover:text-deniz"

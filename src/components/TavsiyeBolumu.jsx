@@ -39,6 +39,9 @@ export default function TavsiyeBolumu({
   // v355 — "Dijitalde Yeni Çıkanlar"daki otomatik (TMDB) kartlar için yöneticiye
   // gizle/göster düğmesi: (t, gizle: boolean) => Promise. Diğer kullanımlarda boş.
   otomatikGizle = null,
+  // v358 — "Yeni Çıkan Kitaplar" gibi tavsiye olmayan listeler için: kartın altında
+  // "X tavsiye etti" yerine yazar adı; form metinleri de ona göre.
+  yeniCikanModu = false,
 }) {
   const { kullanici, profil } = useAuth()
   const yoneticiMi = profil?.yonetici === true
@@ -203,7 +206,7 @@ export default function TavsiyeBolumu({
                 value={not_}
                 onChange={(e) => setNot_(e.target.value)}
                 rows={2}
-                placeholder="Neden tavsiye ediyorsun? (opsiyonel)"
+                placeholder={yeniCikanModu ? 'Kısa not (opsiyonel)' : 'Neden tavsiye ediyorsun? (opsiyonel)'}
                 className="w-full rounded-sm bg-kagit px-3 py-2 text-sm text-murekkep ring-1 ring-cizgi"
               />
               <button
@@ -211,7 +214,7 @@ export default function TavsiyeBolumu({
                 disabled={kaydediliyor}
                 className="rounded-sm bg-muhur px-4 py-1.5 font-govde text-xs text-kagit disabled:opacity-40"
               >
-                {kaydediliyor ? 'Ekleniyor...' : 'Tavsiye Et'}
+                {kaydediliyor ? 'Ekleniyor...' : yeniCikanModu ? 'Ekle' : 'Tavsiye Et'}
               </button>
             </form>
           ) : (
@@ -305,7 +308,7 @@ export default function TavsiyeBolumu({
                         ABD dijital · {tarihEtiketi(t.dijitalTarih)}
                       </p>
                     ) : (
-                      <p className="truncate text-[11px] text-kraft">{t.ekleyenAdi} tavsiye etti</p>
+                      !yeniCikanModu && <p className="truncate text-[11px] text-kraft">{t.ekleyenAdi} tavsiye etti</p>
                     )}
                     {t.not && <p className="mt-0.5 line-clamp-2 text-[11px] italic text-kraft">"{t.not}"</p>}
                   </Link>

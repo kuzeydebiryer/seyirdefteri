@@ -69,6 +69,7 @@ export default function Anasayfa() {
 
   const { tavsiyeler: filmTavsiyeleri, yenidenYukle: filmTavsiyeleriYenile } = useTavsiyeler('sinema')
   const { tavsiyeler: kitapTavsiyeleri, yenidenYukle: kitapTavsiyeleriYenile } = useTavsiyeler('kitap')
+  const { tavsiyeler: yeniCikanKitaplar, yenidenYukle: yeniCikanKitaplarYenile } = useTavsiyeler('kitap', 'yeniCikanKitaplar')
 
   useEffect(() => {
     if (!kullanici) return
@@ -139,20 +140,37 @@ export default function Anasayfa() {
 
       <YeniGunlukGridi kayitlar={takipGunlukKayitlari} tumunuGorLink="/akis" siki />
 
+      {/* v358: Yeni Çıkan Kitaplar — Platformlarda Yeni'nin üstünde */}
       <TavsiyeBolumu
-        tur="sinema"
-        tavsiyeler={filmTavsiyeleri}
-        yenidenYukle={filmTavsiyeleriYenile}
+        tur="kitap"
+        koleksiyon="yeniCikanKitaplar"
+        tavsiyeler={yeniCikanKitaplar}
+        yenidenYukle={yeniCikanKitaplarYenile}
         yatay
         sade
-        baslik="Film Tavsiyeleri"
-        tumunuGorLink="/film-tavsiyeleri"
+        baslik="Yeni Çıkan Kitaplar"
+        tumunuGorLink="/yeni-cikan-kitaplar"
         siki
+        yeniCikanModu
       />
 
       {!agirKapali && <PlatformYeniGelenlerBolumu siki />}
 
-      <AnasayfaRafSeckisi />
+      {/* v358: Film Tavsiyeleri, Günün Rafı'nın hemen altında (ruh hâli bağlantısından önce) */}
+      <AnasayfaRafSeckisi
+        altIcerik={
+          <TavsiyeBolumu
+            tur="sinema"
+            tavsiyeler={filmTavsiyeleri}
+            yenidenYukle={filmTavsiyeleriYenile}
+            yatay
+            sade
+            baslik="Film Tavsiyeleri"
+            tumunuGorLink="/film-tavsiyeleri"
+            siki
+          />
+        }
+      />
 
       <RastgeleOneriWidget />
 
