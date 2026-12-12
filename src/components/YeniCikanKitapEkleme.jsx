@@ -24,6 +24,7 @@ export default function YeniCikanKitapEkleme({ mevcutIdler, onEklendi }) {
   const [satirlar, setSatirlar] = useState(null) // [{satir, adaylar, secim, isaretli}]
   const [calisiyor, setCalisiyor] = useState(false)
   const [oneriler, setOneriler] = useState(null)
+  const [teshis, setTeshis] = useState(null)
   const [eklenenler, setEklenenler] = useState({})
   const [yayinevleri, setYayinevleri] = useState(yayinevleriniOku)
   const [listeDuzenle, setListeDuzenle] = useState(false)
@@ -71,7 +72,9 @@ export default function YeniCikanKitapEkleme({ mevcutIdler, onEklendi }) {
     setCalisiyor(true)
     setMesaj('')
     try {
-      setOneriler(await yayineviOnerileri(yayinevleri))
+      const { kitaplar, teshis: t } = await yayineviOnerileri(yayinevleri)
+      setOneriler(kitaplar)
+      setTeshis(t)
     } catch (e) {
       setMesaj(`Öneriler alınamadı: ${e.message}`)
     }
@@ -192,7 +195,7 @@ export default function YeniCikanKitapEkleme({ mevcutIdler, onEklendi }) {
         {sekme === 'oneri' && (
           <>
             <p className="text-[11px] text-kraft">
-              {yayinevleri.length} yayınevinin son 90 günde çıkan kitapları (Google Books). Türkçe yeni baskılarda kapsam sınırlı olabilir; bulamadıklarını liste yapıştırarak ekle.{' '}
+              {yayinevleri.length} yayınevinin son 90 günde çıkan kitapları (Google Books; tarama ~10 sn sürer). Türkçe yeni baskılarda kapsam sınırlı olabilir; bulamadıklarını liste yapıştırarak ekle.{' '}
               <button type="button" onClick={() => setListeDuzenle((a) => !a)} className="text-deniz underline">
                 {listeDuzenle ? 'Kapat' : 'Yayınevi listesini düzenle'}
               </button>
@@ -221,6 +224,29 @@ export default function YeniCikanKitapEkleme({ mevcutIdler, onEklendi }) {
               {calisiyor ? 'Aranıyor…' : oneriler ? 'Yenile' : 'Önerileri getir'}
             </button>
             {oneriler && oneriler.length === 0 && <p className="text-xs text-kraft">Bu yayınevlerinde son 90 günde kayıt bulunamadı.</p>}
+            {teshis && (
+              <details open={oneriler?.length === 0} className="text-[11px] text-kraft">
+                <summary className="cursor-pointer">Yayınevi başına sonuç (Google Books)</summary>
+                <table className="mt-1 w-full">
+                  <thead>
+                    <tr className="text-left">
+                      <th className="font-normal">Yayınevi</th>
+                      <th className="font-normal">Google'dan gelen</th>
+                      <th className="font-normal">Son 90 gün + kapaklı</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {teshis.map((t) => (
+                      <tr key={t.yayinevi}>
+                        <td>{t.yayinevi}</td>
+                        <td>{t.hata ? <span className="text-muhur">hata: {t.hata}</span> : t.gelen}</td>
+                        <td>{t.uygun}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
+            )}
             {oneriler && oneriler.length > 0 && (
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
                 {oneriler.map((item) => {

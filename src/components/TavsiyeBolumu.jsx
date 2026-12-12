@@ -258,7 +258,7 @@ export default function TavsiyeBolumu({
       )}
 
       {tavsiyeler.length === 0 ? (
-        <p className="text-sm text-kraft">Henüz {koleksiyon === 'yeniGelenFilmler' ? 'film eklenmemiş' : 'tavsiye yok'}.</p>
+        <p className="text-sm text-kraft">Henüz {yeniCikanModu ? 'kitap eklenmemiş' : koleksiyon === 'yeniGelenFilmler' ? 'film eklenmemiş' : 'tavsiye yok'}.</p>
       ) : (
         <div className={yatay ? 'flex gap-3 overflow-x-auto pb-2' : 'grid grid-cols-3 gap-4 sm:grid-cols-6'}>
           {tavsiyeler.map((t) => (

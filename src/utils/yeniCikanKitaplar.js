@@ -80,24 +80,61 @@ export async function satiriCoz(satir) {
 }
 
 // Takip edilen yayınevlerinin son `gun` gün içinde çıkan kitapları (Google Books).
-// Not: Google'ın Türkçe yeni çıkan kapsamı sınırlı — öneri olarak düşünülmeli.
+// v358.1 düzeltmeleri (ilk sürüm hiç sonuç döndürmüyordu):
+//  • 18 istek aynı anda gidiyordu → Google 429 (hız sınırı) veriyor, hata sessizce
+//    yutuluyordu. Artık sırayla ve araya kısa bekleme koyarak gidiyor.
+//  • Türkçe kayıtların çoğunda tarih yalnızca yıl ("2026"). Ay bilgisi şartı
+//    bunları eliyordu; artık pencereye düşen yıl da kabul ediliyor.
+//  • Yayınevi adı Google'da farklı yazılıyor ("Can Yayinlari", "Can Sanat
+//    Yayınları"…). Sorgu ekleri atılmış çekirdek adla yapılıyor, sonuç yayınevi
+//    alanında çekirdek ad geçiyor mu diye süzülüyor.
+// Dönen: { kitaplar, teshis: [{ yayinevi, gelen, uygun, hata }] }
+const EKLER = /\s+(yayınları|yayınevi|yayıncılık|yayinlari|yayinevi|yayincilik|kitap|kitapları|kültür|yayın)(?=\s|$)/gi
+const sade = (m) => (m || '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i')
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms))
+
 export async function yayineviOnerileri(yayinevleri, gun = 90) {
-  const sinir = new Date(Date.now() - gun * 864e5).toISOString().slice(0, 7) // YYYY-MM
-  const sonuclar = await Promise.all(
-    yayinevleri.map((y) => googleAra(`inpublisher:"${y}"`, '&orderBy=newest&langRestrict=tr&maxResults=20').catch(() => []))
-  )
+  const sinirTarih = new Date(Date.now() - gun * 864e5)
+  const sinirAy = sinirTarih.toISOString().slice(0, 7) // YYYY-MM
+  const sinirYil = String(sinirTarih.getFullYear())
   const gorulen = new Set()
-  return sonuclar
-    .flat()
-    .filter((item) => {
-      const tarih = item.volumeInfo?.publishedDate || ''
-      // Yalnızca ay bilgisi olan tarihler (YYYY-MM…): sadece yıl yazanlar çok eski baskıları da getiriyor
-      if (tarih.length < 7 || tarih.slice(0, 7) < sinir) return false
-      if (!kapakUrl(item) || gorulen.has(item.id)) return false
-      gorulen.add(item.id)
-      return true
-    })
-    .sort((a, b) => (b.volumeInfo.publishedDate || '').localeCompare(a.volumeInfo.publishedDate || ''))
+  const kitaplar = []
+  const teshis = []
+
+  for (const y of yayinevleri) {
+    const cekirdek = y.replace(EKLER, ' ').replace(/\s+/g, ' ').trim() || y
+    const satir = { yayinevi: y, gelen: 0, uygun: 0, hata: '' }
+    try {
+      let items = []
+      for (let deneme = 0; deneme < 2; deneme++) {
+        try {
+          items = await googleAra(`inpublisher:"${cekirdek}"`, '&orderBy=newest&langRestrict=tr&maxResults=40')
+          break
+        } catch (e) {
+          if (deneme === 1 || !String(e.message).includes('429')) throw e
+          await bekle(1500)
+        }
+      }
+      satir.gelen = items.length
+      for (const item of items) {
+        const v = item.volumeInfo || {}
+        const tarih = v.publishedDate || ''
+        const pencerede = tarih.length >= 7 ? tarih.slice(0, 7) >= sinirAy : tarih.length === 4 && tarih >= sinirYil
+        if (!pencerede || !kapakUrl(item) || gorulen.has(item.id)) continue
+        if (v.publisher && !sade(v.publisher).includes(sade(cekirdek))) continue
+        gorulen.add(item.id)
+        kitaplar.push(item)
+        satir.uygun++
+      }
+    } catch (e) {
+      satir.hata = e.message
+    }
+    teshis.push(satir)
+    await bekle(250)
+  }
+
+  kitaplar.sort((a, b) => (b.volumeInfo.publishedDate || '').localeCompare(a.volumeInfo.publishedDate || ''))
+  return { kitaplar, teshis }
 }
 
 // Google sonucunu kataloğa (kanonik kimlikle) kaydedip yeni çıkanlara ekler.
