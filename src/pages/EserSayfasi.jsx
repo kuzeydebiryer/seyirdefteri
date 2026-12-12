@@ -102,6 +102,16 @@ function toplamIzlenenBolum(sezonlar, mevcutSezon, mevcutBolum) {
   return toplam
 }
 
+// v357: puan rozetini dış siteye bağlayan sarmalayıcı; adres yoksa düz metin kalır
+function PuanBaglantisi({ href, baslik, className = '', children }) {
+  if (!href) return <span className={className}>{children}</span>
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" title={baslik} className={`${className} rounded-sm transition-opacity hover:opacity-75`}>
+      {children}
+    </a>
+  )
+}
+
 function KisiListesi({ kisiler, etiket, acikRenk = false }) {
   if (!kisiler || kisiler.length === 0) return null
   return (
@@ -984,6 +994,8 @@ export default function EserSayfasi({ tur }) {
                 imdb: omdb.imdbRating && omdb.imdbRating !== 'N/A' ? omdb.imdbRating : null,
                 rottenTomatoes: bul('Rotten Tomatoes'),
                 metacritic: bul('Metacritic') || (omdb.Metascore !== 'N/A' ? `${omdb.Metascore}/100` : null),
+                // v357: OMDb bazen Rotten Tomatoes sayfa adresini de verir; yoksa aramaya düşülür
+                rtUrl: /^https?:\/\/(www\.)?rottentomatoes\.com\//.test(omdb.tomatoURL || '') ? omdb.tomatoURL : null,
               })
             }
             if (onbellekteki !== undefined) {
@@ -1460,6 +1472,8 @@ export default function EserSayfasi({ tur }) {
   if (detayYukleniyor) return <p className="text-sm text-kraft">Yükleniyor...</p>
   if (hata) return <p className="text-sm text-muhur">Bilgi alınamadı: {hata}</p>
   if (!detay) return <p className="text-sm text-kraft">Bulunamadı.</p>
+  // v357: puan rozetlerinin bağlantısı — kitapta Google Books'a gitmiyoruz (kimlik biçimi farklı)
+  const tmdbAdresi = tur === 'sinema' || tur === 'dizi' ? `https://www.themoviedb.org/${tur === 'dizi' ? 'tv' : 'movie'}/${id}` : null
 
   // Hero (backdrop + poster + yönetmen/tür/süre bilgisi) sadece film/dizide
   // ve TMDB'den arka plan görseli çekilebildiyse gösteriliyor — kitaplarda
@@ -1636,7 +1650,11 @@ export default function EserSayfasi({ tur }) {
               ) : (
                 <span>{detay.yayinevi}</span>
               ))}
-            {detay.dbPuan && !disPuanlar && <span>{tur === 'kitap' ? 'Google' : 'TMDB'} {detay.dbPuan}</span>}
+            {detay.dbPuan && !disPuanlar && (
+              <PuanBaglantisi href={tmdbAdresi} baslik="TMDB'de aç">
+                {tur === 'kitap' ? 'Google' : 'TMDB'} {detay.dbPuan}
+              </PuanBaglantisi>
+            )}
           </div>
 
           {tur === 'kitap' &&
@@ -1748,18 +1766,25 @@ export default function EserSayfasi({ tur }) {
               bunun yerine markaların kendi tanıdık renk şemasını kullanan
               sade rozetler — Metacritic'in kendisi de puanı renk kodluyor,
               aynı mantığı uyguladık. */}
+          {/* v357: rozetlere dokununca ilgili site yeni sekmede açılır. IMDb ve TMDB
+              doğrudan eserin sayfasına; RT ve Metacritic'te kimlik olmadığı için
+              orijinal başlıkla arama sayfasına (OMDb RT adresi verirse doğrudan). */}
           {(disPuanlar?.imdb || disPuanlar?.rottenTomatoes || disPuanlar?.metacritic || detay.dbPuan) && (
             <div className="mt-2 flex flex-wrap items-center gap-3">
               {disPuanlar?.imdb && (
-                <span className="flex items-center gap-1.5">
+                <PuanBaglantisi href={detay.imdbId ? `https://www.imdb.com/title/${detay.imdbId}/` : null} baslik="IMDb'de aç" className="flex items-center gap-1.5">
                   <IMDbIkon />
                   <span className="text-sm font-medium text-murekkep">{disPuanlar.imdb}</span>
-                </span>
+                </PuanBaglantisi>
               )}
               {disPuanlar?.rottenTomatoes && (
-                <span className="flex items-center gap-1 text-sm text-murekkep">
+                <PuanBaglantisi
+                  href={disPuanlar.rtUrl || `https://www.rottentomatoes.com/search?search=${encodeURIComponent(detay.orijinalBaslik || detay.baslik || '')}`}
+                  baslik="Rotten Tomatoes'ta aç"
+                  className="flex items-center gap-1 text-sm text-murekkep"
+                >
                   <span>🍅</span> {disPuanlar.rottenTomatoes}
-                </span>
+                </PuanBaglantisi>
               )}
               {disPuanlar?.metacritic &&
                 (() => {
@@ -1767,18 +1792,22 @@ export default function EserSayfasi({ tur }) {
                   const renk = puan >= 75 ? 'bg-[#66cc33]' : puan >= 50 ? 'bg-[#ffcc33]' : 'bg-[#ff0000]'
                   const yaziRengi = puan >= 50 && puan < 75 ? 'text-black' : 'text-white'
                   return (
-                    <span className="flex items-center gap-1.5">
+                    <PuanBaglantisi
+                      href={`https://www.metacritic.com/search/${encodeURIComponent(detay.orijinalBaslik || detay.baslik || '')}/`}
+                      baslik="Metacritic'te aç"
+                      className="flex items-center gap-1.5"
+                    >
                       <span className={`flex h-5 w-6 items-center justify-center rounded-sm text-[11px] font-bold ${renk} ${yaziRengi}`}>
                         {isNaN(puan) ? '–' : puan}
                       </span>
                       <span className="text-xs text-kraft">Metacritic</span>
-                    </span>
+                    </PuanBaglantisi>
                   )
                 })()}
               {detay.dbPuan && (disPuanlar?.imdb || disPuanlar?.rottenTomatoes || disPuanlar?.metacritic) && (
-                <span className="text-xs text-kraft">
+                <PuanBaglantisi href={tmdbAdresi} baslik="TMDB'de aç" className="text-xs text-kraft">
                   {tur === 'kitap' ? 'Google' : 'TMDB'} {detay.dbPuan}
-                </span>
+                </PuanBaglantisi>
               )}
             </div>
           )}
