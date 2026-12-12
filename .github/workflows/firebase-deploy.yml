@@ -72,7 +72,7 @@ jobs:
             LISTE=$(IFS=,; echo "${P[*]}")
           fi
           # Yalnızca beklenen karakterler (elle girilen hedefe karşı önlem)
-          if ! printf '%s' "$LISTE" | grep -Eq '^[A-Za-z0-9:,._-]*$'; then
+          if [ -n "$LISTE" ] && ! printf '%s\n' "$LISTE" | grep -Eq '^[A-Za-z0-9:,._-]+$'; then
             echo "Geçersiz hedef: $LISTE"; exit 1
           fi
           echo "liste=$LISTE" >> "$GITHUB_OUTPUT"
