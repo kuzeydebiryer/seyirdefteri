@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { haberEkle } from '../utils/haber.js'
 import { eserReferanslariniBul, onizlemeMetniCikar } from '../utils/icerikAyristir.js'
 import EserSecici from './EserSecici.jsx'
+import AnasayfaHaberVitrini from './AnasayfaHaberVitrini.jsx'
 import ListedenEserEkle from './ListedenEserEkle.jsx'
 import { yapistirDuzenli } from '../utils/yapistir.js'
 import { kitapAraBirlesik, secilenKitabiKaydet } from '../utils/kitapAramaBirlesik.js'
@@ -83,6 +84,9 @@ export default function HaberBolumu({
   hepsiYuklendiMi = true,
   dahaFazlaYukleniyor = false,
   dahaFazlaYukle,
+  // v358.9: true → liste yerine ana sayfadaki vitrin (büyük kart + küçük resim şeridi, en
+  // yeni 10 haber). Tamamı için başlıktaki "Tümünü Gör". Film/Dizi/Kitap/Oyuncular'da açık.
+  vitrin = false,
 }) {
   const { kullanici, profil } = useAuth()
   const [formuAcik, setFormuAcik] = useState(false)
@@ -558,6 +562,8 @@ export default function HaberBolumu({
       {!listeGizli &&
         (haberler.length === 0 ? (
           <p className="text-sm text-kraft">Henüz haber yok.</p>
+        ) : vitrin ? (
+          <AnasayfaHaberVitrini disHaberler={haberler} ustDugmeler={false} altBosluk={false} />
         ) : (
           <>
             <ul className="space-y-2">

@@ -109,7 +109,7 @@ export default function Oyuncular() {
 
       <KisiArama />
 
-      <HaberBolumu kategori="kisi" haberler={haberler} yenidenYukle={haberleriYenile} hepsiYuklendiMi={haberlerHepsiYuklendiMi} dahaFazlaYukleniyor={haberlerDahaFazlaYukleniyor} dahaFazlaYukle={haberleriDahaFazlaYukle} />
+      <HaberBolumu vitrin kategori="kisi" haberler={haberler} yenidenYukle={haberleriYenile} hepsiYuklendiMi={haberlerHepsiYuklendiMi} dahaFazlaYukleniyor={haberlerDahaFazlaYukleniyor} dahaFazlaYukle={haberleriDahaFazlaYukle} />
 
       {/* Yönetmenler — üyelerin elle eklediği küratörlü liste */}
       <div className="mb-10">

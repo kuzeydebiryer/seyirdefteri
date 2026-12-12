@@ -117,7 +117,7 @@ export default function Filmler() {
       <BegenilenMuziklerBolumu />
       <SinemaOyunlariBolumu />
       <IlhamPanosuOnizleme kategori="Film" />
-      <HaberBolumu kategori="sinema" haberler={haberler} yenidenYukle={haberleriYenile} hepsiYuklendiMi={haberlerHepsiYuklendiMi} dahaFazlaYukleniyor={haberlerDahaFazlaYukleniyor} dahaFazlaYukle={haberleriDahaFazlaYukle} />
+      <HaberBolumu vitrin kategori="sinema" haberler={haberler} yenidenYukle={haberleriYenile} hepsiYuklendiMi={haberlerHepsiYuklendiMi} dahaFazlaYukleniyor={haberlerDahaFazlaYukleniyor} dahaFazlaYukle={haberleriDahaFazlaYukle} />
       <ListelerBolumu tur="sinema" />
 
       {vizyondakiler.length > 0 && (

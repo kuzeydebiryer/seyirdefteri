@@ -24,16 +24,27 @@ const OZET_UZUNLUGU = 220
 // haberlerden oluşuyor. Aktif bir konu varsa, "Tüm Haberler" düğmesinin
 // yanına küçük, simgesel bir 💭 düğmesiyle giriş noktası bırakılıyor; tam
 // deneyim (yazma/konu önerme/arşiv) hâlâ BugununDusuncesiWidget'ta.
-export default function AnasayfaHaberVitrini() {
-  const [haberler, setHaberler] = useState(null) // null = yükleniyor
+//
+// v358.9: Film/Dizi/Kitap/Oyuncular sayfalarındaki haber bölümü de bu vitrini kullanıyor
+// (uzayıp giden liste yerine). O sayfalarda haberler dışarıdan gelir (`disHaberler`),
+// "Tüm Haberler" ve Bugünün Düşüncesi düğmeleri gizlenir (bölüm başlığında zaten var).
+export default function AnasayfaHaberVitrini({ disHaberler = null, ustDugmeler = true, altBosluk = true }) {
+  const [yuklenen, setYuklenen] = useState(null) // null = yükleniyor
   const [konu, setKonu] = useState(undefined) // undefined = yükleniyor, null = aktif konu yok
   const [aktifIndeks, setAktifIndeks] = useState(0)
   const seritRef = useRef(null)
 
   useEffect(() => {
-    sonHaberleriGetir(7).then(setHaberler)
+    if (disHaberler) return
+    sonHaberleriGetir(7).then(setYuklenen)
     gununKonusuGetir().then(setKonu)
-  }, [])
+  }, [disHaberler])
+
+  const haberler = disHaberler
+    ? [...disHaberler]
+        .sort((a, b) => (b.oneCikan ? 1 : 0) - (a.oneCikan ? 1 : 0) || (b.tarih?.toMillis?.() || 0) - (a.tarih?.toMillis?.() || 0))
+        .slice(0, 10)
+    : yuklenen
 
   function seritKaydir(yon) {
     seritRef.current?.scrollBy({ left: yon * 260, behavior: 'smooth' })
@@ -48,7 +59,7 @@ export default function AnasayfaHaberVitrini() {
   const ozet = heroMetin.length > OZET_UZUNLUGU ? `${heroMetin.slice(0, OZET_UZUNLUGU).trim()}…` : heroMetin
 
   return (
-    <div className="mb-10 overflow-hidden rounded-sm bg-kagitKoyu ring-1 ring-cizgi">
+    <div className={`${altBosluk ? 'mb-10 ' : ''}overflow-hidden rounded-sm bg-kagitKoyu ring-1 ring-cizgi`}>
       <div className="relative">
         <Link to={`/haber/${hero.id}`} className="block">
           <div className="relative aspect-[16/9] w-full sm:aspect-[21/9]">
@@ -75,7 +86,7 @@ export default function AnasayfaHaberVitrini() {
             </div>
           </div>
         </Link>
-        <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5">
+        {ustDugmeler && <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5">
           {konu && (
             <Link
               to={`/dusunce/${encodeURIComponent(konu.konu)}`}
@@ -91,7 +102,7 @@ export default function AnasayfaHaberVitrini() {
           >
             Tüm Haberler →
           </Link>
-        </div>
+        </div>}
       </div>
 
       {haberler.length > 1 && (

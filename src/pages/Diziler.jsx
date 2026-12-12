@@ -78,7 +78,7 @@ export default function Diziler() {
       <DiziDunyasiWidget />
       <BegenilenDiziMuzikleriBolumu />
       <IlhamPanosuOnizleme kategori="Dizi" />
-      <HaberBolumu kategori="dizi" haberler={haberler} yenidenYukle={haberleriYenile} hepsiYuklendiMi={haberlerHepsiYuklendiMi} dahaFazlaYukleniyor={haberlerDahaFazlaYukleniyor} dahaFazlaYukle={haberleriDahaFazlaYukle} />
+      <HaberBolumu vitrin kategori="dizi" haberler={haberler} yenidenYukle={haberleriYenile} hepsiYuklendiMi={haberlerHepsiYuklendiMi} dahaFazlaYukleniyor={haberlerDahaFazlaYukleniyor} dahaFazlaYukle={haberleriDahaFazlaYukle} />
       <ListelerBolumu tur="dizi" />
 
       {yayinda.length > 0 && (

@@ -258,7 +258,7 @@ export default function KitaplarKesfet() {
       <BookintonCokSatanlar />
       <BookintonOneriListeleri />
 
-      <HaberBolumu kategori="kitap" haberler={haberler} yenidenYukle={haberleriYenile} hepsiYuklendiMi={haberlerHepsiYuklendiMi} dahaFazlaYukleniyor={haberlerDahaFazlaYukleniyor} dahaFazlaYukle={haberleriDahaFazlaYukle} />
+      <HaberBolumu vitrin kategori="kitap" haberler={haberler} yenidenYukle={haberleriYenile} hepsiYuklendiMi={haberlerHepsiYuklendiMi} dahaFazlaYukleniyor={haberlerDahaFazlaYukleniyor} dahaFazlaYukle={haberleriDahaFazlaYukle} />
 
       <KitapIstekTanitimKarti />
 
